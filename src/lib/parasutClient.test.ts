@@ -145,3 +145,55 @@ test('Paraşüt hata açıklaması mesaja eklenir, token ise maskelenir ve kısa
 test('şirket numarası eksikse ParasutError', async () => {
   await assert.rejects(createDraftSalesInvoice(plan, { fetch: makeFetch(() => ({ status: 200, json: {} }), []), env: {}, getToken }), /Paraşüt ayarı eksik/)
 })
+
+// ---- Fatura okuma (kesildi mi, PDF) — yalnız GET ----
+import { getInvoiceDocument, fetchInvoicePdf } from './parasutClient'
+
+const invoiceBody = (doc: unknown, included: unknown[] = [], attrs: Record<string, unknown> = { invoice_series: 'PN', invoice_id: 12 }) => ({
+  data: { id: 'INV1', type: 'sales_invoices', attributes: attrs, relationships: { active_e_document: { data: doc } } },
+  included,
+})
+
+test('belge yoksa fatura henüz kesilmemiştir (taslak)', async () => {
+  const calls: Call[] = []
+  const f = makeFetch(() => ({ status: 200, json: invoiceBody(null) }), calls)
+  const r = await getInvoiceDocument('INV1', { fetch: f, env: ENV, getToken })
+  assert.deepEqual(r, { issued: false, invoiceNo: null, docType: null, docId: null })
+  assert.ok(calls.every((c) => c.method === 'GET'))
+  assert.ok(calls[0].url.includes('/sales_invoices/INV1'))
+})
+
+test('e-arşiv belgesi varsa kesilmiştir, numara belgeden okunur', async () => {
+  const f = makeFetch(() => ({ status: 200, json: invoiceBody({ id: 'E1', type: 'e_archives' }, [{ id: 'E1', type: 'e_archives', attributes: { invoice_number: 'PNA2026000000012' } }]) }), [])
+  const r = await getInvoiceDocument('INV1', { fetch: f, env: ENV, getToken })
+  assert.deepEqual(r, { issued: true, invoiceNo: 'PNA2026000000012', docType: 'e_archives', docId: 'E1' })
+})
+
+test('belge numarası yoksa seri+sıra no, o da yoksa null', async () => {
+  const doc = { id: 'E1', type: 'e_archives' }
+  const f1 = makeFetch(() => ({ status: 200, json: invoiceBody(doc, [], { invoice_series: 'PN', invoice_id: 12 }) }), [])
+  assert.equal((await getInvoiceDocument('INV1', { fetch: f1, env: ENV, getToken })).invoiceNo, 'PN12')
+  const f2 = makeFetch(() => ({ status: 200, json: invoiceBody(doc, [], {}) }), [])
+  const r2 = await getInvoiceDocument('INV1', { fetch: f2, env: ENV, getToken })
+  assert.equal(r2.issued, true)
+  assert.equal(r2.invoiceNo, null)
+})
+
+test('PDF: belge yoksa null; varsa PDF adresinden baytlar (Paraşüt token'+"'"+'ı PDF adresine gönderilmez)', async () => {
+  const none = makeFetch(() => ({ status: 200, json: invoiceBody(null) }), [])
+  assert.equal(await fetchInvoicePdf('INV1', { fetch: none, env: ENV, getToken }), null)
+
+  const seen: { url: string; auth?: string; method: string }[] = []
+  const f = (async (url: string, init?: RequestInit) => {
+    const u = String(url)
+    seen.push({ url: u, auth: (init?.headers as Record<string, string> | undefined)?.Authorization, method: init?.method ?? 'GET' })
+    if (u.includes('/sales_invoices/')) return { ok: true, status: 200, json: async () => invoiceBody({ id: 'E1', type: 'e_archives' }) } as Response
+    if (u.endsWith('/e_archives/E1/pdf')) return { ok: true, status: 200, json: async () => ({ data: { attributes: { url: 'https://files.example/x.pdf' } } }) } as Response
+    return { ok: true, status: 200, arrayBuffer: async () => new Uint8Array([37, 80, 68, 70]).buffer } as Response
+  }) as unknown as typeof fetch
+  const bytes = await fetchInvoicePdf('INV1', { fetch: f, env: ENV, getToken })
+  assert.deepEqual(Array.from(bytes!), [37, 80, 68, 70])
+  const pdfCall = seen.find((s) => s.url === 'https://files.example/x.pdf')!
+  assert.equal(pdfCall.auth, undefined)
+  assert.ok(seen.every((s) => s.method === 'GET'))
+})

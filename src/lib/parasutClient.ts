@@ -26,7 +26,7 @@ async function defaultGetToken(): Promise<string> {
 
 type Json = Record<string, any>
 
-export async function createDraftSalesInvoice(plan: InvoicePlan, deps?: Partial<ParasutDeps>): Promise<{ invoiceId: string }> {
+async function makeCaller(deps?: Partial<ParasutDeps>) {
   const f = deps?.fetch ?? fetch
   const env = deps?.env ?? process.env
   const getToken = deps?.getToken ?? defaultGetToken
@@ -60,6 +60,11 @@ export async function createDraftSalesInvoice(plan: InvoicePlan, deps?: Partial<
       clearTimeout(timer)
     }
   }
+  return { call, f }
+}
+
+export async function createDraftSalesInvoice(plan: InvoicePlan, deps?: Partial<ParasutDeps>): Promise<{ invoiceId: string }> {
+  const { call } = await makeCaller(deps)
 
   // 1) Kişi: e-postayla ara, yoksa oluştur.
   let contactId: string | null = null
@@ -133,4 +138,42 @@ export async function createDraftSalesInvoice(plan: InvoicePlan, deps?: Partial<
   const invoiceId = invoice?.data?.id
   if (!invoiceId) throw new ParasutError('Paraşüt fatura oluşturamadı')
   return { invoiceId: String(invoiceId) }
+}
+
+// ---- Fatura okuma (YALNIZ GET): resmî belge (e-arşiv/e-fatura) kesildi mi, numarası, PDF'i ----
+export type InvoiceDocument = { issued: boolean; invoiceNo: string | null; docType: 'e_archives' | 'e_invoices' | null; docId: string | null }
+
+export async function getInvoiceDocument(invoiceId: string, deps?: Partial<ParasutDeps>): Promise<InvoiceDocument> {
+  const { call } = await makeCaller(deps)
+  const res = await call('GET', `/sales_invoices/${encodeURIComponent(invoiceId)}?include=active_e_document`)
+  const doc = res?.data?.relationships?.active_e_document?.data
+  if (!doc?.id || (doc.type !== 'e_archives' && doc.type !== 'e_invoices')) return { issued: false, invoiceNo: null, docType: null, docId: null }
+  const included = (Array.isArray(res?.included) ? res.included : []).find((i: Json) => i?.id === doc.id && i?.type === doc.type)
+  const attrs = res?.data?.attributes ?? {}
+  const fromDoc = included?.attributes?.invoice_number
+  const fromSeries = [attrs.invoice_series, attrs.invoice_id].filter((x) => x !== undefined && x !== null && x !== '').join('')
+  const invoiceNo = (typeof fromDoc === 'string' && fromDoc) || fromSeries || null
+  return { issued: true, invoiceNo, docType: doc.type, docId: String(doc.id) }
+}
+
+export async function fetchInvoicePdf(invoiceId: string, deps?: Partial<ParasutDeps>): Promise<Uint8Array | null> {
+  const doc = await getInvoiceDocument(invoiceId, deps)
+  if (!doc.issued || !doc.docType || !doc.docId) return null
+  const { call, f } = await makeCaller(deps)
+  const meta = await call('GET', `/${doc.docType}/${encodeURIComponent(doc.docId)}/pdf`)
+  const url = meta?.data?.attributes?.url
+  if (typeof url !== 'string' || !url.startsWith('https://')) throw new ParasutError('Paraşüt PDF adresi alınamadı')
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), 20_000)
+  try {
+    // PDF adresi imzalı bir dosya bağlantısıdır; Paraşüt token'ı oraya gönderilmez.
+    const res = await f(url, { signal: ctrl.signal })
+    if (!res.ok) throw new ParasutError(`Paraşüt PDF indirilemedi (${res.status})`, res.status)
+    return new Uint8Array(await res.arrayBuffer())
+  } catch (e) {
+    if (e instanceof ParasutError) throw e
+    throw new ParasutError("Paraşüt PDF'ine ulaşılamadı")
+  } finally {
+    clearTimeout(timer)
+  }
 }
