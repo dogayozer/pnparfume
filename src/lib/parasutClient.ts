@@ -1,0 +1,107 @@
+import type { InvoicePlan } from '@/lib/parasutInvoice'
+
+// Paraşüt v4 (JSON:API) istemcisi. YALNIZ taslak satış faturası açar; onay / e-arşiv / ödeme çağrısı yoktur.
+// NOT: Alan adları Paraşüt v4 şemasına göre yazıldı, canlı hesapla doğrulanması bekliyor (plan Task 3).
+
+const API_BASE = 'https://api.parasut.com/v4'
+
+export class ParasutError extends Error {
+  status?: number
+  constructor(message: string, status?: number) {
+    super(message)
+    this.status = status
+  }
+}
+
+export type ParasutDeps = {
+  fetch: typeof fetch
+  env: Record<string, string | undefined>
+  getToken: () => Promise<string>
+}
+
+async function defaultGetToken(): Promise<string> {
+  return (await import('@/lib/parasutAuth')).getAccessToken()
+}
+
+type Json = Record<string, any>
+
+export async function createDraftSalesInvoice(plan: InvoicePlan, deps?: Partial<ParasutDeps>): Promise<{ invoiceId: string }> {
+  const f = deps?.fetch ?? fetch
+  const env = deps?.env ?? process.env
+  const getToken = deps?.getToken ?? defaultGetToken
+  const company = env.PARASUT_COMPANY_ID
+  if (!company) throw new ParasutError('Paraşüt ayarı eksik (PARASUT_COMPANY_ID)')
+  const base = `${API_BASE}/${company}`
+
+  const token = await getToken()
+  async function call(method: 'GET' | 'POST', path: string, body?: Json): Promise<Json> {
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), 15_000)
+    try {
+      const res = await f(`${base}${path}`, {
+        method,
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: body ? JSON.stringify(body) : undefined,
+        signal: ctrl.signal,
+      })
+      if (!res.ok) throw new ParasutError(`Paraşüt isteği başarısız (${method} ${path.split('?')[0]} → ${res.status})`, res.status)
+      return (await res.json()) as Json
+    } catch (e) {
+      if (e instanceof ParasutError) throw e
+      throw new ParasutError('Paraşüt\'e ulaşılamadı')
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
+  // 1) Kişi: e-postayla ara, yoksa oluştur.
+  let contactId: string | null = null
+  if (plan.contact.email) {
+    const found = await call('GET', `/contacts?filter[email]=${encodeURIComponent(plan.contact.email)}`)
+    contactId = found?.data?.[0]?.id ?? null
+  }
+  if (!contactId) {
+    const created = await call('POST', '/contacts', {
+      data: {
+        type: 'contacts',
+        attributes: {
+          name: plan.contact.name,
+          email: plan.contact.email || undefined,
+          phone: plan.contact.phone || undefined,
+          address: plan.contact.address || undefined,
+          tax_number: plan.contact.taxNumber,
+          contact_type: 'person',
+          account_type: 'customer',
+        },
+      },
+    })
+    contactId = created?.data?.id ?? null
+    if (!contactId) throw new ParasutError('Paraşüt kişi oluşturamadı')
+  }
+
+  // 2) Taslak satış faturası (resmîleştirme YOK).
+  const today = new Date().toISOString().slice(0, 10)
+  const attributes: Json = { item_type: 'invoice', description: plan.description, issue_date: today, due_date: today, currency: 'TRL' }
+  if (plan.invoiceDiscountNet > 0) {
+    attributes.invoice_discount_type = 'amount'
+    attributes.invoice_discount = plan.invoiceDiscountNet
+  }
+  const invoice = await call('POST', '/sales_invoices', {
+    data: {
+      type: 'sales_invoices',
+      attributes,
+      relationships: {
+        details: {
+          data: plan.lines.map((l) => ({
+            type: 'sales_invoice_details',
+            attributes: { quantity: l.quantity, unit_price: l.unitPriceNet, vat_rate: l.vatRate, description: l.description },
+          })),
+        },
+        contact: { data: { id: contactId, type: 'contacts' } },
+      },
+    },
+  })
+  const invoiceId = invoice?.data?.id
+  if (!invoiceId) throw new ParasutError('Paraşüt fatura oluşturamadı')
+  return { invoiceId: String(invoiceId) }
+}

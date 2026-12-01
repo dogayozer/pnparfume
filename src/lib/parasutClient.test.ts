@@ -1,0 +1,99 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { createDraftSalesInvoice, ParasutError } from './parasutClient'
+import type { InvoicePlan } from './parasutInvoice'
+
+const ENV = { PARASUT_COMPANY_ID: '520170' }
+
+const plan: InvoicePlan = {
+  contact: { name: 'Ayşe Yılmaz', email: 'a@b.com', phone: '05551112233', address: 'Silivri / İstanbul', taxNumber: '11111111111' },
+  lines: [
+    { description: 'Pien M 1', quantity: 2, unitPriceNet: 499.17, vatRate: 20 },
+    { description: 'Kargo', quantity: 1, unitPriceNet: 40.83, vatRate: 20 },
+  ],
+  invoiceDiscountNet: 0,
+  description: 'Sipariş PN-1001',
+}
+
+type Call = { url: string; method: string; headers: Record<string, string>; body: any }
+function makeFetch(handler: (c: Call) => { status: number; json: unknown }, calls: Call[]) {
+  return (async (url: string, init?: RequestInit) => {
+    const c: Call = { url: String(url), method: init?.method ?? 'GET', headers: (init?.headers ?? {}) as Record<string, string>, body: init?.body ? JSON.parse(String(init.body)) : undefined }
+    calls.push(c)
+    const r = handler(c)
+    return { ok: r.status >= 200 && r.status < 300, status: r.status, json: async () => r.json } as Response
+  }) as unknown as typeof fetch
+}
+const getToken = async () => 'TOK123'
+
+test('mevcut kişi e-postayla bulunursa yeni kişi oluşturulmaz', async () => {
+  const calls: Call[] = []
+  const f = makeFetch((c) => {
+    if (c.method === 'GET' && c.url.includes('/contacts')) return { status: 200, json: { data: [{ id: '77', type: 'contacts' }] } }
+    if (c.url.endsWith('/sales_invoices')) return { status: 201, json: { data: { id: '9001' } } }
+    return { status: 500, json: {} }
+  }, calls)
+  const r = await createDraftSalesInvoice(plan, { fetch: f, env: ENV, getToken })
+  assert.equal(r.invoiceId, '9001')
+  assert.ok(calls.every((c) => !(c.method === 'POST' && c.url.endsWith('/contacts'))))
+  const inv = calls.find((c) => c.url.endsWith('/sales_invoices'))!
+  assert.equal(inv.body.data.relationships.contact.data.id, '77')
+})
+
+test('kişi bulunamazsa oluşturulur (TC 11111111111, bireysel müşteri)', async () => {
+  const calls: Call[] = []
+  const f = makeFetch((c) => {
+    if (c.method === 'GET') return { status: 200, json: { data: [] } }
+    if (c.url.endsWith('/contacts')) return { status: 201, json: { data: { id: '78' } } }
+    return { status: 201, json: { data: { id: '9002' } } }
+  }, calls)
+  await createDraftSalesInvoice(plan, { fetch: f, env: ENV, getToken })
+  const created = calls.find((c) => c.method === 'POST' && c.url.endsWith('/contacts'))!
+  assert.equal(created.body.data.attributes.tax_number, '11111111111')
+  assert.equal(created.body.data.attributes.name, 'Ayşe Yılmaz')
+  assert.equal(created.body.data.attributes.contact_type, 'person')
+  assert.equal(created.body.data.attributes.account_type, 'customer')
+})
+
+test('e-posta boşsa kişi araması yapılmaz, doğrudan oluşturulur', async () => {
+  const calls: Call[] = []
+  const f = makeFetch((c) => (c.url.endsWith('/contacts') ? { status: 201, json: { data: { id: '79' } } } : { status: 201, json: { data: { id: '9003' } } }), calls)
+  await createDraftSalesInvoice({ ...plan, contact: { ...plan.contact, email: '' } }, { fetch: f, env: ENV, getToken })
+  assert.ok(calls.every((c) => c.method !== 'GET'))
+})
+
+test('fatura gövdesi: kalem sayısı kadar detay, indirim alanı; onay/e-arşiv çağrısı yok', async () => {
+  const calls: Call[] = []
+  const f = makeFetch((c) => (c.method === 'GET' ? { status: 200, json: { data: [{ id: '77' }] } } : { status: 201, json: { data: { id: '9004' } } }), calls)
+  await createDraftSalesInvoice({ ...plan, invoiceDiscountNet: 83.33 }, { fetch: f, env: ENV, getToken })
+  const inv = calls.find((c) => c.url.endsWith('/sales_invoices'))!
+  const details = inv.body.data.relationships.details.data
+  assert.equal(details.length, 2)
+  assert.equal(details[0].attributes.quantity, 2)
+  assert.equal(details[0].attributes.unit_price, 499.17)
+  assert.equal(details[0].attributes.vat_rate, 20)
+  assert.equal(inv.body.data.attributes.invoice_discount, 83.33)
+  assert.equal(inv.body.data.attributes.item_type, 'invoice')
+  assert.ok(calls.every((c) => !/e_archives|e_invoices|pay|formalize/i.test(c.url)))
+})
+
+test('istekler Bearer token ve şirket numarasıyla gider', async () => {
+  const calls: Call[] = []
+  const f = makeFetch((c) => (c.method === 'GET' ? { status: 200, json: { data: [{ id: '77' }] } } : { status: 201, json: { data: { id: '9005' } } }), calls)
+  await createDraftSalesInvoice(plan, { fetch: f, env: ENV, getToken })
+  for (const c of calls) {
+    assert.equal(c.headers.Authorization, 'Bearer TOK123')
+    assert.ok(c.url.startsWith('https://api.parasut.com/v4/520170/'))
+  }
+})
+
+test('401/500 → ParasutError ve mesajda token yok', async () => {
+  for (const status of [401, 500]) {
+    const f = makeFetch(() => ({ status, json: { errors: [{ detail: 'TOK123 geçersiz' }] } }), [])
+    await assert.rejects(createDraftSalesInvoice(plan, { fetch: f, env: ENV, getToken }), (e: Error) => e instanceof ParasutError && !e.message.includes('TOK123'))
+  }
+})
+
+test('şirket numarası eksikse ParasutError', async () => {
+  await assert.rejects(createDraftSalesInvoice(plan, { fetch: makeFetch(() => ({ status: 200, json: {} }), []), env: {}, getToken }), /Paraşüt ayarı eksik/)
+})
