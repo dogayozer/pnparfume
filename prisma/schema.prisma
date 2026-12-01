@@ -259,6 +259,8 @@ model Order {
   parasutStatus        String?   // creating | draft | error
   parasutError         String?
   parasutAt            DateTime?
+  parasutInvoiceNo     String?   // resmî (e-arşiv) fatura numarası, kesilince cron yazar
+  parasutIssuedAt      DateTime? // dolu = muhasebe resmî faturayı kesti
   
   // Fraud Kontrolü (Sahtekarlık ve Self-referral önleme)
   ip_address           String?
