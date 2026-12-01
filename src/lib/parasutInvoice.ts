@@ -17,7 +17,7 @@ export type ParasutOrderInput = {
   items: unknown
 }
 
-export type InvoiceLine = { description: string; quantity: number; unitPriceNet: number; vatRate: typeof VAT_RATE; kind: 'product' | 'shipping' }
+export type InvoiceLine = { description: string; quantity: number; unitPriceNet: number; vatRate: number; kind: 'product' | 'shipping' }
 
 export type InvoicePlan = {
   contact: { name: string; email: string; phone: string; address: string; taxNumber: typeof RETAIL_TAX_NUMBER }
