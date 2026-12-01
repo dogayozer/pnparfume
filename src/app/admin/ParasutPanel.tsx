@@ -10,6 +10,50 @@ export type ParasutOrderFields = {
   parasutInvoiceId?: string | null
   parasutStatus?: string | null
   parasutError?: string | null
+  parasutInvoiceNo?: string | null
+  parasutIssuedAt?: string | null
+}
+
+// Yetkili (Bearer) isteği blob olarak indirip tarayıcıda indirme başlatır (düz bağlantı Authorization başlığı taşıyamaz).
+async function downloadPdf(adminFetch: AdminFetch, url: string, filename: string): Promise<boolean> {
+  const res = await adminFetch(url)
+  if (!res.ok) return false
+  const blobUrl = URL.createObjectURL(await res.blob())
+  const a = document.createElement('a')
+  a.href = blobUrl
+  a.download = filename
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 10_000)
+  return true
+}
+
+// Resmî fatura kesildiyse "PDF" düğmesi (admin).
+export function ParasutPdfButton({ order, adminFetch, showMsg }: {
+  order: ParasutOrderFields & { id: string; orderNumber?: string }
+  adminFetch: AdminFetch
+  showMsg: ShowMsg
+}) {
+  const [busy, setBusy] = useState(false)
+  if (!order.parasutIssuedAt) return null
+  return (
+    <button
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true)
+        try {
+          const ok = await downloadPdf(adminFetch, `/api/admin/orders/${order.id}/invoice`, `fatura-${order.orderNumber || order.id}.pdf`)
+          if (!ok) showMsg('error', 'Fatura PDF\'i alınamadı')
+        } catch {
+          showMsg('error', 'Bağlantı hatası oluştu')
+        } finally {
+          setBusy(false)
+        }
+      }}
+      className="mt-2 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50"
+    >
+      {busy ? 'İndiriliyor...' : `Fatura PDF${order.parasutInvoiceNo ? ` (${order.parasutInvoiceNo})` : ''}`}
+    </button>
+  )
 }
 
 const PAID = ['paid', 'shipped', 'delivered']
@@ -18,7 +62,8 @@ const PAID = ['paid', 'shipped', 'delivered']
 export function parasutBadge(o: ParasutOrderFields & { status: string; paymentMethod?: string | null }) {
   if (!PAID.includes(o.status) || o.paymentMethod === 'bank_transfer_intl') return null
   let label: string, cls: string
-  if (o.parasutStatus === 'draft') { label = 'Fatura: Taslak'; cls = 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+  if (o.parasutIssuedAt) { label = `Fatura: Kesildi${o.parasutInvoiceNo ? ` · ${o.parasutInvoiceNo}` : ''}`; cls = 'bg-emerald-100 text-emerald-800 border-emerald-300' }
+  else if (o.parasutStatus === 'draft') { label = 'Fatura: Taslak'; cls = 'bg-emerald-50 text-emerald-700 border-emerald-200' }
   else if (o.parasutStatus === 'error') { label = 'Fatura: Hata'; cls = 'bg-red-50 text-red-700 border-red-200' }
   else if (o.parasutStatus === 'creating') { label = 'Fatura: Açılıyor'; cls = 'bg-amber-50 text-amber-700 border-amber-200' }
   else { label = 'Fatura: Yok'; cls = 'bg-gray-100 text-gray-600 border-gray-200' }

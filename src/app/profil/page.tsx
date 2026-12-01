@@ -58,6 +58,29 @@ export default function ProfilePage() {
     }
   }
 
+  // Kesilmiş resmî faturanın PDF'ini oturumlu istekle indirir (düz bağlantı Authorization başlığı taşıyamaz).
+  const [invoiceLoadingId, setInvoiceLoadingId] = useState<string | null>(null)
+  const downloadInvoice = async (orderId: string, orderNumber: string) => {
+    setInvoiceLoadingId(orderId)
+    try {
+      const res = await fetch(`/api/orders/${orderId}/invoice`, { headers: authHeaders() })
+      if (!res.ok) {
+        alert(t("Fatura şu an indirilemedi, lütfen biraz sonra tekrar deneyin.", "The invoice could not be downloaded right now, please try again shortly.", "تعذّر تنزيل الفاتورة الآن، يرجى المحاولة لاحقًا."))
+        return
+      }
+      const blobUrl = URL.createObjectURL(await res.blob())
+      const a = document.createElement('a')
+      a.href = blobUrl
+      a.download = `fatura-${orderNumber}.pdf`
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 10000)
+    } catch {
+      alert(t("Bağlantı hatası oluştu.", "A connection error occurred.", "حدث خطأ في الاتصال."))
+    } finally {
+      setInvoiceLoadingId(null)
+    }
+  }
+
   const fetchUserData = async (userId: string) => {
     try {
       const res = await fetch('/api/user/me', {
@@ -723,6 +746,20 @@ export default function ProfilePage() {
                             <span className="font-mono text-foreground font-medium ml-1">{order.trackingCode}</span>
                           </div>
                           <span className="bg-purple-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{t("Kargoda", "In Transit", "قيد الشحن")}</span>
+                        </div>
+                      )}
+
+                      {/* Fatura (muhasebe resmî faturayı kestiyse) */}
+                      {order.invoiceReady && (
+                        <div className="bg-emerald-500/10 border border-emerald-500/20 p-4 rounded-xl mb-4 flex items-center justify-between text-xs">
+                          <span className="font-semibold text-emerald-700">{t("Faturanız hazır", "Your invoice is ready", "فاتورتك جاهزة")}</span>
+                          <button
+                            onClick={() => downloadInvoice(order.id, order.orderNumber)}
+                            disabled={invoiceLoadingId === order.id}
+                            className="bg-emerald-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg hover:bg-emerald-700 disabled:opacity-50"
+                          >
+                            {invoiceLoadingId === order.id ? t("İndiriliyor...", "Downloading...", "جارٍ التنزيل...") : t("Faturanı indir", "Download invoice", "تنزيل الفاتورة")}
+                          </button>
                         </div>
                       )}
 

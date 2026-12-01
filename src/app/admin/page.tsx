@@ -15,7 +15,7 @@ import {
 import * as XLSX from 'xlsx'
 import DealerPricesTab from './DealerPricesTab'
 import BankAccountsTab from './BankAccountsTab'
-import ParasutPanel, { ParasutInvoiceControl, parasutBadge } from './ParasutPanel'
+import ParasutPanel, { ParasutInvoiceControl, ParasutPdfButton, parasutBadge } from './ParasutPanel'
 
 type ScenarioRule = { id: string; rule_key: string; rule_value: number; description: string; is_active: boolean }
 type AiConfig = { id: string; system_prompt: string; active_campaign: string | null; can_give_discount: boolean; discount_limit: number }
@@ -38,6 +38,8 @@ type Order = {
   parasutInvoiceId?: string | null
   parasutStatus?: string | null
   parasutError?: string | null
+  parasutInvoiceNo?: string | null
+  parasutIssuedAt?: string | null
   combinedWithOrderId?: string | null
   shippingCostDiscount?: number
   ai_assisted?: boolean
@@ -3871,6 +3873,7 @@ export default function AdminDashboard() {
                   Sipariş Tarihi: {new Date(selectedOrder.createdAt).toLocaleString('tr-TR')}
                   {selectedOrder.paymentMethod && <> · Ödeme: {selectedOrder.paymentMethod === 'card' ? 'Kredi/Banka Kartı' : selectedOrder.paymentMethod === 'bank_transfer_intl' ? 'Havale/EFT (yurt dışı)' : 'Havale/EFT (Türkiye)'}</>}
                 </p>
+                <ParasutPdfButton order={selectedOrder} adminFetch={adminFetch} showMsg={showMsg} />
                 <ParasutInvoiceControl
                   order={selectedOrder}
                   adminFetch={adminFetch}
