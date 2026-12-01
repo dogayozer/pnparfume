@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { sendOrderCreatedNotification, sendAdminOrderEmail } from '@/lib/notifications/notificationEngine'
 import { notifyOrderN8n } from '@/lib/orderN8n'
 import { consumeCoupon } from '@/lib/couponUse'
+import { createParasutDraftInvoice } from '@/lib/parasutDraftInvoice'
 
 export async function POST(req: Request) {
   try {
@@ -149,6 +150,13 @@ export async function POST(req: Request) {
         customerNote: existingOrder.customerNote,
         items: existingOrder.items,
       })
+
+      // Paraşüt'te TASLAK fatura (muhasebe onaylayıp keser). Asla throw etmez; hata siparişi etkilemez.
+      try {
+        await createParasutDraftInvoice(existingOrder.id)
+      } catch (invoiceErr) {
+        console.error('Parasut draft invoice error in PayTR callback:', invoiceErr)
+      }
 
       // Muhasebeye "yeni siparişiniz var" e-postası — ayrı bir try/catch'te, bu
       // başarısız olsa bile siparişin kendisi ve müşteri SMS'i asla etkilenmesin.

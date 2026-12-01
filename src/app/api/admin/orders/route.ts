@@ -9,6 +9,7 @@ import {
 import { requireAdmin } from '@/lib/adminAuth'
 import { notifyOrderN8n } from '@/lib/orderN8n'
 import { consumeCoupon } from '@/lib/couponUse'
+import { createParasutDraftInvoice } from '@/lib/parasutDraftInvoice'
 
 export async function GET(req: Request) {
   try {
@@ -169,6 +170,15 @@ export async function PUT(req: Request) {
         customerNote: currentOrder.customerNote,
         items: currentOrder.items,
       })
+    }
+
+    // 1c. Ödeme alındı → Paraşüt'te TASLAK fatura (muhasebe onaylayıp keser). Asla throw etmez; aynı sipariş için tekrar çağrı güvenli.
+    if (status === 'paid') {
+      try {
+        await createParasutDraftInvoice(orderId)
+      } catch (e) {
+        console.error('Parasut draft invoice error (admin paid):', e)
+      }
     }
 
     // 2. Delivered trigger
