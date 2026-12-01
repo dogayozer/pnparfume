@@ -10,12 +10,13 @@ import {
   EyeOff, Search, Filter, MapPin, User, Phone, Mail, Calendar, ChevronRight, 
   X, Package, Check, Copy, ArrowRight, ShoppingCart, Award, Gift, 
   CreditCard, Tag, Edit3, ShieldCheck, Key, Lock, History, Info, 
-  CheckSquare, Square, Bell, Send, MessageSquare, Calculator, Star, Trash2, Menu, Landmark
+  CheckSquare, Square, Bell, Send, MessageSquare, Calculator, Star, Trash2, Menu, Landmark, ShoppingBag
 } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import DealerPricesTab from './DealerPricesTab'
 import BankAccountsTab from './BankAccountsTab'
 import ParasutPanel, { ParasutInvoiceControl, ParasutPdfButton, parasutBadge } from './ParasutPanel'
+import TrendyolOrdersTab from './TrendyolOrdersTab'
 
 type ScenarioRule = { id: string; rule_key: string; rule_value: number; description: string; is_active: boolean }
 type AiConfig = { id: string; system_prompt: string; active_campaign: string | null; can_give_discount: boolean; discount_limit: number }
@@ -264,7 +265,7 @@ const CHANGELOG = [
 ]
 
 export default function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState<'scenarios' | 'ai' | 'orders' | 'customers' | 'notifications' | 'reports' | 'api' | 'products' | 'growth-sim' | 'coupons' | 'integrations' | 'reviews' | 'bank-accounts'>('orders')
+  const [activeTab, setActiveTab] = useState<'scenarios' | 'ai' | 'orders' | 'customers' | 'notifications' | 'reports' | 'api' | 'products' | 'growth-sim' | 'coupons' | 'integrations' | 'reviews' | 'bank-accounts' | 'trendyol'>('orders')
   const [loading, setLoading] = useState(false)
   const [savingId, setSavingId] = useState<string | null>(null)
   const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null)
@@ -1608,6 +1609,13 @@ export default function AdminDashboard() {
             </button>
 
             <button
+              onClick={() => setActiveTab('trendyol')}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'trendyol' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+            >
+              <ShoppingBag size={18} /> Trendyol Siparişleri
+            </button>
+
+            <button
               onClick={() => setActiveTab('bank-accounts')}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'bank-accounts' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
             >
@@ -1707,6 +1715,7 @@ export default function AdminDashboard() {
               {activeTab === 'coupons' && 'Kupon Yönetimi'}
               {activeTab === 'integrations' && 'SMS & E-posta Entegrasyonları'}
               {activeTab === 'bank-accounts' && 'Banka Hesapları (Havale / EFT)'}
+              {activeTab === 'trendyol' && 'Trendyol Siparişleri'}
               {activeTab === 'products' && 'Toplu Fiyat & Excel Ürün Yönetimi'}
               {activeTab === 'reviews' && 'Müşteri Yorumları & UGC Değerlendirmeleri'}
               {activeTab === 'ai' && 'Nöropazarlama & Yapay Zeka'}
@@ -2879,6 +2888,8 @@ export default function AdminDashboard() {
               )}
 
               {/* ===================== BANKA HESAPLARI (HAVALE / EFT) ===================== */}
+              {activeTab === 'trendyol' && <TrendyolOrdersTab adminFetch={adminFetch} showMsg={showMsg} />}
+
               {activeTab === 'bank-accounts' && (
                 <div className="max-w-3xl">
                   <BankAccountsTab adminFetch={adminFetch} showMsg={showMsg} />
