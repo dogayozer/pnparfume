@@ -104,6 +104,12 @@ test('401/500 → ParasutError ve mesajda token yok', async () => {
   }
 })
 
+test('Paraşüt hata açıklaması mesaja eklenir, token ise maskelenir ve kısaltılır', async () => {
+  const f = makeFetch(() => ({ status: 403, json: { errors: [{ title: 'Forbidden', detail: 'Bu şirkete erişim yetkiniz yok TOK123 ' + 'x'.repeat(400) }] } }), [])
+  await assert.rejects(createDraftSalesInvoice(plan, { fetch: f, env: ENV, getToken }), (e: Error) =>
+    e instanceof ParasutError && e.message.includes('403') && e.message.includes('Bu şirkete erişim yetkiniz yok') && !e.message.includes('TOK123') && e.message.length < 300)
+})
+
 test('şirket numarası eksikse ParasutError', async () => {
   await assert.rejects(createDraftSalesInvoice(plan, { fetch: makeFetch(() => ({ status: 200, json: {} }), []), env: {}, getToken }), /Paraşüt ayarı eksik/)
 })

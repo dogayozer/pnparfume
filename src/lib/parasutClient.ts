@@ -45,7 +45,13 @@ export async function createDraftSalesInvoice(plan: InvoicePlan, deps?: Partial<
         body: body ? JSON.stringify(body) : undefined,
         signal: ctrl.signal,
       })
-      if (!res.ok) throw new ParasutError(`Paraşüt isteği başarısız (${method} ${path.split('?')[0]} → ${res.status})`, res.status)
+      if (!res.ok) {
+        // Paraşüt'ün kendi hata açıklaması teşhis için eklenir; token maskelenir, uzunluk sınırlanır.
+        const body = (await res.json().catch(() => null)) as Json | null
+        const first = body?.errors?.[0]
+        const detail = [first?.title, first?.detail].filter((x) => typeof x === 'string' && x).join(': ').split(token).join('***').slice(0, 150)
+        throw new ParasutError(`Paraşüt isteği başarısız (${method} ${path.split('?')[0]} → ${res.status})${detail ? ': ' + detail : ''}`, res.status)
+      }
       return (await res.json()) as Json
     } catch (e) {
       if (e instanceof ParasutError) throw e
