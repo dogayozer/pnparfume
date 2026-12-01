@@ -15,6 +15,7 @@ import {
 import * as XLSX from 'xlsx'
 import DealerPricesTab from './DealerPricesTab'
 import BankAccountsTab from './BankAccountsTab'
+import ParasutPanel, { ParasutInvoiceControl, parasutBadge } from './ParasutPanel'
 
 type ScenarioRule = { id: string; rule_key: string; rule_value: number; description: string; is_active: boolean }
 type AiConfig = { id: string; system_prompt: string; active_campaign: string | null; can_give_discount: boolean; discount_limit: number }
@@ -34,6 +35,9 @@ type Order = {
   paymentNote?: string | null
   paymentMethod?: string | null
   customerNote?: string | null
+  parasutInvoiceId?: string | null
+  parasutStatus?: string | null
+  parasutError?: string | null
   combinedWithOrderId?: string | null
   shippingCostDiscount?: number
   ai_assisted?: boolean
@@ -495,6 +499,16 @@ export default function AdminDashboard() {
       setSavingId(null)
     }
   }
+
+  // Paraşüt yetkilendirmesinden dönüş (/admin?parasut=connected|error): Entegrasyonlar sekmesini aç, sonucu bildir.
+  useEffect(() => {
+    const result = new URLSearchParams(window.location.search).get('parasut')
+    if (!result) return
+    setActiveTab('integrations')
+    if (result === 'connected') showMsg('success', "Paraşüt'e bağlandı.")
+    else showMsg('error', 'Paraşüt bağlantısı kurulamadı, tekrar deneyin.')
+    window.history.replaceState(null, '', window.location.pathname)
+  }, [])
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -1869,6 +1883,7 @@ export default function AdminDashboard() {
                                   <td className="px-6 py-4">
                                     {getStatusBadge(o.status)}
                                     {getPaytrBadge(o) && <div className="mt-1.5">{getPaytrBadge(o)}</div>}
+                                    {parasutBadge(o) && <div className="mt-1.5">{parasutBadge(o)}</div>}
                                     {o.customerNote && <div className="mt-1.5 text-[11px] font-semibold text-amber-700" title={o.customerNote}>📝 Müşteri notu var</div>}
                                     {(() => { const info = getPaymentInfo(o); return info ? (
                                       <div className={`mt-1.5 max-w-[220px] text-[11px] leading-snug ${info.tone === 'error' ? 'text-red-600' : 'text-amber-700'}`}>{info.text}</div>
@@ -2870,6 +2885,7 @@ export default function AdminDashboard() {
 
               {/* ===================== ENTEGRASYONLAR (SMS / E-POSTA) ===================== */}
               {activeTab === 'integrations' && (
+                <>
                 <form onSubmit={handleSaveIntegrationSettings} className="space-y-6 max-w-2xl">
                   <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
                     <h3 className="font-bold text-gray-900 mb-1">SMS (NETGSM)</h3>
@@ -2984,6 +3000,10 @@ export default function AdminDashboard() {
                     {savingId === 'integrations' ? 'Kaydediliyor...' : 'Entegrasyon Ayarlarını Kaydet'}
                   </button>
                 </form>
+                <div className="mt-6">
+                  <ParasutPanel adminFetch={adminFetch} showMsg={showMsg} />
+                </div>
+                </>
               )}
 
               {/* ===================== YAPAY ZEKA ===================== */}
@@ -3839,6 +3859,7 @@ export default function AdminDashboard() {
                   <h2 className="text-xl font-bold text-gray-900">Sipariş #{selectedOrder.orderNumber}</h2>
                   {getStatusBadge(selectedOrder.status)}
                   {getPaytrBadge(selectedOrder)}
+                  {parasutBadge(selectedOrder)}
                   {(!selectedOrder.paymentMethod || selectedOrder.paymentMethod === 'card') && (
                     <a href={PAYTR_URL} target="_blank" rel="noopener noreferrer" title={`PayTR'da bu numarayla arayın: ${selectedOrder.orderNumber}`} className="text-[11px] font-semibold text-blue-600 hover:underline">PayTR'da aç ↗</a>
                   )}
@@ -3850,6 +3871,15 @@ export default function AdminDashboard() {
                   Sipariş Tarihi: {new Date(selectedOrder.createdAt).toLocaleString('tr-TR')}
                   {selectedOrder.paymentMethod && <> · Ödeme: {selectedOrder.paymentMethod === 'card' ? 'Kredi/Banka Kartı' : selectedOrder.paymentMethod === 'bank_transfer_intl' ? 'Havale/EFT (yurt dışı)' : 'Havale/EFT (Türkiye)'}</>}
                 </p>
+                <ParasutInvoiceControl
+                  order={selectedOrder}
+                  adminFetch={adminFetch}
+                  showMsg={showMsg}
+                  onResult={(id, patch) => {
+                    setOrders(prev => prev.map(o => (o.id === id ? { ...o, ...patch } : o)))
+                    setSelectedOrder(prev => (prev && prev.id === id ? { ...prev, ...patch } : prev))
+                  }}
+                />
                 {selectedOrder.status === 'awaiting_transfer' && (
                   <button
                     onClick={() => { if (confirm(`${selectedOrder.orderNumber} siparişi için havale/EFT ödemesini hesabınızda gördünüz mü? Onaylarsanız sipariş "Hazırlanıyor" olur ve müşteriye SMS gider.`)) handleUpdateOrderStatus(selectedOrder.id, 'paid') }}
