@@ -253,6 +253,12 @@ model Order {
   ai_assisted          Boolean   @default(false)
   
   status               String    @default("pending") // pending, processing, paid, shipped, delivered, cancelled
+
+  // Paraşüt taslak fatura (yalnız taslak; resmî fatura muhasebede kesilir)
+  parasutInvoiceId     String?
+  parasutStatus        String?   // creating | draft | error
+  parasutError         String?
+  parasutAt            DateTime?
   
   // Fraud Kontrolü (Sahtekarlık ve Self-referral önleme)
   ip_address           String?
