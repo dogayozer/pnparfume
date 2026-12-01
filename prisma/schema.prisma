@@ -458,3 +458,17 @@ model BankAccount {
 
   @@index([currency, isActive])
 }
+
+// Paraşüt OAuth bağlantısı (tek satır, id = "singleton"). Tokenlar AES-256-GCM ile şifreli saklanır.
+model ParasutAuth {
+  id               String    @id @default("singleton")
+  refreshTokenEnc  String?
+  accessTokenEnc   String?
+  accessExpiresAt  DateTime?
+  pendingState     String?
+  pendingVerifier  String?
+  pendingAt        DateTime?
+  connectedAt      DateTime?
+  lastError        String?
+  updatedAt        DateTime  @updatedAt
+}
