@@ -63,3 +63,23 @@ test('hiç sipariş yoksa Paraşüt çağrılmaz', async () => {
   assert.deepEqual(r, { checked: 0, issued: 0, errors: 0 })
   assert.equal(called, 0)
 })
+
+test('Trendyol (MarketplaceOrder) taslakları da taranır; kesilmişse işlenir', async () => {
+  const orderUpdates: string[] = []
+  const mkUpdates: { id: string; no: string | null }[] = []
+  const db = {
+    order: {
+      findMany: async () => [] as SyncOrder[],
+      update: async ({ where }: { where: { id: string } }) => { orderUpdates.push(where.id); return {} },
+    },
+    marketplaceOrder: {
+      findMany: async () => [{ id: 'm1', parasutInvoiceId: 'TI1' }, { id: 'm2', parasutInvoiceId: 'TI2' }] as SyncOrder[],
+      update: async ({ where, data }: { where: { id: string }; data: { parasutInvoiceNo: string | null } }) => { mkUpdates.push({ id: where.id, no: data.parasutInvoiceNo }); return {} },
+    },
+  }
+  const docs: Record<string, InvoiceDocument> = { TI1: issuedDoc('TRA2026000000001'), TI2: draftDoc }
+  const r = await syncParasutInvoices({ db, getDocument: async (id) => docs[id], now: () => t0 })
+  assert.deepEqual(r, { checked: 2, issued: 1, errors: 0 })
+  assert.deepEqual(mkUpdates, [{ id: 'm1', no: 'TRA2026000000001' }])
+  assert.deepEqual(orderUpdates, [])
+})
