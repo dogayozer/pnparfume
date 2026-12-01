@@ -61,6 +61,8 @@ const pkg: TrendyolPackage = {
   cargoTrackingNumber: 7770001112223, cargoProviderName: 'MNG Kargo Marketplace',
   customerFirstName: 'Ayşe', customerLastName: 'Yılmaz', customerEmail: 'a@b.com', commercial: false,
   packageTotalPrice: 1198,
+  identityNumber: '12345678901',
+  invoiceAddress: { fullName: 'Ayşe Yılmaz', fullAddress: 'Fatura Mah. 5. Sk. No:9', city: 'Ankara', district: 'Çankaya', taxOffice: 'Çankaya VD', taxNumber: '1234567890', company: 'Yılmaz Ltd.' },
   shipmentAddress: { fullName: 'Ayşe Yılmaz', fullAddress: 'Atatürk Mah. 1. Sk. No:3', city: 'İstanbul', district: 'Silivri', phone: '5551112233' },
   lines: [{ barcode: '868', productName: 'PN M 1', quantity: 2, lineUnitPrice: 599, vatRate: 20 }],
 }
@@ -82,6 +84,10 @@ test('packageToOrderData: alanlar eşlenir, anahtar paket kimliğidir', () => {
   assert.equal(d.isCommercial, false)
   assert.deepEqual(d.lines, pkg.lines)
   assert.deepEqual(d.shipmentAddress, pkg.shipmentAddress)
+  assert.deepEqual(d.invoiceInfo, {
+    identityNumber: '12345678901', taxNumber: '1234567890', taxOffice: 'Çankaya VD', company: 'Yılmaz Ltd.', fullName: 'Ayşe Yılmaz',
+    address: { fullAddress: 'Fatura Mah. 5. Sk. No:9', city: 'Ankara', district: 'Çankaya' },
+  })
 })
 
 test('packageToOrderData: eksik alanlar null/varsayılan, kurumsal işaret taşınır', () => {

@@ -18,39 +18,75 @@ export type TrendyolInvoiceOrder = {
   customerPhone: string | null
   shipmentAddress: unknown
   lines: unknown
+  invoiceInfo: unknown
   isCommercial: boolean
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100
 
+type InvoiceInfo = {
+  identityNumber?: string | null
+  taxNumber?: string | null
+  taxOffice?: string | null
+  company?: string | null
+  fullName?: string | null
+  address?: { fullAddress?: string | null; city?: string | null; district?: string | null } | null
+}
+
+const joinAddress = (a?: { fullAddress?: string | null; district?: string | null; city?: string | null } | null) =>
+  [a?.fullAddress, a?.district, a?.city].filter(Boolean).join(' ').trim()
+
 export function buildTrendyolInvoicePlan(o: TrendyolInvoiceOrder): InvoicePlan {
-  if (o.isCommercial) throw new TrendyolInvoiceError("Kurumsal alıcı: faturayı Paraşüt'ten elle kesin")
   if (!Array.isArray(o.lines) || o.lines.length === 0) throw new TrendyolInvoiceError('Siparişte kalem yok')
 
   const lines: InvoiceLine[] = []
-  for (const raw of o.lines as { productName?: unknown; barcode?: unknown; quantity?: unknown; lineUnitPrice?: unknown; vatRate?: unknown }[]) {
+  for (const raw of o.lines as { productName?: unknown; barcode?: unknown; stockCode?: unknown; quantity?: unknown; lineUnitPrice?: unknown; vatRate?: unknown }[]) {
     const quantity = Number(raw?.quantity)
     const price = Number(raw?.lineUnitPrice)
     const vat = raw?.vatRate === undefined || raw?.vatRate === null ? 20 : Number(raw.vatRate)
-    const description = String(raw?.productName || raw?.barcode || '').trim()
+    const code = String(raw?.barcode || raw?.stockCode || '').trim()
+    const description = String(raw?.productName || code || '').trim()
     if (!description || !Number.isFinite(quantity) || quantity < 1 || !Number.isFinite(price) || price < 0 || !Number.isFinite(vat) || vat < 0) {
       throw new TrendyolInvoiceError('Sipariş kalemi geçersiz')
     }
-    lines.push({ description, quantity, unitPriceNet: round2(price / (1 + vat / 100)), vatRate: vat, kind: 'product' })
+    const line: InvoiceLine = { description, quantity, unitPriceNet: round2(price / (1 + vat / 100)), vatRate: vat, kind: 'product' }
+    if (code) line.productCode = code
+    lines.push(line)
   }
 
-  const a = (o.shipmentAddress ?? {}) as { fullAddress?: string; district?: string; city?: string }
-  const address = [a.fullAddress, a.district, a.city].filter(Boolean).join(' ').trim()
+  const info = (o.invoiceInfo ?? {}) as InvoiceInfo
   const orderNo = o.orderNumber || o.trendyolOrderId
+  const address = joinAddress(info.address) || joinAddress(o.shipmentAddress as { fullAddress?: string; district?: string; city?: string } | null)
+
+  let name: string
+  let taxNumber: string
+  let taxOffice: string | undefined
+  let contactType: 'person' | 'company'
+  if (o.isCommercial) {
+    // Kurumsal alıcı: firma unvanı + vergi no + vergi dairesi Trendyol'dan; vergi no yoksa yanlış kimlikle fatura açılmaz.
+    const vkn = String(info.taxNumber ?? '').trim()
+    if (!/^\d{10,11}$/.test(vkn)) throw new TrendyolInvoiceError('Kurumsal alıcıda vergi numarası yok: faturayı Paraşüt\'ten elle kesin')
+    name = (info.company || info.fullName || o.customerName || '').trim() || `Trendyol Müşterisi (${orderNo})`
+    taxNumber = vkn
+    taxOffice = info.taxOffice?.trim() || undefined
+    contactType = 'company'
+  } else {
+    const tc = String(info.identityNumber ?? '').trim()
+    name = (o.customerName || info.fullName || '').trim() || `Trendyol Müşterisi (${orderNo})`
+    taxNumber = /^\d{11}$/.test(tc) && tc !== '00000000000' ? tc : RETAIL_TAX_NUMBER
+    contactType = 'person'
+  }
 
   return {
     contact: {
-      name: (o.customerName ?? '').trim() || `Trendyol Müşterisi (${orderNo})`,
+      name,
       // Trendyol e-postaları maskeli/ortak olabilir; e-posta verilmezse kişi aranmaz, her sipariş için yeni oluşturulur.
       email: '',
       phone: (o.customerPhone ?? '').trim(),
       address,
-      taxNumber: RETAIL_TAX_NUMBER,
+      taxNumber,
+      ...(taxOffice ? { taxOffice } : {}),
+      contactType,
     },
     lines,
     invoiceDiscountNet: 0,

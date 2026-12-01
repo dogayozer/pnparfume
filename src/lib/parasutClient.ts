@@ -82,7 +82,8 @@ export async function createDraftSalesInvoice(plan: InvoicePlan, deps?: Partial<
           phone: plan.contact.phone || undefined,
           address: plan.contact.address || undefined,
           tax_number: plan.contact.taxNumber,
-          contact_type: 'person',
+          tax_office: plan.contact.taxOffice || undefined,
+          contact_type: plan.contact.contactType ?? 'person',
           account_type: 'customer',
         },
       },
@@ -94,22 +95,30 @@ export async function createDraftSalesInvoice(plan: InvoicePlan, deps?: Partial<
   // 2) Paraşüt her satırda ürün/hizmet kaydı ister ("Ürün/hizmet doldurulmalı"): iki genel kayıt kullanılır,
   //    satırın asıl adı detay açıklamasında kalır. Önce ada göre aranır, yoksa bir kez oluşturulur.
   const productIds = new Map<string, string>()
-  async function productId(name: string): Promise<string> {
-    const known = productIds.get(name)
+  // Ürün kodu varsa satılan ürün kodla bulunur/oluşturulur ("ne satıldıysa o"); kodsuz satırlar genel kayda ("PN", "Kargo") gider.
+  async function productId(opts: { name: string; code?: string; vat: number }): Promise<string> {
+    const key = opts.code ? `code:${opts.code}` : `name:${opts.name}`
+    const known = productIds.get(key)
     if (known) return known
-    const found = await call('GET', `/products?filter[name]=${encodeURIComponent(name)}`)
+    const filter = opts.code ? `filter[code]=${encodeURIComponent(opts.code)}` : `filter[name]=${encodeURIComponent(opts.name)}`
+    const found = await call('GET', `/products?${filter}`)
     let id: string | null = found?.data?.[0]?.id ?? null
     if (!id) {
-      const created = await call('POST', '/products', { data: { type: 'products', attributes: { name, vat_rate: 20 } } })
+      const attributes = opts.code ? { name: opts.name, code: opts.code, vat_rate: opts.vat } : { name: opts.name, vat_rate: 20 }
+      const created = await call('POST', '/products', { data: { type: 'products', attributes } })
       id = created?.data?.id ?? null
     }
     if (!id) throw new ParasutError('Paraşüt ürün/hizmet kaydı oluşturamadı')
-    productIds.set(name, String(id))
+    productIds.set(key, String(id))
     return String(id)
   }
   const details = []
   for (const l of plan.lines) {
-    const pid = await productId(l.kind === 'shipping' ? 'Kargo' : 'PN')
+    const pid = l.kind === 'shipping'
+      ? await productId({ name: 'Kargo', vat: l.vatRate })
+      : l.productCode
+        ? await productId({ name: l.description, code: l.productCode, vat: l.vatRate })
+        : await productId({ name: 'PN', vat: l.vatRate })
     details.push({
       type: 'sales_invoice_details',
       attributes: { quantity: l.quantity, unit_price: l.unitPriceNet, vat_rate: l.vatRate, description: l.description },

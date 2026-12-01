@@ -197,3 +197,44 @@ test('PDF: belge yoksa null; varsa PDF adresinden baytlar (Paraşüt token'+"'"+
   assert.equal(pdfCall.auth, undefined)
   assert.ok(seen.every((s) => s.method === 'GET'))
 })
+
+
+test('satırda ürün kodu varsa ürün kodla aranır/oluşturulur (ad + kod + satırın KDV oranı), kodsuz satır genel kayda gider', async () => {
+  const calls: Call[] = []
+  const f = makeFetch((c) => {
+    if (c.method === 'GET' && c.url.includes('/contacts')) return { status: 200, json: { data: [{ id: '77' }] } }
+    if (c.method === 'GET' && c.url.includes('/products')) return { status: 200, json: { data: [] } }
+    if (c.method === 'POST' && c.url.endsWith('/products')) return { status: 201, json: { data: { id: 'P-' + (c.body.data.attributes.code || c.body.data.attributes.name) } } }
+    return { status: 201, json: { data: { id: '9100' } } }
+  }, calls)
+  const p2: InvoicePlan = { ...plan, lines: [
+    { description: 'PN M 1', quantity: 1, unitPriceNet: 100, vatRate: 20, kind: 'product', productCode: '868001' },
+    { description: 'Kutu', quantity: 1, unitPriceNet: 50, vatRate: 10, kind: 'product', productCode: 'KUTU-1' },
+    { description: 'Genel', quantity: 1, unitPriceNet: 10, vatRate: 20, kind: 'product' },
+  ] }
+  await createDraftSalesInvoice(p2, { fetch: f, env: ENV, getToken })
+  const searches = calls.filter((c) => c.method === 'GET' && c.url.includes('/products')).map((c) => decodeURIComponent(c.url))
+  assert.ok(searches.some((u) => u.includes('filter[code]=868001')))
+  assert.ok(searches.some((u) => u.includes('filter[name]=PN')))
+  const created = calls.filter((c) => c.method === 'POST' && c.url.endsWith('/products')).map((c) => c.body.data.attributes)
+  assert.deepEqual(created.find((a) => a.code === '868001'), { name: 'PN M 1', code: '868001', vat_rate: 20 })
+  assert.deepEqual(created.find((a) => a.code === 'KUTU-1'), { name: 'Kutu', code: 'KUTU-1', vat_rate: 10 })
+  const details = calls.find((c) => c.url.endsWith('/sales_invoices'))!.body.data.relationships.details.data
+  assert.equal(details[0].relationships.product.data.id, 'P-868001')
+  assert.equal(details[1].relationships.product.data.id, 'P-KUTU-1')
+  assert.equal(details[2].relationships.product.data.id, 'P-PN')
+})
+
+test('kişi: kurumsalda vergi dairesi ve company tipi, varsayılan person', async () => {
+  const calls: Call[] = []
+  const f = makeFetch((c) => {
+    if (c.method === 'GET') return { status: 200, json: { data: [] } }
+    return { status: 201, json: { data: { id: 'X1' } } }
+  }, calls)
+  const p3: InvoicePlan = { ...plan, contact: { ...plan.contact, email: '', name: 'Yılmaz Ltd.', taxNumber: '1234567890', taxOffice: 'Çankaya VD', contactType: 'company' } }
+  await createDraftSalesInvoice(p3, { fetch: f, env: ENV, getToken })
+  const attrs = calls.find((c) => c.method === 'POST' && c.url.endsWith('/contacts'))!.body.data.attributes
+  assert.equal(attrs.contact_type, 'company')
+  assert.equal(attrs.tax_office, 'Çankaya VD')
+  assert.equal(attrs.tax_number, '1234567890')
+})

@@ -17,10 +17,10 @@ export type ParasutOrderInput = {
   items: unknown
 }
 
-export type InvoiceLine = { description: string; quantity: number; unitPriceNet: number; vatRate: number; kind: 'product' | 'shipping' }
+export type InvoiceLine = { description: string; quantity: number; unitPriceNet: number; vatRate: number; kind: 'product' | 'shipping'; productCode?: string }
 
 export type InvoicePlan = {
-  contact: { name: string; email: string; phone: string; address: string; taxNumber: typeof RETAIL_TAX_NUMBER }
+  contact: { name: string; email: string; phone: string; address: string; taxNumber: string; taxOffice?: string; contactType?: 'person' | 'company' }
   lines: InvoiceLine[]
   invoiceDiscountNet: number
   description: string

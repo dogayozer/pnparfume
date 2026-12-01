@@ -18,11 +18,15 @@ type TrendyolAddress = {
   neighborhood?: string
   postalCode?: string
   phone?: string
+  company?: string
+  taxNumber?: string
+  taxOffice?: string
 }
 
 export type TrendyolLine = {
   lineId?: number | string
   barcode?: string
+  stockCode?: string
   productName?: string
   quantity?: number
   lineUnitPrice?: number
@@ -42,8 +46,11 @@ export type TrendyolPackage = {
   customerLastName?: string
   customerEmail?: string
   commercial?: boolean
+  identityNumber?: string | number
+  taxNumber?: string | number
   packageTotalPrice?: number
   shipmentAddress?: TrendyolAddress
+  invoiceAddress?: TrendyolAddress
   lines?: TrendyolLine[]
 }
 
@@ -107,6 +114,7 @@ export type OrderUpsertData = {
   customerPhone: string | null
   shipmentAddress: unknown
   lines: unknown
+  invoiceInfo: unknown
   isCommercial: boolean
 }
 
@@ -130,6 +138,15 @@ export function packageToOrderData(p: TrendyolPackage): OrderUpsertData {
     customerPhone: str(p.shipmentAddress?.phone),
     shipmentAddress: p.shipmentAddress ?? null,
     lines: p.lines ?? null,
+    // Faturayı Trendyol'daki gerçek alıcı bilgisine göre kesmek için: TC, vergi no/dairesi, firma unvanı, fatura adresi.
+    invoiceInfo: {
+      identityNumber: str(p.identityNumber),
+      taxNumber: str(p.taxNumber ?? p.invoiceAddress?.taxNumber),
+      taxOffice: str(p.invoiceAddress?.taxOffice),
+      company: str(p.invoiceAddress?.company),
+      fullName: str(p.invoiceAddress?.fullName),
+      address: { fullAddress: str(p.invoiceAddress?.fullAddress), city: str(p.invoiceAddress?.city), district: str(p.invoiceAddress?.district) },
+    },
     isCommercial: !!p.commercial,
   }
 }

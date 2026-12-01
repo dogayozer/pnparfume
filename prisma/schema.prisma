@@ -372,6 +372,7 @@ model MarketplaceOrder {
   customerPhone        String?
   shipmentAddress      Json?
   lines                Json?
+  invoiceInfo          Json?    // alıcı kimliği: TC, vergi no/dairesi, firma, fatura adresi
   isCommercial         Boolean  @default(false)
   packageStatus        String?
 

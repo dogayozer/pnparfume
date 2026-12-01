@@ -10,39 +10,59 @@ const t0 = new Date('2026-12-01T10:00:00Z')
 const base: TrendyolInvoiceOrder = {
   trendyolOrderId: '9876543210', orderNumber: '10101010', customerName: 'Ayşe Yılmaz', customerEmail: 'maskeli@trendyol.com', customerPhone: '5551112233',
   shipmentAddress: { fullAddress: 'Atatürk Mah. 1. Sk. No:3', district: 'Silivri', city: 'İstanbul' }, isCommercial: false,
+  invoiceInfo: { identityNumber: '12345678901', fullName: 'Ayşe Yılmaz', address: { fullAddress: 'Fatura Mah. 5. Sk. No:9', city: 'Ankara', district: 'Çankaya' } },
   lines: [
-    { productName: 'PN M 1', quantity: 2, lineUnitPrice: 599, vatRate: 20 },
-    { productName: 'Kutu', quantity: 1, lineUnitPrice: 110, vatRate: 10 },
+    { productName: 'PN M 1', barcode: '868001', quantity: 2, lineUnitPrice: 599, vatRate: 20 },
+    { productName: 'Kutu', stockCode: 'KUTU-1', quantity: 1, lineUnitPrice: 110, vatRate: 10 },
   ],
 }
 
 test('plan: satır tutarı KDV dahil → net + satırın KDV oranı, kargo satırı yok', () => {
   const p = buildTrendyolInvoicePlan(base)
   assert.equal(p.lines.length, 2)
-  assert.deepEqual(p.lines[0], { description: 'PN M 1', quantity: 2, unitPriceNet: round2(599 / 1.2), vatRate: 20, kind: 'product' })
+  assert.deepEqual(p.lines[0], { description: 'PN M 1', quantity: 2, unitPriceNet: round2(599 / 1.2), vatRate: 20, kind: 'product', productCode: '868001' })
+  assert.equal(p.lines[1].productCode, 'KUTU-1')
   assert.equal(p.lines[1].unitPriceNet, 100)
   assert.equal(p.lines[1].vatRate, 10)
   assert.equal(p.invoiceDiscountNet, 0)
   assert.equal(p.description, 'Trendyol sipariş 10101010')
 })
 
-test('plan: alıcı TC 11111111111; e-posta boş (kişi e-postayla birleştirilmesin), adres birleşir', () => {
+test('plan: bireysel alıcı Trendyol verisindeki TC ile ve fatura adresiyle; e-posta boş (kişi birleştirilmesin)', () => {
   const p = buildTrendyolInvoicePlan(base)
-  assert.equal(p.contact.taxNumber, '11111111111')
+  assert.equal(p.contact.taxNumber, '12345678901')
+  assert.equal(p.contact.contactType, 'person')
   assert.equal(p.contact.email, '')
   assert.equal(p.contact.name, 'Ayşe Yılmaz')
   assert.equal(p.contact.phone, '5551112233')
-  assert.ok(p.contact.address.includes('Atatürk Mah.') && p.contact.address.includes('Silivri') && p.contact.address.includes('İstanbul'))
+  assert.ok(p.contact.address.includes('Fatura Mah.') && p.contact.address.includes('Çankaya') && p.contact.address.includes('Ankara'))
+})
+
+test('plan: TC yoksa/geçersizse 11111111111; fatura adresi yoksa teslimat adresi', () => {
+  for (const invoiceInfo of [null, {}, { identityNumber: '123' }, { identityNumber: 'abcdefghijk' }]) {
+    const p = buildTrendyolInvoicePlan({ ...base, invoiceInfo })
+    assert.equal(p.contact.taxNumber, '11111111111')
+    assert.ok(p.contact.address.includes('Atatürk Mah.'))
+  }
+})
+
+test('plan: kurumsal alıcı firma unvanı, vergi no ve vergi dairesiyle (artık engellenmez)', () => {
+  const p = buildTrendyolInvoicePlan({ ...base, isCommercial: true, invoiceInfo: { company: 'Yılmaz Ltd.', taxNumber: '1234567890', taxOffice: 'Çankaya VD', fullName: 'Ayşe Yılmaz', identityNumber: '12345678901' } })
+  assert.equal(p.contact.name, 'Yılmaz Ltd.')
+  assert.equal(p.contact.taxNumber, '1234567890')
+  assert.equal(p.contact.taxOffice, 'Çankaya VD')
+  assert.equal(p.contact.contactType, 'company')
+})
+
+test('plan: kurumsal ama vergi no yok → TrendyolInvoiceError (yanlış kimlikle fatura açılmaz)', () => {
+  assert.throws(() => buildTrendyolInvoicePlan({ ...base, isCommercial: true, invoiceInfo: { company: 'X Ltd.' } }), (e: Error) => e instanceof TrendyolInvoiceError && /vergi/i.test(e.message))
 })
 
 test('plan: ad yoksa "Trendyol Müşterisi (sipariş no)", ürün adı yoksa barkod', () => {
-  const p = buildTrendyolInvoicePlan({ ...base, customerName: null, lines: [{ barcode: '868001', quantity: 1, lineUnitPrice: 120, vatRate: 20 }] })
+  const p = buildTrendyolInvoicePlan({ ...base, customerName: null, invoiceInfo: null, lines: [{ barcode: '868001', quantity: 1, lineUnitPrice: 120, vatRate: 20 }] })
   assert.equal(p.contact.name, 'Trendyol Müşterisi (10101010)')
   assert.equal(p.lines[0].description, '868001')
-})
-
-test('plan: kurumsal alıcıda fatura planı çıkmaz', () => {
-  assert.throws(() => buildTrendyolInvoicePlan({ ...base, isCommercial: true }), (e: Error) => e instanceof TrendyolInvoiceError && /Kurumsal/.test(e.message))
+  assert.equal(p.lines[0].productCode, '868001')
 })
 
 test('plan: kalem yok/bozuk → TrendyolInvoiceError', () => {
@@ -100,12 +120,12 @@ test('taslak fatura: zaten faturalıysa atlanır; eşzamanlı iki çağrıda tek
   assert.deepEqual([a.status, b.status].sort(), ['created', 'skipped'])
 })
 
-test('taslak fatura: kurumsal alıcı → error durumu ve açıklama, istemci çağrılmaz', async () => {
-  const { state, db } = makeDb(orderRow({ isCommercial: true }))
+test('taslak fatura: kurumsal alıcıda vergi no yoksa → error durumu ve açıklama, istemci çağrılmaz', async () => {
+  const { state, db } = makeDb(orderRow({ isCommercial: true, invoiceInfo: { company: 'X Ltd.' } }))
   const c = { n: 0 }
   const r = await createTrendyolDraftInvoice('m1', { db, createInvoice: ok(c), now: () => t0 })
   assert.equal(r.status, 'error')
-  assert.match(state.order!.parasutError!, /Kurumsal/)
+  assert.match(state.order!.parasutError!, /vergi/i)
   assert.equal(c.n, 0)
 })
 
