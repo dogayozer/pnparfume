@@ -17,7 +17,7 @@ export type ParasutOrderInput = {
   items: unknown
 }
 
-export type InvoiceLine = { description: string; quantity: number; unitPriceNet: number; vatRate: typeof VAT_RATE }
+export type InvoiceLine = { description: string; quantity: number; unitPriceNet: number; vatRate: typeof VAT_RATE; kind: 'product' | 'shipping' }
 
 export type InvoicePlan = {
   contact: { name: string; email: string; phone: string; address: string; taxNumber: typeof RETAIL_TAX_NUMBER }
@@ -44,12 +44,12 @@ export function buildInvoicePlan(o: ParasutOrderInput): InvoicePlan {
       throw new InvoiceMappingError('Sipariş kalemi geçersiz')
     }
     grossItems += price * quantity
-    lines.push({ description: productLabel(sku), quantity, unitPriceNet: net(price), vatRate: VAT_RATE })
+    lines.push({ description: productLabel(sku), quantity, unitPriceNet: net(price), vatRate: VAT_RATE, kind: 'product' })
   }
 
   const discount = Math.max(0, Number(o.discountApplied) || 0)
   const shipping = round2(o.totalAmount - (grossItems - discount))
-  if (shipping > 0) lines.push({ description: 'Kargo', quantity: 1, unitPriceNet: net(shipping), vatRate: VAT_RATE })
+  if (shipping > 0) lines.push({ description: 'Kargo', quantity: 1, unitPriceNet: net(shipping), vatRate: VAT_RATE, kind: 'shipping' })
 
   return {
     contact: {

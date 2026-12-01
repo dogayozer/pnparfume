@@ -33,6 +33,9 @@ test('kalem açıklamaları productLabel ile, net fiyat KDV hariç, kargo ayrı 
   assert.equal(ship.description, 'Kargo')
   assert.equal(ship.quantity, 1)
   assert.equal(ship.unitPriceNet, round2(49 / 1.2))
+  assert.equal(p.lines[0].kind, 'product')
+  assert.equal(p.lines[1].kind, 'product')
+  assert.equal(ship.kind, 'shipping')
 })
 
 test('net toplam x 1.20 sipariş toplamına 0.02 TL içinde eşit', () => {

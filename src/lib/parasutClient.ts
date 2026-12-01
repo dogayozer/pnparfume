@@ -86,7 +86,33 @@ export async function createDraftSalesInvoice(plan: InvoicePlan, deps?: Partial<
     if (!contactId) throw new ParasutError('Paraşüt kişi oluşturamadı')
   }
 
-  // 2) Taslak satış faturası (resmîleştirme YOK).
+  // 2) Paraşüt her satırda ürün/hizmet kaydı ister ("Ürün/hizmet doldurulmalı"): iki genel kayıt kullanılır,
+  //    satırın asıl adı detay açıklamasında kalır. Önce ada göre aranır, yoksa bir kez oluşturulur.
+  const productIds = new Map<string, string>()
+  async function productId(name: string): Promise<string> {
+    const known = productIds.get(name)
+    if (known) return known
+    const found = await call('GET', `/products?filter[name]=${encodeURIComponent(name)}`)
+    let id: string | null = found?.data?.[0]?.id ?? null
+    if (!id) {
+      const created = await call('POST', '/products', { data: { type: 'products', attributes: { name, vat_rate: 20 } } })
+      id = created?.data?.id ?? null
+    }
+    if (!id) throw new ParasutError('Paraşüt ürün/hizmet kaydı oluşturamadı')
+    productIds.set(name, String(id))
+    return String(id)
+  }
+  const details = []
+  for (const l of plan.lines) {
+    const pid = await productId(l.kind === 'shipping' ? 'Kargo' : 'PN')
+    details.push({
+      type: 'sales_invoice_details',
+      attributes: { quantity: l.quantity, unit_price: l.unitPriceNet, vat_rate: l.vatRate, description: l.description },
+      relationships: { product: { data: { id: pid, type: 'products' } } },
+    })
+  }
+
+  // 3) Taslak satış faturası (resmîleştirme YOK).
   // Fatura günü İstanbul'a göre (UTC alınırsa gece 00:00–03:00 siparişleri bir önceki güne düşer).
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format((deps?.now ?? (() => new Date()))())
   const attributes: Json = { item_type: 'invoice', description: plan.description, issue_date: today, due_date: today, currency: 'TRL' }
@@ -99,12 +125,7 @@ export async function createDraftSalesInvoice(plan: InvoicePlan, deps?: Partial<
       type: 'sales_invoices',
       attributes,
       relationships: {
-        details: {
-          data: plan.lines.map((l) => ({
-            type: 'sales_invoice_details',
-            attributes: { quantity: l.quantity, unit_price: l.unitPriceNet, vat_rate: l.vatRate, description: l.description },
-          })),
-        },
+        details: { data: details },
         contact: { data: { id: contactId, type: 'contacts' } },
       },
     },

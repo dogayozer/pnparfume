@@ -8,8 +8,8 @@ const ENV = { PARASUT_COMPANY_ID: '520170' }
 const plan: InvoicePlan = {
   contact: { name: 'Ayşe Yılmaz', email: 'a@b.com', phone: '05551112233', address: 'Silivri / İstanbul', taxNumber: '11111111111' },
   lines: [
-    { description: 'Pien M 1', quantity: 2, unitPriceNet: 499.17, vatRate: 20 },
-    { description: 'Kargo', quantity: 1, unitPriceNet: 40.83, vatRate: 20 },
+    { description: 'Pien M 1', quantity: 2, unitPriceNet: 499.17, vatRate: 20, kind: 'product' },
+    { description: 'Kargo', quantity: 1, unitPriceNet: 40.83, vatRate: 20, kind: 'shipping' },
   ],
   invoiceDiscountNet: 0,
   description: 'Sipariş PN-1001',
@@ -30,6 +30,7 @@ test('mevcut kişi e-postayla bulunursa yeni kişi oluşturulmaz', async () => {
   const calls: Call[] = []
   const f = makeFetch((c) => {
     if (c.method === 'GET' && c.url.includes('/contacts')) return { status: 200, json: { data: [{ id: '77', type: 'contacts' }] } }
+    if (c.method === 'GET' && c.url.includes('/products')) return { status: 200, json: { data: [{ id: 'P1' }] } }
     if (c.url.endsWith('/sales_invoices')) return { status: 201, json: { data: { id: '9001' } } }
     return { status: 500, json: {} }
   }, calls)
@@ -59,7 +60,38 @@ test('e-posta boşsa kişi araması yapılmaz, doğrudan oluşturulur', async ()
   const calls: Call[] = []
   const f = makeFetch((c) => (c.url.endsWith('/contacts') ? { status: 201, json: { data: { id: '79' } } } : { status: 201, json: { data: { id: '9003' } } }), calls)
   await createDraftSalesInvoice({ ...plan, contact: { ...plan.contact, email: '' } }, { fetch: f, env: ENV, getToken })
-  assert.ok(calls.every((c) => c.method !== 'GET'))
+  assert.ok(calls.every((c) => !(c.method === 'GET' && c.url.includes('/contacts'))))
+})
+
+test('her satır bir ürün/hizmet kaydına bağlanır: bulunmazsa oluşturulur, ürün ve kargo ayrı kayıt', async () => {
+  const calls: Call[] = []
+  const f = makeFetch((c) => {
+    if (c.method === 'GET' && c.url.includes('/contacts')) return { status: 200, json: { data: [{ id: '77' }] } }
+    if (c.method === 'GET' && c.url.includes('/products')) return { status: 200, json: { data: [] } }
+    if (c.method === 'POST' && c.url.endsWith('/products')) return { status: 201, json: { data: { id: c.body.data.attributes.name === 'Kargo' ? 'P-SHIP' : 'P-PERF' } } }
+    return { status: 201, json: { data: { id: '9007' } } }
+  }, calls)
+  await createDraftSalesInvoice(plan, { fetch: f, env: ENV, getToken })
+  const createdNames = calls.filter((c) => c.method === 'POST' && c.url.endsWith('/products')).map((c) => c.body.data.attributes.name).sort()
+  assert.deepEqual(createdNames, ['Kargo', 'PN'])
+  const created = calls.find((c) => c.method === 'POST' && c.url.endsWith('/products'))!
+  assert.equal(created.body.data.attributes.vat_rate, 20)
+  const details = calls.find((c) => c.url.endsWith('/sales_invoices'))!.body.data.relationships.details.data
+  assert.equal(details[0].relationships.product.data.id, 'P-PERF')
+  assert.equal(details[0].relationships.product.data.type, 'products')
+  assert.equal(details[1].relationships.product.data.id, 'P-SHIP')
+})
+
+test('mevcut ürün kaydı bulunursa yeni ürün oluşturulmaz', async () => {
+  const calls: Call[] = []
+  const f = makeFetch((c) => {
+    if (c.method === 'GET') return { status: 200, json: { data: [{ id: 'EXIST-1' }] } }
+    return { status: 201, json: { data: { id: '9008' } } }
+  }, calls)
+  await createDraftSalesInvoice(plan, { fetch: f, env: ENV, getToken })
+  assert.ok(calls.every((c) => !(c.method === 'POST' && c.url.endsWith('/products'))))
+  const details = calls.find((c) => c.url.endsWith('/sales_invoices'))!.body.data.relationships.details.data
+  assert.equal(details[0].relationships.product.data.id, 'EXIST-1')
 })
 
 test('fatura gövdesi: kalem sayısı kadar detay, indirim alanı; onay/e-arşiv çağrısı yok', async () => {
