@@ -364,6 +364,25 @@ model MarketplaceOrder {
   customerName         String?
   customerCity         String?
 
+  // Trendyol Seller API v2 paket verisi (elle eşitleme ile yazılır)
+  orderNumber          String?
+  orderDate            DateTime?
+  cargoProviderName    String?
+  customerEmail        String?
+  customerPhone        String?
+  shipmentAddress      Json?
+  lines                Json?
+  isCommercial         Boolean  @default(false)
+  packageStatus        String?
+
+  // Paraşüt taslak fatura (yalnız taslak; resmî fatura muhasebede kesilir)
+  parasutInvoiceId     String?
+  parasutStatus        String?   // creating | draft | error
+  parasutError         String?
+  parasutAt            DateTime?
+  parasutInvoiceNo     String?
+  parasutIssuedAt      DateTime?
+
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
 }
