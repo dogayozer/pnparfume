@@ -17,6 +17,7 @@ export type ParasutDeps = {
   fetch: typeof fetch
   env: Record<string, string | undefined>
   getToken: () => Promise<string>
+  now: () => Date
 }
 
 async function defaultGetToken(): Promise<string> {
@@ -80,7 +81,8 @@ export async function createDraftSalesInvoice(plan: InvoicePlan, deps?: Partial<
   }
 
   // 2) Taslak satış faturası (resmîleştirme YOK).
-  const today = new Date().toISOString().slice(0, 10)
+  // Fatura günü İstanbul'a göre (UTC alınırsa gece 00:00–03:00 siparişleri bir önceki güne düşer).
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format((deps?.now ?? (() => new Date()))())
   const attributes: Json = { item_type: 'invoice', description: plan.description, issue_date: today, due_date: today, currency: 'TRL' }
   if (plan.invoiceDiscountNet > 0) {
     attributes.invoice_discount_type = 'amount'

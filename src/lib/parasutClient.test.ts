@@ -77,6 +77,16 @@ test('fatura gövdesi: kalem sayısı kadar detay, indirim alanı; onay/e-arşiv
   assert.ok(calls.every((c) => !/e_archives|e_invoices|pay|formalize/i.test(c.url)))
 })
 
+test('fatura tarihi İstanbul gününe göre yazılır (gece 00:30 TR = önceki gün UTC olmamalı)', async () => {
+  const calls: Call[] = []
+  const f = makeFetch((c) => (c.method === 'GET' ? { status: 200, json: { data: [{ id: '77' }] } } : { status: 201, json: { data: { id: '9006' } } }), calls)
+  // 2026-03-11 00:30 İstanbul (UTC+3) = 2026-03-10 21:30 UTC
+  await createDraftSalesInvoice(plan, { fetch: f, env: ENV, getToken, now: () => new Date('2026-03-10T21:30:00Z') })
+  const inv = calls.find((c) => c.url.endsWith('/sales_invoices'))!
+  assert.equal(inv.body.data.attributes.issue_date, '2026-03-11')
+  assert.equal(inv.body.data.attributes.due_date, '2026-03-11')
+})
+
 test('istekler Bearer token ve şirket numarasıyla gider', async () => {
   const calls: Call[] = []
   const f = makeFetch((c) => (c.method === 'GET' ? { status: 200, json: { data: [{ id: '77' }] } } : { status: 201, json: { data: { id: '9005' } } }), calls)
