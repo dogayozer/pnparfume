@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireCustomer } from '@/lib/customerAuth'
+import { withCustomerInvoiceInfo } from '@/lib/customerOrder'
 
 export async function POST(request: Request) {
   try {
@@ -83,7 +84,9 @@ export async function POST(request: Request) {
       })
     }
 
-    const { password, ...safeUser } = user
+    const { password, ...userRest } = user
+    // Paraşüt alanları (fatura kimliği, hata metni, numara) müşteriye gitmez; yalnız "fatura hazır mı" bilgisi gider.
+    const safeUser = { ...userRest, orders: userRest.orders.map((o) => withCustomerInvoiceInfo(o)) }
 
     return NextResponse.json(safeUser)
   } catch (error) {
