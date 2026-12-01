@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/adminAuth'
 import { syncTrendyolOrders } from '@/lib/trendyolSync'
+import { syncParasutInvoices } from '@/lib/parasutSync'
 import { TrendyolError } from '@/lib/trendyolClient'
 
 export const dynamic = 'force-dynamic'
@@ -17,7 +18,15 @@ export async function POST(req: Request) {
     days = undefined
   }
   try {
-    return NextResponse.json(await syncTrendyolOrders({ days }))
+    const result = await syncTrendyolOrders({ days })
+    // Aynı düğme, muhasebenin Paraşüt'te kestiği resmî faturaları (numara) da siparişlere işler; hata eşitlemeyi bozmaz.
+    let invoices: { checked: number; issued: number; errors: number } | null = null
+    try {
+      invoices = await syncParasutInvoices()
+    } catch (e) {
+      console.error('Trendyol sync: Paraşüt fatura eşitleme hatası:', e instanceof Error ? e.message : 'bilinmeyen hata')
+    }
+    return NextResponse.json({ ...result, invoices })
   } catch (e) {
     if (e instanceof TrendyolError) return NextResponse.json({ error: e.message }, { status: 400 })
     console.error('Trendyol sync error:', e instanceof Error ? e.message : 'bilinmeyen hata')
