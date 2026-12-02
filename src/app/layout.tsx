@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import Script from 'next/script'
+import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
 // Google Analytics (GA4) ölçüm kimliği — tüm sayfalarda ziyaretçi/etkinlik
@@ -180,6 +181,8 @@ export default function RootLayout({
         </CartProvider>
         </DealerProvider>
         </LocaleProvider>
+        {/* Vercel Web Analytics: çerezsiz ziyaretçi/sayfa görüntüleme ölçümü (Vercel panelinde Analytics etkinleşince veri akar) */}
+        <Analytics />
       </body>
     </html>
   )
