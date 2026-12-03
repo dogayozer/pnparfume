@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { T } from "@/lib/i18n"
+import { SITE } from "@/lib/siteMode"
 import { ShieldCheck, Globe, Clock, Leaf } from "lucide-react"
 
 export default function Footer() {
@@ -35,13 +36,17 @@ export default function Footer() {
             © {new Date().getFullYear()} PN PARFÜM. <T tr="Tüm hakları saklıdır." en="All rights reserved." ar="جميع الحقوق محفوظة." />
           </p>
           <div className="flex flex-wrap justify-center gap-3 md:gap-6 text-xs md:text-sm text-foreground/50">
+            {SITE.mode === 'tr' && (
+              <>
             <span className="hover:text-foreground transition-colors cursor-not-allowed"><T tr="Kolonyalar & Yapım Kitleri (Yakında)" en="Colognes & DIY Kits (Coming Soon)" ar="الكولونيا وأطقم الصنع (قريبًا)" /></span>
             <Link href="/kurumsal/markalarimiz" className="hover:text-foreground transition-colors"><T tr="Markalarımız" en="Our Brands" ar="علاماتنا" /></Link>
             <Link href="/kurumsal/girisimcilere-ozel" className="hover:text-foreground transition-colors"><T tr="Girişimcilere Özel" en="For Entrepreneurs" ar="لرواد الأعمال" /></Link>
-            <Link href="/kurumsal/bayilik" className="hover:text-foreground transition-colors"><T tr="Bayilik" en="Dealership" ar="الوكالة" /></Link>
-            <Link href="/kurumsal/distributorluk" className="hover:text-foreground transition-colors"><T tr="Distribütörlük" en="Distributorship" ar="التوزيع" /></Link>
-            <Link href="/kurumsal/kurumsal-kimlik" className="hover:text-foreground transition-colors"><T tr="Kurumsal Kimlik" en="About Us" ar="من نحن" /></Link>
-            <Link href="/kurumsal/iletisim" className="hover:text-foreground transition-colors"><T tr="İletişim" en="Contact" ar="اتصل بنا" /></Link>
+              </>
+            )}
+            <Link href="/kurumsal/bayilik" className="hover:text-foreground transition-colors"><T tr="Bayilik" en="Dealership" ar="الوكالة" mk="Дилерство" sq="Dealer" /></Link>
+            <Link href="/kurumsal/distributorluk" className="hover:text-foreground transition-colors"><T tr="Distribütörlük" en="Distributorship" ar="التوزيع" mk="Дистрибуција" sq="Distribuim" /></Link>
+            <Link href="/kurumsal/kurumsal-kimlik" className="hover:text-foreground transition-colors"><T tr="Kurumsal Kimlik" en="About Us" ar="من نحن" mk="За нас" sq="Rreth nesh" /></Link>
+            <Link href="/kurumsal/iletisim" className="hover:text-foreground transition-colors"><T tr="İletişim" en="Contact" ar="اتصل بنا" mk="Контакт" sq="Kontakt" /></Link>
           </div>
         </div>
 

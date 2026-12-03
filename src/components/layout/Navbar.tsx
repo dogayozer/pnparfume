@@ -18,6 +18,8 @@ const KURUMSAL_TEXTS = {
   tr: ['Kurumsal', 'İş Ortaklığı', 'Dijital Bayilik'],
   en: ['Corporate', 'Partnership', 'Digital Dealership'],
   ar: ['الشركة', 'الشراكة', 'الوكالة الرقمية'],
+  mk: ['Корпоративно', 'Партнерство', 'Дигитално дилерство'],
+  sq: ['Korporata', 'Partneritet', 'Dealer dixhital'],
 } as const
 
 export default function Navbar() {
@@ -32,7 +34,7 @@ export default function Navbar() {
   const t = useT()
   const lang = useLang()
   const switchLang = useSwitchLang()
-  const kurumsalTexts = KURUMSAL_TEXTS[lang === 'tr' || lang === 'ar' ? lang : 'en']
+  const kurumsalTexts = KURUMSAL_TEXTS[lang]
   
   const cartItemCount = items.reduce((acc, item) => acc + item.quantity, 0)
 
@@ -100,7 +102,7 @@ export default function Navbar() {
             <Sparkles size={14} className="text-accent-gold" />
             {t('Koku Rehberi', 'Fragrance Guide', 'دليل العطور')}
           </Link>
-          <Link href={kurumsalIndex === 2 ? '/kurumsal/bayilik/dijital' : '/kurumsal/girisimcilere-ozel'} className="text-sm tracking-wide text-foreground hover:text-accent-gold transition-colors relative flex items-center justify-center w-[110px] h-6 overflow-hidden">
+          <Link href={SITE.mode === 'mk' ? '/kurumsal/bayilik' : kurumsalIndex === 2 ? '/kurumsal/bayilik/dijital' : '/kurumsal/girisimcilere-ozel'} className="text-sm tracking-wide text-foreground hover:text-accent-gold transition-colors relative flex items-center justify-center w-[110px] h-6 overflow-hidden">
             <AnimatePresence mode="popLayout">
               <motion.span
                 key={kurumsalIndex}
@@ -209,8 +211,8 @@ export default function Navbar() {
               <Sparkles size={24} className="text-accent-gold" />
               {t('Koku Rehberi', 'Fragrance Guide', 'دليل العطور')}
             </Link>
-            <Link href="/kurumsal/girisimcilere-ozel" className="border-b border-foreground/10 pb-4">
-              {t('Kurumsal & Bayilik', 'Corporate & Dealership', 'الشركة والوكالة')}
+            <Link href={SITE.mode === 'mk' ? '/kurumsal/bayilik' : '/kurumsal/girisimcilere-ozel'} className="border-b border-foreground/10 pb-4">
+              {t('Kurumsal & Bayilik', 'Corporate & Dealership', 'الشركة والوكالة', 'Корпоративно и дилерство', 'Korporata dhe dealer')}
             </Link>
             <Link href={isDealer ? '/katalog' : '/bayi-girisi'} className="border-b border-foreground/10 pb-4">
               {isDealer ? t('Bayi Fiyatları Aktif', 'Dealer Prices Active', 'أسعار الوكلاء مفعّلة') : t('Bayi Girişi', 'Dealer Login', 'دخول الوكلاء')}
