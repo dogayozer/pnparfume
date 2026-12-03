@@ -500,8 +500,8 @@ export default function ChatWidget() {
                   <img src="/aura-avatar.jpg" alt="Aura AI" className="w-full h-full object-cover" />
                 </div>
                 <div>
-                  <h3 className="font-medium text-sm">{t("Aura Parfüm Danışmanınız", "Your Aura Perfume Consultant", "مستشارة العطور Aura")}</h3>
-                  <p className="text-[10px] text-background/60">{t("Aktif, size yardımcı olmaya hazır.", "Online and ready to help you.", "متصلة وجاهزة لمساعدتك.")}</p>
+                  <h3 className="font-medium text-sm">{t("Aura Parfüm Danışmanınız", "Your Aura Perfume Consultant", "مستشارة العطور Aura", "Вашиот консултант за парфеми Aura", "Këshilltarja juaj e parfumeve Aura")}</h3>
+                  <p className="text-[10px] text-background/60">{t("Aktif, size yardımcı olmaya hazır.", "Online and ready to help you.", "متصلة وجاهزة لمساعدتك.", "На линија и подготвена да ви помогне.", "Në linjë dhe e gatshme t'ju ndihmojë.")}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -509,7 +509,7 @@ export default function ChatWidget() {
                   onClick={resetChat}
                   className="text-[10px] uppercase tracking-widest px-2 py-1 rounded bg-background/20 hover:bg-background/30 transition-colors"
                 >
-                  {t("Sıfırla", "Reset", "إعادة ضبط")}
+                  {t("Sıfırla", "Reset", "إعادة ضبط", "Ресет", "Rifillo")}
                 </button>
                 <button 
                   onClick={() => setIsOpen(false)}
@@ -529,7 +529,7 @@ export default function ChatWidget() {
                       <img src="/aura-avatar.jpg" alt="Aura AI" className="w-full h-full object-cover" />
                     </div>
                     <div className="bg-background border border-foreground/10 shadow-sm rounded-2xl rounded-tl-sm p-3 text-sm">
-                      {t("Merhaba! Ben Aura. Sizin için en uygun parfümü bulmak üzere buradayım. Nasıl ilerlemek istersiniz?", "Hello! I am Aura. I am here to find the perfect perfume for you. How would you like to proceed?", "مرحبًا! أنا Aura. أنا هنا لأجد لك العطر الأنسب. كيف تودّ المتابعة؟")}
+                      {t("Merhaba! Ben Aura. Sizin için en uygun parfümü bulmak üzere buradayım. Nasıl ilerlemek istersiniz?", "Hello! I am Aura. I am here to find the perfect perfume for you. How would you like to proceed?", "مرحبًا! أنا Aura. أنا هنا لأجد لك العطر الأنسب. كيف تودّ المتابعة؟", "Здраво! Јас сум Аура. Тука сум да ви помогнам да го пронајдете вистинскиот парфем. Напишете ми што барате.", "Përshëndetje! Unë jam Aura. Jam këtu t'ju ndihmoj të gjeni parfumin e duhur. Shkruani çfarë kërkoni.")}
                     </div>
                   </div>
                   
@@ -543,7 +543,8 @@ export default function ChatWidget() {
                       <ArrowRight size={14} className="text-foreground/40 group-hover:text-accent-gold transition-colors" />
                     </button>
                     )}
-                    <button 
+                    {lang !== 'mk' && lang !== 'sq' && (<>
+                    <button
                       onClick={() => handleInitialAction('Benzer Bir Koku Arıyorum')}
                       className="w-full text-left px-4 py-3 bg-background border border-foreground/10 rounded-xl text-sm font-medium hover:border-accent-gold transition-colors flex items-center justify-between group"
                     >
@@ -557,6 +558,7 @@ export default function ChatWidget() {
                       <span>Kurumsal Bilgi (Fason / Bayilik)</span>
                       <ArrowRight size={14} className="text-foreground/40 group-hover:text-accent-gold transition-colors" />
                     </button>
+                    </>)}
                   </div>
                 </div>
               )}
@@ -701,7 +703,7 @@ export default function ChatWidget() {
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder={flowMode === 'wizard' ? t("Lütfen yukarıdan seçim yapın", "Please choose from above", "يرجى الاختيار من الأعلى") : t("Mesajınızı yazın...", "Type your message...", "اكتب رسالتك...")}
+                  placeholder={flowMode === 'wizard' ? t("Lütfen yukarıdan seçim yapın", "Please choose from above", "يرجى الاختيار من الأعلى", "Изберете погоре", "Zgjidhni më lart") : t("Mesajınızı yazın...", "Type your message...", "اكتب رسالتك...", "Напишете ја вашата порака...", "Shkruani mesazhin tuaj...")}
                   disabled={flowMode === 'wizard'}
                   className="flex-1 bg-foreground/5 border border-foreground/10 rounded-full px-4 py-3 text-sm focus:outline-none focus:border-accent-rose/50 transition-colors disabled:bg-foreground/5 text-foreground"
                   style={{ touchAction: 'manipulation' }}
