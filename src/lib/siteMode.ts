@@ -1,0 +1,51 @@
+// Site modu: aynı kod tabanı iki siteyi çalıştırır. NEXT_PUBLIC_SITE_MODE=mk olan Vercel
+// projesi Makedonya sitesidir (mk.pnparfume.com); değişken yoksa ya da başka bir değerse
+// site Türkiye (pnparfume.com) gibi çalışır ve mevcut davranış değişmez.
+export type Lang = 'tr' | 'en' | 'ar' | 'mk' | 'sq'
+export type SiteMode = 'tr' | 'mk'
+
+export interface SiteConfig {
+  mode: SiteMode
+  langs: Lang[]
+  defaultLang: Lang
+  currency: 'TRY' | 'MKD'
+  paymentMethods: ('card' | 'bank_transfer' | 'cod')[]
+  // PayTR, HepsiJET, Netgsm, Trendyol, Paraşüt: yalnız Türkiye sitesinde açık.
+  trIntegrations: boolean
+  whatsappNumber: string
+}
+
+const TR_WHATSAPP = '902127360990'
+
+export function resolveSiteConfig(mode: string | undefined, whatsapp?: string | undefined): SiteConfig {
+  const digits = String(whatsapp ?? '').replace(/\D/g, '')
+  if (mode === 'mk') {
+    return {
+      mode: 'mk',
+      langs: ['mk', 'sq', 'en'],
+      defaultLang: 'mk',
+      currency: 'MKD',
+      paymentMethods: ['cod'],
+      trIntegrations: false,
+      whatsappNumber: digits,
+    }
+  }
+  return {
+    mode: 'tr',
+    langs: ['tr', 'en', 'ar'],
+    defaultLang: 'tr',
+    currency: 'TRY',
+    paymentMethods: ['card', 'bank_transfer'],
+    trIntegrations: true,
+    whatsappNumber: digits || TR_WHATSAPP,
+  }
+}
+
+export const SITE: SiteConfig = resolveSiteConfig(
+  process.env.NEXT_PUBLIC_SITE_MODE,
+  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER
+)
+
+export function isTrIntegrationOn(): boolean {
+  return SITE.trIntegrations
+}
