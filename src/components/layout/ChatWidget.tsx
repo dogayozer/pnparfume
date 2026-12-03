@@ -132,7 +132,7 @@ export default function ChatWidget() {
         setTimeout(() => handleSubmit(undefined, suggestionMsg.suggestion, 'Evet, doğru.', suggestionMsg.language, true), 800)
       } else {
         setFlowMode('initial')
-        setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: 'Anladım. Rica etsem aradığınızı biraz daha detaylı tarif edebilir misiniz?' }])
+        setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: t('Anladım. Rica etsem aradığınızı biraz daha detaylı tarif edebilir misiniz?', 'Understood. Could you describe what you are looking for in a bit more detail?', 'فهمت. هل يمكنك وصف ما تبحث عنه بمزيد من التفصيل؟') }])
       }
       return
     }
@@ -149,7 +149,7 @@ export default function ChatWidget() {
         setTimeout(() => handleSubmit(undefined, candidate.suggestion, `PN ${candidate.sku}, doğru.`, suggestionMsg.language, true), 800)
       } else {
         setFlowMode('initial')
-        setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: 'Anladım. Rica etsem aradığınızı biraz daha detaylı tarif edebilir misiniz?' }])
+        setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: t('Anladım. Rica etsem aradığınızı biraz daha detaylı tarif edebilir misiniz?', 'Understood. Could you describe what you are looking for in a bit more detail?', 'فهمت. هل يمكنك وصف ما تبحث عنه بمزيد من التفصيل؟') }])
       }
       return
     }
@@ -282,14 +282,24 @@ export default function ChatWidget() {
   }
 
   const handleInitialAction = (action: string) => {
-    setMessages(prev => [...prev, { id: genId(), role: 'user', content: action }])
-    
+    // Kullanıcı balonunda ve sabit cevaplarda sitenin dili kullanılır (Türkçe sabit metin başka dilde görünmez).
+    const shown = action === 'Benzer Bir Koku Arıyorum'
+      ? t('Benzer Bir Koku Arıyorum', 'I am looking for a similar scent', 'أبحث عن عطر مشابه')
+      : action === 'Kurumsal Bilgi (Fason / Bayilik)'
+        ? t('Kurumsal Bilgi (Fason / Bayilik)', 'Corporate information (private label / dealership)', 'معلومات للشركات (تصنيع خاص / وكالة)')
+        : action
+    setMessages(prev => [...prev, { id: genId(), role: 'user', content: shown }])
+
     if (action === 'Adım Adım Parfüm Öner') {
       setFlowMode('wizard')
       setTimeout(() => addWizardStep('gender'), 300)
     } else if (action === 'Benzer Bir Koku Arıyorum') {
       setFlowMode('similar')
-      setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: 'Lütfen aradığınız kokuyu tarif edin veya sevdiğiniz bir parfüm adı yazın.' }])
+      setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: t('Lütfen aradığınız kokuyu tarif edin veya sevdiğiniz bir parfüm adı yazın.', 'Please describe the scent you are looking for, or type a perfume name you like.', 'يرجى وصف العطر الذي تبحث عنه أو كتابة اسم عطر تحبه.') }])
+    } else if (action === 'Kurumsal Bilgi (Fason / Bayilik)' && lang !== 'tr') {
+      // Türkçe dışında sabit Türkçe cevap yerine istek doğrudan Aura'ya (n8n) gider; cevap kullanıcının dilinde gelir.
+      setFlowMode('chat')
+      handleSubmit(undefined, t('Kurumsal Bilgi (Fason / Bayilik)', 'I would like corporate information: private label production, dealership or wholesale.', 'أود الحصول على معلومات للشركات: التصنيع الخاص أو الوكالة أو الجملة.'), shown)
     } else if (action === 'Kurumsal Bilgi (Fason / Bayilik)') {
       setFlowMode('chat')
       setMessages(prev => [...prev, {
@@ -460,7 +470,7 @@ export default function ChatWidget() {
       }
     } catch (err) {
       console.error(err)
-      setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: 'Üzgünüm, şu an bağlantı kuramıyorum. Lütfen tekrar deneyin.' }])
+      setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: t('Üzgünüm, şu an bağlantı kuramıyorum. Lütfen tekrar deneyin.', 'Sorry, I cannot connect right now. Please try again.', 'عذرًا، لا أستطيع الاتصال الآن. يرجى المحاولة مرة أخرى.') }])
     } finally {
       setIsLoading(false)
     }
@@ -554,7 +564,7 @@ export default function ChatWidget() {
                       onClick={() => handleInitialAction('Kurumsal Bilgi (Fason / Bayilik)')}
                       className="w-full text-left px-4 py-3 bg-background border border-foreground/10 rounded-xl text-sm font-medium hover:border-accent-gold transition-colors flex items-center justify-between group"
                     >
-                      <span>Kurumsal Bilgi (Fason / Bayilik)</span>
+                      <span>{t('Kurumsal Bilgi (Fason / Bayilik)', 'Corporate information (private label / dealership)', 'معلومات للشركات (تصنيع خاص / وكالة)')}</span>
                       <ArrowRight size={14} className="text-foreground/40 group-hover:text-accent-gold transition-colors" />
                     </button>
                   </div>
