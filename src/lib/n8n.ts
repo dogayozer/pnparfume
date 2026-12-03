@@ -4,6 +4,8 @@
 // İki kanal:
 //   'default' → N8N_WEBHOOK_URL        (B2B form başvuruları: dealership_lead, distributor_lead)
 //   'order'   → N8N_ORDER_WEBHOOK_URL  (sipariş olayları; tanımlı değilse N8N_WEBHOOK_URL'ye düşer)
+import { SITE } from './siteMode'
+
 export type N8nChannel = 'default' | 'order'
 
 export function webhookUrlFor(channel: N8nChannel, env: Record<string, string | undefined> = process.env): string | undefined {
@@ -23,7 +25,7 @@ export async function notifyN8n(event: string, data: Record<string, unknown>, ch
         'Content-Type': 'application/json',
         ...(secret ? { 'X-Webhook-Secret': secret } : {}),
       },
-      body: JSON.stringify({ event, site: 'pnparfume.com', at: new Date().toISOString(), data }),
+      body: JSON.stringify({ event, site: SITE.mode === 'mk' ? 'mk.pnparfume.com' : 'pnparfume.com', at: new Date().toISOString(), data }),
       signal: AbortSignal.timeout(5000),
     })
   } catch (err) {
