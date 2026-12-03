@@ -9,8 +9,11 @@ import { getTransferAccounts } from '@/lib/bankAccounts'
 import { sendTransferOrderMails } from '@/lib/transferMail'
 import { notifyOrderN8n } from '@/lib/orderN8n'
 import { cartDiscounts } from '@/lib/pricingConstants'
+import { trOnlyGuard } from '@/lib/siteGuards'
 
 export async function POST(req: Request) {
+  const blocked = trOnlyGuard()
+  if (blocked) return blocked
   try {
     const body = await req.json()
     const { customer, cart: clientCart, totalAmount: clientTotal, couponCode, friendOrderCode, userId, referralCode } = body

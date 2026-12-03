@@ -1,5 +1,6 @@
 'use client'
 
+import { SITE } from '@/lib/siteMode'
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { productLabel } from '@/lib/collections'
 import ProductExcelPanel from './ProductExcelPanel'
@@ -1608,12 +1609,14 @@ export default function AdminDashboard() {
               <Tag size={18} /> Kuponlar
             </button>
 
+            {SITE.trIntegrations && (
             <button
               onClick={() => setActiveTab('trendyol')}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'trendyol' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
             >
               <ShoppingBag size={18} /> Trendyol Siparişleri
             </button>
+            )}
 
             <button
               onClick={() => setActiveTab('bank-accounts')}

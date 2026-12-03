@@ -5,8 +5,11 @@ import { sendOrderCreatedNotification, sendAdminOrderEmail } from '@/lib/notific
 import { notifyOrderN8n } from '@/lib/orderN8n'
 import { consumeCoupon } from '@/lib/couponUse'
 import { createParasutDraftInvoice } from '@/lib/parasutDraftInvoice'
+import { trOnlyGuard } from '@/lib/siteGuards'
 
 export async function POST(req: Request) {
+  const blocked = trOnlyGuard()
+  if (blocked) return blocked
   try {
     // PayTR sends data as application/x-www-form-urlencoded
     const formData = await req.formData()

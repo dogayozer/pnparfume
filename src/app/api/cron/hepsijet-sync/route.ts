@@ -6,11 +6,14 @@ import {
   sendOrderDeliveredNotification,
   sendAffiliateCommissionNotification,
 } from '@/lib/notifications/notificationEngine'
+import { trOnlyGuard } from '@/lib/siteGuards'
 
 // HepsiJET gönderilerinin durumunu otomatik eşitler (Vercel Cron):
 // kurye teslim aldı → "shipped" (+ kargo SMS'i), teslim edildi → "delivered" (+ komisyon, teslim SMS'i).
 // Geri alma yok: yalnız ileri yönde ve her geçiş tek kez çalışır (durum koşulu bunu garanti eder).
 export async function GET(request: Request) {
+  const blocked = trOnlyGuard()
+  if (blocked) return blocked
   const cronSecret = process.env.CRON_SECRET
   if (cronSecret && request.headers.get('authorization') !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })

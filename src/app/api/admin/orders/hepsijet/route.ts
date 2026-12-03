@@ -3,10 +3,13 @@ import { prisma } from '@/lib/prisma'
 import { requireAdmin } from '@/lib/adminAuth'
 import { sendHepsijetOrder, HEPSIJET_IS_TEST } from '@/lib/hepsijet'
 import { splitCityDistrict } from '@/lib/trAddress'
+import { trOnlyGuard } from '@/lib/siteGuards'
 
 // Admin: siparişi HepsiJET'e STD gönderisi olarak iletir. İl/ilçe adminin onayladığı değerlerle gelir.
 // GET ?id= → admin penceresini önyüklemek için adresten tahmini il/ilçe döner.
 export async function GET(req: Request) {
+  const blocked = trOnlyGuard()
+  if (blocked) return blocked
   if (!requireAdmin(req)) return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
   const id = new URL(req.url).searchParams.get('id')
   const order = id ? await prisma.order.findUnique({ where: { id }, select: { customerAddress: true } }) : null
@@ -15,6 +18,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const blocked = trOnlyGuard()
+  if (blocked) return blocked
   try {
     if (!requireAdmin(req)) return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
     const { id, city, district } = await req.json()

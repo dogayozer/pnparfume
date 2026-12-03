@@ -2,9 +2,12 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAdmin } from '@/lib/adminAuth'
 import { cancelHepsijetOrder, HEPSIJET_IS_TEST } from '@/lib/hepsijet'
+import { trOnlyGuard } from '@/lib/siteGuards'
 
 // Admin: siparişin HepsiJET gönderisini iptal eder. Başarılıysa kargo firması/takip kodu temizlenir; yeniden gönderilebilir.
 export async function POST(req: Request) {
+  const blocked = trOnlyGuard()
+  if (blocked) return blocked
   try {
     if (!requireAdmin(req)) return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
     const { id } = await req.json()

@@ -2,11 +2,14 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAdmin } from '@/lib/adminAuth'
 import { istanbulDayRange, summarizeOrders } from '@/lib/trendyolSync'
+import { trOnlyGuard } from '@/lib/siteGuards'
 
 export const dynamic = 'force-dynamic'
 
 // Seçilen İstanbul gününün Trendyol siparişleri + gün özeti. `date=YYYY-MM-DD`, boşsa bugün.
 export async function GET(req: Request) {
+  const blocked = trOnlyGuard()
+  if (blocked) return blocked
   if (!requireAdmin(req)) return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
   const url = new URL(req.url)
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date())

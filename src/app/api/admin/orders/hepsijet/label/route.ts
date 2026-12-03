@@ -2,9 +2,12 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAdmin } from '@/lib/adminAuth'
 import { getHepsijetLabelPdf } from '@/lib/hepsijet'
+import { trOnlyGuard } from '@/lib/siteGuards'
 
 // Admin: HepsiJET gönderisinin resmi etiketini (10x15 cm) PDF olarak döndürür.
 export async function GET(req: Request) {
+  const blocked = trOnlyGuard()
+  if (blocked) return blocked
   if (!requireAdmin(req)) return new NextResponse('Yetkisiz erişim', { status: 401 })
   const id = new URL(req.url).searchParams.get('id')
   const order = id ? await prisma.order.findUnique({ where: { id }, select: { cargoCompany: true, trackingCode: true } }) : null

@@ -3,12 +3,15 @@ import { requireAdmin } from '@/lib/adminAuth'
 import { syncTrendyolOrders } from '@/lib/trendyolSync'
 import { syncParasutInvoices } from '@/lib/parasutSync'
 import { TrendyolError } from '@/lib/trendyolClient'
+import { trOnlyGuard } from '@/lib/siteGuards'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
 // Admin "Eşitle" düğmesi: Trendyol'dan son N günün siparişlerini çekip kaydeder (yalnız okur; Trendyol'a yazmaz).
 export async function POST(req: Request) {
+  const blocked = trOnlyGuard()
+  if (blocked) return blocked
   if (!requireAdmin(req)) return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
   let days: number | undefined
   try {

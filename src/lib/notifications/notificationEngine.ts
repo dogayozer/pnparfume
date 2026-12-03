@@ -1,3 +1,4 @@
+import { SITE } from '@/lib/siteMode'
 import { prisma } from '@/lib/prisma'
 import nodemailer from 'nodemailer'
 import { getIntegrationSettings } from '@/lib/integrationSettings'
@@ -27,6 +28,9 @@ export function formatTurkishPhone(phone: string): string {
 // Core dispatcher function
 export async function sendNotification(options: SendNotificationOptions) {
   const { phone, customerId, orderNumber, type = 'sms', triggerReason, message } = options
+
+  // Netgsm yalnız Türkiye sitesinde açık; mk sitesinde SMS sessizce atlanır.
+  if (!SITE.trIntegrations) return { success: false, skipped: true, status: 'skipped', message }
 
   const { netgsmUser, netgsmPass, netgsmHeader } = await getIntegrationSettings()
 
