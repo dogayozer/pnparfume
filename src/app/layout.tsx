@@ -65,6 +65,7 @@ import { DealerProvider } from '@/contexts/DealerContext'
 import CartModal from '@/components/cart/CartModal'
 import ChatWidget from '@/components/layout/ChatWidget'
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton'
+import LocalizedTitle from '@/components/layout/LocalizedTitle'
 import OpeningAd from '@/components/OpeningAd'
 
 const inter = Inter({ subsets: ['latin'] })
@@ -182,6 +183,7 @@ export default function RootLayout({
         <LocaleProvider>
         <DealerProvider>
         <CartProvider>
+          <LocalizedTitle />
           <Navbar />
           {/* pt-[88px]: Navbar'ın sabit nav satırı (h-20 = 80px) + alt çizgi. Kampanya duyuru barı
               yeniden eklenirse (≈28px) bu değer 116px olmalı ki içerik altında kalmasın. */}

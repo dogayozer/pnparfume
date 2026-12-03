@@ -1,9 +1,13 @@
 // Ana sayfa SSS (AEO): hem görünen bölümde hem FAQPage JSON-LD'de aynı metin kullanılır.
 // Yalnızca sitede doğrulanmış bilgiler yazılır; fiyat/kargo/iade vaadi eklenmez.
+// mk ve sq metinler taslaktır; yayından önce ana dili konuşan biri okumalıdır.
+export interface FaqText { q: string; a: string }
 export interface FaqItem {
-  tr: { q: string; a: string }
-  en: { q: string; a: string }
-  ar: { q: string; a: string }
+  tr: FaqText
+  en: FaqText
+  ar: FaqText
+  mk: FaqText
+  sq: FaqText
 }
 
 export const HOME_FAQ: FaqItem[] = [
@@ -20,19 +24,35 @@ export const HOME_FAQ: FaqItem[] = [
       q: 'من هي PN Parfüm وأين تُصنع العطور؟',
       a: 'PN Parfüm (Pien Parfum) شركة تركية لتصنيع العطور بخبرة 24 عامًا، تنتج منذ عام 2002 في مقرها ومختبرها في سيليفري بإسطنبول. يضم مختبرنا 400 خيار عطري مختلف.',
     },
+    mk: {
+      q: 'Кој е PN Parfüm и каде се произведуваат парфемите?',
+      a: 'PN Parfüm (Pien Parfum) е турски производител на парфеми со 24 години искуство, кој произведува од 2002 година во своето седиште и лабораторија во Силиври, Истанбул. Нашата лабораторија нуди 400 различни мирисни опции.',
+    },
+    sq: {
+      q: 'Kush është PN Parfüm dhe ku prodhohen parfumet?',
+      a: 'PN Parfüm (Pien Parfum) është një prodhues turk parfumesh me 24 vjet përvojë, që prodhon që nga viti 2002 në zyrën qendrore dhe laboratorin e tij në Silivri, Stamboll. Laboratori ynë ofron 400 opsione të ndryshme aromash.',
+    },
   },
   {
     tr: {
       q: 'Hangi parfüm koleksiyonlarınız var?',
-      a: "Sitede üç koleksiyon bulunur: PN (ana koleksiyon), Pien (275 koku) ve Pien Creative (25 özel koku). Her koleksiyonda cinsiyet, mevsim ve koku ailesine göre filtreleme yapabilirsiniz.",
+      a: 'Sitede beş koleksiyon bulunur: PN (ana koleksiyon), Pien (275 koku), Pien Creative (25 özel koku), Pien Intense (81 koku) ve Pien Luxury (14 Extrait de Parfum). Koleksiyonlarda cinsiyet, mevsim ve koku ailesine göre filtreleme yapabilirsiniz.',
     },
     en: {
       q: 'Which perfume collections do you offer?',
-      a: 'There are three collections: PN (main collection), Pien (275 fragrances) and Pien Creative (25 special fragrances). In each collection you can filter by gender, season and fragrance family.',
+      a: 'There are five collections: PN (main collection), Pien (275 fragrances), Pien Creative (25 special fragrances), Pien Intense (81 fragrances) and Pien Luxury (14 Extrait de Parfum). You can filter by gender, season and fragrance family in the collections.',
     },
     ar: {
       q: 'ما هي مجموعات العطور المتوفرة لديكم؟',
-      a: 'تتوفر ثلاث مجموعات: PN (المجموعة الرئيسية) وPien (275 عطرًا) وPien Creative (25 عطرًا خاصًا). يمكنك التصفية في كل مجموعة حسب الجنس والموسم وعائلة العطر.',
+      a: 'تتوفر خمس مجموعات: PN (المجموعة الرئيسية) وPien (275 عطرًا) وPien Creative (25 عطرًا خاصًا) وPien Intense (81 عطرًا) وPien Luxury (14 عطرًا من نوع Extrait de Parfum). يمكنك التصفية في المجموعات حسب الجنس والموسم وعائلة العطر.',
+    },
+    mk: {
+      q: 'Кои колекции на парфеми ги нудите?',
+      a: 'Има пет колекции: PN (главна колекција), Pien (275 мириси), Pien Creative (25 специјални мириси), Pien Intense (81 мирис) и Pien Luxury (14 Extrait de Parfum). Во колекциите можете да филтрирате по пол, сезона и мирисна фамилија.',
+    },
+    sq: {
+      q: 'Cilat koleksione parfumesh ofroni?',
+      a: 'Ka pesë koleksione: PN (koleksioni kryesor), Pien (275 aroma), Pien Creative (25 aroma speciale), Pien Intense (81 aroma) dhe Pien Luxury (14 Extrait de Parfum). Në koleksione mund të filtroni sipas gjinisë, stinës dhe familjes së aromës.',
     },
   },
   {
@@ -48,6 +68,14 @@ export const HOME_FAQ: FaqItem[] = [
       q: 'كيف أختار العطر المناسب لي؟',
       a: 'يمكنك إجراء اختبار العطر، أو إخبار Aura مستشارنا الذكي بمزاجك وأجوائك ونوتاتك المفضلة، أو تجربة خمسة عطور في زجاجات 10 مل مع صندوق الاكتشاف الخماسي.',
     },
+    mk: {
+      q: 'Како да го изберам парфемот што ми одговара?',
+      a: 'Можете да го направите нашиот тест за мириси или да ѝ кажете на Aura, нашиот советник за мириси со вештачка интелигенција, за вашето расположение, околина и омилени ноти.',
+    },
+    sq: {
+      q: 'Si mund ta zgjedh parfumin që më përshtatet?',
+      a: 'Mund të bëni testin tonë të aromave ose t\'i tregoni Aurës, këshilltares sonë të aromave me inteligjencë artificiale, për gjendjen tuaj shpirtërore, ambientin dhe notat e preferuara.',
+    },
   },
   {
     tr: {
@@ -62,6 +90,14 @@ export const HOME_FAQ: FaqItem[] = [
       q: 'هل يمكنني إطلاق علامتي العطرية الخاصة؟',
       a: 'نعم. نقدم الدعم في اختيار العطر وتوجيه تسجيل العلامة وتصميم الشعار والزجاجة والعلبة والملصق والتصنيع الخاص. يتم الاتفاق على النطاق والكميات والشروط حسب المشروع.',
     },
+    mk: {
+      q: 'Дали можам да направам сопствен бренд на парфеми?',
+      a: 'Да. Поддржуваме избор на мирис, насоки за регистрација на бренд, дизајн на лого, шише, кутија и етикета, како и производство под приватна етикета. Обемот, количините и условите се договараат по проект.',
+    },
+    sq: {
+      q: 'A mund të krijoj markën time të parfumit?',
+      a: 'Po. Mbështesim zgjedhjen e aromës, udhëzimet për regjistrimin e markës, dizajnin e logos, shishes, kutisë dhe etiketës, si dhe prodhimin me markë private. Shtrirja, sasitë dhe kushtet merren vesh sipas projektit.',
+    },
   },
   {
     tr: {
@@ -75,6 +111,14 @@ export const HOME_FAQ: FaqItem[] = [
     ar: {
       q: 'هل البيع بالجملة أو الوكالة أو التوزيع متاح؟',
       a: 'نعم. توجد نماذج طلب منفصلة للوكالة والتوزيع. الطلبات أولية، وتتم مناقشة الأسعار والحد الأدنى للكمية والشروط بعد المراجعة. لا نقدم دعمًا للامتياز التجاري أو فتح المتاجر.',
+    },
+    mk: {
+      q: 'Дали е возможна големопродажба, дилерство или дистрибуција?',
+      a: 'Да. На нашата страница има посебни формулари за дилерство и дистрибуција. Апликациите се прелиминарни барања; цените, минималните количини и условите се договараат по прегледот. Не нудиме поддршка за франшиза или отворање продавници.',
+    },
+    sq: {
+      q: 'A është i mundur shitja me shumicë, dealeri apo distribuimi?',
+      a: 'Po. Në faqen tonë ka formularë të veçantë për dealer dhe distribuim. Aplikimet janë kërkesa paraprake; çmimet, sasitë minimale dhe kushtet diskutohen pas shqyrtimit. Nuk ofrojmë mbështetje për franshizë ose hapje dyqanesh.',
     },
   },
 ]

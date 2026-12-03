@@ -10,6 +10,7 @@ import PerksBanner from '@/components/PerksBanner'
 import QrHashRedirect from '@/components/QrHashRedirect'
 import SpecialDayBanner from '@/components/SpecialDayBanner'
 import { COLLECTIONS, mixByCollection } from '@/lib/collections'
+import { SITE } from '@/lib/siteMode'
 import HomeFaq from '@/components/home/HomeFaq'
 import { HOME_FAQ } from '@/lib/homeFaq'
 
@@ -36,6 +37,15 @@ const getCachedHomeProducts = unstable_cache(
   ['home-products-v3'],
   { revalidate: 3600, tags: ['katalog'] }
 )
+
+// Koleksiyon sloganlarının çevirileri (kaynak: collections.ts; ar/en/mk/sq boşsa Türkçe kaynağa düşer).
+const TAGLINE_I18N: Record<string, { en: string; ar?: string; mk: string; sq: string }> = {
+  pn: { en: 'The main PN Parfüm collection', mk: 'Главната колекција на PN Parfüm', sq: 'Koleksioni kryesor i PN Parfüm' },
+  'pien-creative': { en: 'New-generation character scents', mk: 'Мириси со карактер од новата генерација', sq: 'Aroma me karakter të brezit të ri' },
+  pien: { en: 'The Pien-signed series of PN scents', mk: 'Серијата на PN мириси со потпис на Pien', sq: 'Seria e aromave PN me nënshkrimin Pien' },
+  'pien-intense': { en: 'Pien scents with intense essence', mk: 'Pien мириси со интензивна есенција', sq: 'Aroma Pien me esencë intensive' },
+  'pien-luxury': { en: 'Extrait de Parfum, up to 30% essence', mk: 'Extrait de Parfum, до 30% есенција', sq: 'Extrait de Parfum, deri në 30% esencë' },
+}
 
 export default async function Home({
   searchParams,
@@ -110,6 +120,8 @@ export default async function Home({
 
   const productsWithImages = processedProducts.slice(0, 12) // Show top 12 best sellers
 
+  const faqLang = (f: (typeof HOME_FAQ)[number]) => (SITE.mode === 'mk' ? f.mk : f.tr)
+
   return (
     <div className="flex flex-col min-h-screen">
       <script
@@ -120,8 +132,8 @@ export default async function Home({
             '@type': 'FAQPage',
             mainEntity: HOME_FAQ.map((f) => ({
               '@type': 'Question',
-              name: f.tr.q,
-              acceptedAnswer: { '@type': 'Answer', text: f.tr.a },
+              name: faqLang(f).q,
+              acceptedAnswer: { '@type': 'Answer', text: faqLang(f).a },
             })),
           }),
         }}
@@ -184,7 +196,7 @@ export default async function Home({
 
       {/* Koleksiyonlar */}
       <section className="pb-16 px-4 md:px-12 max-w-7xl mx-auto w-full">
-        <h2 className="text-lg md:text-4xl font-medium md:font-light mb-4 md:mb-8">Koleksiyonlar</h2>
+        <h2 className="text-lg md:text-4xl font-medium md:font-light mb-4 md:mb-8"><T tr="Koleksiyonlar" en="Collections" ar="المجموعات" mk="Колекции" sq="Koleksionet" /></h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
           {COLLECTIONS.map((c) => (
             <Link
@@ -192,10 +204,10 @@ export default async function Home({
               href={`/koleksiyonlar/${c.slug}`}
               className="group block rounded-2xl border border-foreground/10 p-6 md:p-8 hover:border-accent-gold transition-colors"
             >
-              <span className="text-accent-gold text-[10px] uppercase tracking-[0.3em]">Koleksiyon</span>
+              <span className="text-accent-gold text-[10px] uppercase tracking-[0.3em]"><T tr="Koleksiyon" en="Collection" ar="مجموعة" mk="Колекција" sq="Koleksion" /></span>
               <h3 className="text-2xl font-light mt-2 mb-2">{c.name}</h3>
-              <p className="text-sm text-foreground/60 mb-4">{c.tagline}</p>
-              <span className="text-sm underline underline-offset-4 group-hover:text-accent-gold">Koleksiyonu gör &rarr;</span>
+              <p className="text-sm text-foreground/60 mb-4"><T tr={c.tagline} en={TAGLINE_I18N[c.slug]?.en} ar={TAGLINE_I18N[c.slug]?.ar} mk={TAGLINE_I18N[c.slug]?.mk} sq={TAGLINE_I18N[c.slug]?.sq} /></p>
+              <span className="text-sm underline underline-offset-4 group-hover:text-accent-gold"><T tr="Koleksiyonu gör" en="View collection" ar="عرض المجموعة" mk="Погледни ја колекцијата" sq="Shiko koleksionin" /> &rarr;</span>
             </Link>
           ))}
         </div>

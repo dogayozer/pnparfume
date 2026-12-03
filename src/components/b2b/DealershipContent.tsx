@@ -246,7 +246,7 @@ export default function DealershipContent({ locale = 'tr' }: { locale?: Locale }
           <h2 id={`${p}-hero`} className="text-2xl font-light leading-tight text-white sm:text-3xl">{c.h}</h2>
           <p className="text-sm leading-relaxed text-white/85">{c.lead}</p>
           <div>
-            <a href={`#${p}-form`} className="inline-block rounded-full bg-[#d9b98a] px-6 py-3 text-sm font-medium text-black transition-colors hover:bg-white">{c.cta}</a>
+            <a href={`#${p}-form`} className="inline-block rounded-full bg-[#d9b98a] px-6 py-3 text-center text-sm font-medium leading-snug text-black transition-colors hover:bg-white sm:whitespace-nowrap">{c.cta}</a>
           </div>
         </div>
       </section>

@@ -5,7 +5,7 @@ import { HOME_FAQ } from '@/lib/homeFaq'
 
 // Ana sayfa SSS (AEO). Metin, FAQPage JSON-LD (page.tsx) ile aynı kaynaktan gelir.
 export default function HomeFaq() {
-  const lang = useLang() as 'tr' | 'en' | 'ar'
+  const lang = useLang() as 'tr' | 'en' | 'ar' | 'mk' | 'sq'
   const t = useT()
   return (
     <section className="pb-16 px-4 md:px-12 max-w-4xl mx-auto w-full">
@@ -14,7 +14,7 @@ export default function HomeFaq() {
       </h2>
       <div className="divide-y divide-foreground/10 border-y border-foreground/10">
         {HOME_FAQ.map((item, i) => {
-          const c = item[lang] || item.tr
+          const c = item[lang] || item.en
           return (
             <details key={i} className="group py-4">
               <summary className="cursor-pointer list-none flex justify-between items-center gap-4 text-sm md:text-base font-medium">
