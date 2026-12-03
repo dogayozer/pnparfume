@@ -1,5 +1,5 @@
 import { T } from '@/lib/i18n'
-import { articles } from '@/data/articles'
+import { allArticles } from '@/data/articlesMk'
 import { ArticleList } from '@/components/kesfet/ArticleList'
 import { SITE } from '@/lib/siteMode'
 
@@ -23,7 +23,7 @@ export default function KesfetPage() {
         </p>
       </div>
 
-      <ArticleList articles={articles} />
+      <ArticleList articles={allArticles()} />
     </div>
   )
 }

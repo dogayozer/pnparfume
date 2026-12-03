@@ -66,6 +66,12 @@ const nextConfig: NextConfig = {
   // middleware + next/script entegrasyonunda ayrı bir değişiklik gerektirir) —
   // yine de script KAYNAKLARINI (hangi domainlerden script yüklenebileceğini)
   // ve frame-ancestors'ı kısıtlıyor, hiç CSP olmamasından çok daha iyi.
+  // mk sitesinde /llms.txt, mk'ye özel dosyadan sunulur (TR dosyası TRY fiyatlı mağazayı anlatır).
+  async rewrites() {
+    return process.env.NEXT_PUBLIC_SITE_MODE === 'mk'
+      ? { beforeFiles: [{ source: '/llms.txt', destination: '/llms-mk.txt' }], afterFiles: [], fallback: [] }
+      : { beforeFiles: [], afterFiles: [], fallback: [] }
+  },
   async headers() {
     return [
       {

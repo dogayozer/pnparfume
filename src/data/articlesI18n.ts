@@ -2,6 +2,8 @@
 // burada yalnızca mk / sq / en var (ar ve tr Türkçe kaynağa düşer).
 // Biçim, articles.ts'tekiyle aynıdır: "## " başlık, "### " alt başlık, "- " madde, "**..:**" kalın etiket.
 // mk ve sq metinler taslaktır; yayından önce ana dili konuşan biri okumalıdır.
+import { mkOnlyI18n } from '@/data/articlesMk'
+
 export type ArticleLang = 'mk' | 'sq' | 'en'
 export type ArticleText = { title: string; excerpt: string; content: string; date: string; readTime: string }
 
@@ -430,6 +432,10 @@ Kështu molekulat e aromës parandalohen të ikin shpejt nëpër çarjet mikrosk
     },
   },
 }
+
+// mk sitesine özel makalelerin mk/sq çevirileri (en için kaynak metin İngilizcedir).
+Object.assign(articleI18n.mk, mkOnlyI18n.mk)
+Object.assign(articleI18n.sq, mkOnlyI18n.sq)
 
 export function localizeArticle<T extends { slug: string; title: string; excerpt: string; content: string; date: string; readTime: string }>(
   article: T,

@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next'
 import { prisma } from '@/lib/prisma'
 import { SEO_LANDING_PAGES } from '@/lib/seoLandingPages'
 import { articles } from '@/data/articles'
+import { allArticles } from '@/data/articlesMk'
 import { COLLECTIONS } from '@/lib/collections'
 import { SITE as SITE_CFG } from '@/lib/siteMode'
 
@@ -35,7 +36,18 @@ for (const g of Object.values(GROUPS)) {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (SITE_CFG.mode === 'mk') {
     const pages = ['', '/katalog', ...['mk', 'sq'].flatMap((l) => ['about', 'contact', 'dealership', 'distributor'].map((p) => `/${l}/${p}`))]
-    return pages.map((route) => ({ url: `${SITE_CFG.baseUrl}${route}`, lastModified: new Date() }))
+    const mkProducts = await prisma.product.findMany({
+      where: { publish_status: { not: 'DRAFT' } },
+      select: { sku: true, updatedAt: true },
+    })
+    const mkRoutes = [
+      ...pages.map((route) => ({ url: `${SITE_CFG.baseUrl}${route}`, lastModified: new Date() })),
+      ...COLLECTIONS.map((c) => ({ url: `${SITE_CFG.baseUrl}/koleksiyonlar/${c.slug}`, lastModified: new Date() })),
+      { url: `${SITE_CFG.baseUrl}/kesfet`, lastModified: new Date() },
+      ...allArticles().map((a) => ({ url: `${SITE_CFG.baseUrl}/kesfet/${a.slug}`, lastModified: new Date() })),
+      ...mkProducts.map((p) => ({ url: `${SITE_CFG.baseUrl}/urun/${encodeURIComponent(p.sku)}`, lastModified: p.updatedAt })),
+    ]
+    return mkRoutes
   }
   const products = await prisma.product.findMany({
     where: { publish_status: { not: 'DRAFT' } },

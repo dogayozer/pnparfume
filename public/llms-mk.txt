@@ -1,0 +1,32 @@
+# PN Parfüm (Pien Parfum) — North Macedonia
+
+> PN Parfüm (Pien Parfum) is a Turkish perfume manufacturer producing since 2002 at its own laboratory in Silivri, Istanbul. This site, mk.pnparfume.com, serves North Macedonia: customers can order perfumes with cash on delivery (prices in euro), and shops, dealers and distributors can apply for wholesale cooperation. The laboratory offers 400 different fragrance options. Languages: Macedonian, Albanian, English.
+
+Key facts
+- Collections: PN (main collection, product codes like "PN M 12" for men and "PN W 37" for women), Pien (275 fragrances), Pien Creative (25 special fragrances), Pien Intense (81 fragrances) and Pien Luxury (14 Extrait de Parfum). The catalog filters by gender, season and scent family.
+- Customer orders: cash on delivery, prices in euro. Aura is the AI fragrance consultant on the site.
+- Dealers and distributors: applications are preliminary requests; pricing, minimum quantities and terms are agreed after review. No franchise or store-opening support is offered, and applications do not include regional exclusivity or a contract guarantee.
+- Contact: europe@pnparfume.com.
+
+## Main pages
+- [Catalog (all perfumes)](https://mk.pnparfume.com/katalog)
+- [PN collection](https://mk.pnparfume.com/koleksiyonlar/pn)
+- [Pien collection](https://mk.pnparfume.com/koleksiyonlar/pien)
+- [Pien Creative collection](https://mk.pnparfume.com/koleksiyonlar/pien-creative)
+- [Pien Intense collection](https://mk.pnparfume.com/koleksiyonlar/pien-intense)
+- [Pien Luxury collection](https://mk.pnparfume.com/koleksiyonlar/pien-luxury)
+- [Fragrance guide (articles)](https://mk.pnparfume.com/kesfet)
+- [Market guide: perfume brands in North Macedonia](https://mk.pnparfume.com/kesfet/makedonija-parfemi-pazar-vodich)
+- [Extra income for your store: a perfume corner](https://mk.pnparfume.com/kesfet/parfem-kutok-dopolnitelen-prihod)
+- [Perfume in the Balkans: seasons and gifts](https://mk.pnparfume.com/kesfet/balkan-parfemi-sezoni-podaroci)
+
+## Macedonian / Shqip (dealers and distributors)
+- [Dealership](https://mk.pnparfume.com/mk/dealership)
+- [Distributor](https://mk.pnparfume.com/mk/distributor)
+- [About](https://mk.pnparfume.com/mk/about)
+- [Contact](https://mk.pnparfume.com/mk/contact)
+- [Dealer (sq)](https://mk.pnparfume.com/sq/dealership)
+- [Distributor (sq)](https://mk.pnparfume.com/sq/distributor)
+
+## Optional
+- [Sitemap](https://mk.pnparfume.com/sitemap.xml)

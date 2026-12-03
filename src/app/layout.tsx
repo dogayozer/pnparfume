@@ -57,6 +57,20 @@ const websiteJsonLd = {
   inLanguage: ['tr', 'en', 'ar'],
   publisher: { '@type': 'Organization', name: 'PN Parfüm', url: 'https://pnparfume.com' }
 }
+// mk sitesi: Makedonya'ya hizmet veren aynı kuruluşun yapılandırılmış verisi (yalnızca doğrulanmış bilgiler).
+const mkOrganizationJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'PN Parfüm',
+  alternateName: ['Pien Parfum', 'PN Parfume'],
+  url: 'https://mk.pnparfume.com',
+  logo: 'https://mk.pnparfume.com/icon.png',
+  foundingDate: '2002',
+  email: 'europe@pnparfume.com',
+  address: { '@type': 'PostalAddress', addressLocality: 'Silivri', addressRegion: 'İstanbul', addressCountry: 'TR' },
+  areaServed: 'MK',
+  availableLanguage: ['Macedonian', 'Albanian', 'English'],
+}
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
 import { CartProvider } from '@/contexts/CartContext'
@@ -131,6 +145,12 @@ export default function RootLayout({
   return (
     <html lang={SITE.defaultLang} className="scroll-smooth" suppressHydrationWarning>
       <body className={`${inter.className} bg-background text-foreground antialiased selection:bg-accent-gold/30 selection:text-accent-gold overflow-x-hidden w-full`} suppressHydrationWarning>
+        {SITE.mode === 'mk' && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(mkOrganizationJsonLd) }}
+          />
+        )}
         {SITE.mode === 'tr' && (
           <>
             <script
