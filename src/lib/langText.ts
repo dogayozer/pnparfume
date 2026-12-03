@@ -18,7 +18,7 @@ export function pickText(lang: Lang, v: Texts): string {
 }
 
 export function formatMoney(amount: number, lang: Lang, mode: SiteMode): string {
-  if (mode === 'mk') return `${Number(amount).toLocaleString('mk-MK')} ден.`
+  if (mode === 'mk') return `€${Number(amount).toLocaleString('en-US', { maximumFractionDigits: 2 })}`
   if (lang === 'tr') return `${Number(amount).toLocaleString('tr-TR')} ₺`
   const usd = Math.round(Number(amount) / USD_RATE)
   return `$${usd.toLocaleString('en-US')}`

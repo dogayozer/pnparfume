@@ -1,3 +1,4 @@
+import { SITE } from '@/lib/siteMode'
 import { NextResponse } from 'next/server'
 import nodemailer from 'nodemailer'
 import { getIntegrationSettings } from '@/lib/integrationSettings'
@@ -56,7 +57,7 @@ export async function POST(req: Request) {
 
     await transporter.sendMail({
       from: `"PN Parfüm Bayilik Formu" <${smtpUser}>`,
-      to: ['dogayozer@gmail.com', 'pnparfumsales@gmail.com'],
+      to: SITE.formRecipients,
       replyTo: d.email,
       subject: `Yeni Bayilik Talebi (${d.locale.toUpperCase()}): ${d.city}${d.country ? ' / ' + d.country : ''}`,
       html: `

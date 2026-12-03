@@ -15,12 +15,12 @@ for (const v of [undefined, 'tr', 'xx', 'MK ', '']) {
   })
 }
 
-test('mk modu mk/sq/en, MKD, yalnız kapıda ödeme, TR entegrasyonları kapalı', () => {
+test('mk modu mk/sq/en, EUR, yalnız kapıda ödeme, TR entegrasyonları kapalı', () => {
   const c = resolveSiteConfig('mk')
   assert.equal(c.mode, 'mk')
   assert.deepEqual(c.langs, ['mk', 'sq', 'en'])
   assert.equal(c.defaultLang, 'mk')
-  assert.equal(c.currency, 'MKD')
+  assert.equal(c.currency, 'EUR')
   assert.deepEqual(c.paymentMethods, ['cod'])
   assert.equal(c.trIntegrations, false)
 })

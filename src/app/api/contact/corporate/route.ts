@@ -1,3 +1,4 @@
+import { SITE } from '@/lib/siteMode'
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import { getIntegrationSettings } from '@/lib/integrationSettings';
@@ -29,7 +30,7 @@ export async function POST(req: Request) {
 
     const mailOptions = {
       from: `"PN Parfüm Kurumsal Form" <${smtpUser}>`,
-      to: ['dogayozer@gmail.com', 'pnparfumsales@gmail.com'],
+      to: SITE.formRecipients,
       subject: 'Yeni Kurumsal Ön Başvuru Formu',
       html: `
         <h2>Yeni Bir Kurumsal Ön Başvuru Alındı</h2>

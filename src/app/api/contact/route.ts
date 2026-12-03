@@ -1,3 +1,4 @@
+import { SITE } from '@/lib/siteMode'
 import { NextResponse } from 'next/server'
 import nodemailer from 'nodemailer'
 import { getIntegrationSettings } from '@/lib/integrationSettings'
@@ -18,7 +19,7 @@ export async function POST(req: Request) {
     // kasıtlı olarak adminOrderEmail'den bağımsız, sabit dogayozer@gmail.com (kullanıcının
     // kendi talebi: sitedeki tüm form bildirimleri bu adrese gitsin).
     const { smtpUser, smtpPass, smtpHost, smtpPort } = await getIntegrationSettings()
-    const recipientEmails = ['dogayozer@gmail.com', 'pnparfumsales@gmail.com']
+    const recipientEmails = SITE.formRecipients
 
     // Form içeriği HTML
     const emailHtml = `

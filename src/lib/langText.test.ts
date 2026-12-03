@@ -25,10 +25,10 @@ test('formatMoney: tr sitede tr dili ₺, diğer diller USD', () => {
   assert.equal(formatMoney(599, 'tr', 'tr'), `${(599).toLocaleString('tr-TR')} ₺`)
   assert.equal(formatMoney(5000, 'en', 'tr'), '$100')
 })
-test('formatMoney: mk sitede dil ne olursa olsun ден.', () => {
+test('formatMoney: mk sitede dil ne olursa olsun euro (en fazla 2 ondalık)', () => {
   for (const l of ['mk', 'sq', 'en'] as const) {
-    const s = formatMoney(1250, l, 'mk')
-    assert.ok(s.endsWith('ден.'), s)
-    assert.ok(!s.includes('₺') && !s.includes('$'), s)
+    assert.equal(formatMoney(14.4, l, 'mk'), '€14.4')
+    assert.equal(formatMoney(1250, l, 'mk'), '€1,250')
+    assert.equal(formatMoney(9.999, l, 'mk'), '€10')
   }
 })

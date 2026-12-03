@@ -125,7 +125,7 @@ export default function ContactContent({ locale }: { locale: Locale }) {
   const items = [
     { icon: MapPin, title: t.addrT, body: <>{t.addr.map((l) => <span key={l} className="block">{l}</span>)}</> },
     { icon: Phone, title: t.phoneT, body: SITE.mode === 'mk' ? <a dir="ltr" href={`tel:+${SITE.whatsappNumber}`} className="hover:text-accent-gold">+{SITE.whatsappNumber}</a> : <a dir="ltr" href="tel:+902127360990" className="hover:text-accent-gold">(+90) 212 736 09 90</a> },
-    { icon: Mail, title: t.emailT, body: <a href="mailto:info@pnparfume.com" className="hover:text-accent-gold">info@pnparfume.com</a> },
+    { icon: Mail, title: t.emailT, body: <a href={`mailto:${SITE.contactEmail}`} className="hover:text-accent-gold">{SITE.contactEmail}</a> },
     { icon: Clock, title: t.hoursT, body: <>{t.hours.map((l) => <span key={l} className="block">{l}</span>)}</> },
   ]
 

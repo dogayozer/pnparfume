@@ -1,3 +1,4 @@
+import { SITE } from '@/lib/siteMode'
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import { getIntegrationSettings } from '@/lib/integrationSettings';
@@ -29,7 +30,7 @@ export async function POST(req: Request) {
 
     const mailOptions = {
       from: `"PN Parfüm Wholesale Form" <${smtpUser}>`,
-      to: ['dogayozer@gmail.com', 'pnparfumsales@gmail.com'],
+      to: SITE.formRecipients,
       subject: `New B2B Lead — ${interest} (${country})`,
       html: `
         <h2>New Wholesale / Private Label Inquiry</h2>

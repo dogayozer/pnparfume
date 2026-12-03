@@ -8,13 +8,16 @@ export interface SiteConfig {
   mode: SiteMode
   langs: Lang[]
   defaultLang: Lang
-  currency: 'TRY' | 'MKD'
+  currency: 'TRY' | 'EUR'
   paymentMethods: ('card' | 'bank_transfer' | 'cod')[]
   // PayTR, HepsiJET, Netgsm, Trendyol, Paraşüt: yalnız Türkiye sitesinde açık.
   trIntegrations: boolean
   whatsappNumber: string
   // Sitenin kendi adresi: canonical, sitemap, robots için.
   baseUrl: string
+  // Müşteriye gösterilen iletişim e-postası ve form bildirimlerinin gideceği adresler.
+  contactEmail: string
+  formRecipients: string[]
 }
 
 const TR_WHATSAPP = '902127360990'
@@ -26,11 +29,13 @@ export function resolveSiteConfig(mode: string | undefined, whatsapp?: string | 
       mode: 'mk',
       langs: ['mk', 'sq', 'en'],
       defaultLang: 'mk',
-      currency: 'MKD',
+      currency: 'EUR',
       paymentMethods: ['cod'],
       trIntegrations: false,
       whatsappNumber: digits,
       baseUrl: 'https://mk.pnparfume.com',
+      contactEmail: 'europe@pnparfume.com',
+      formRecipients: ['europe@pnparfume.com'],
     }
   }
   return {
@@ -42,6 +47,8 @@ export function resolveSiteConfig(mode: string | undefined, whatsapp?: string | 
     trIntegrations: true,
     whatsappNumber: digits || TR_WHATSAPP,
     baseUrl: 'https://pnparfume.com',
+    contactEmail: 'info@pnparfume.com',
+    formRecipients: ['dogayozer@gmail.com', 'pnparfumsales@gmail.com'],
   }
 }
 
