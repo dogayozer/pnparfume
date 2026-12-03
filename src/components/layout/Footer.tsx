@@ -51,13 +51,16 @@ export default function Footer() {
         </div>
 
         {/* Yasal Linkler */}
-        <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[10px] md:text-[11px] text-foreground/40 mt-1 leading-tight">
-          <a href="/yasal/mesafeli-satis-sozlesmesi.txt" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors"><T tr="Mesafeli Satış Sözleşmesi" en="Distance Sales Agreement" ar="عقد البيع عن بُعد" /></a>
-          <a href="/yasal/on-bilgilendirme-formu.txt" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors"><T tr="Ön Bilgilendirme Formu" en="Preliminary Information Form" ar="نموذج المعلومات المسبقة" /></a>
-          <a href="/yasal/iptal-ve-iade-kosullari.txt" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors"><T tr="İptal ve İade Koşulları" en="Cancellation & Returns" ar="شروط الإلغاء والإرجاع" /></a>
-          <a href="/yasal/gizlilik-ve-guvenlik.txt" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors"><T tr="Gizlilik ve Güvenlik" en="Privacy & Security" ar="الخصوصية والأمان" /></a>
-          <a href="/yasal/site-kullanim-sartlari.txt" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors"><T tr="Site Kullanım Şartları" en="Terms of Use" ar="شروط الاستخدام" /></a>
-        </div>
+        {/* mk: bu belgeler Türk hukukuna göre yazılmıştır; Makedonya hukukuna uygun metinler hazır olana kadar gösterilmez. */}
+        {SITE.mode === 'tr' && (
+          <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[10px] md:text-[11px] text-foreground/40 mt-1 leading-tight">
+            <a href="/yasal/mesafeli-satis-sozlesmesi.txt" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors"><T tr="Mesafeli Satış Sözleşmesi" en="Distance Sales Agreement" ar="عقد البيع عن بُعد" /></a>
+            <a href="/yasal/on-bilgilendirme-formu.txt" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors"><T tr="Ön Bilgilendirme Formu" en="Preliminary Information Form" ar="نموذج المعلومات المسبقة" /></a>
+            <a href="/yasal/iptal-ve-iade-kosullari.txt" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors"><T tr="İptal ve İade Koşulları" en="Cancellation & Returns" ar="شروط الإلغاء والإرجاع" /></a>
+            <a href="/yasal/gizlilik-ve-guvenlik.txt" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors"><T tr="Gizlilik ve Güvenlik" en="Privacy & Security" ar="الخصوصية والأمان" /></a>
+            <a href="/yasal/site-kullanim-sartlari.txt" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors"><T tr="Site Kullanım Şartları" en="Terms of Use" ar="شروط الاستخدام" /></a>
+          </div>
+        )}
 
         <div className="mt-1 pt-2 border-t border-foreground/5 w-full leading-none">
           <p className="text-xs text-foreground/40 tracking-wider lowercase">
