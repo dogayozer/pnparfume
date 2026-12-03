@@ -7,6 +7,7 @@ import { getTransferAccounts } from '@/lib/bankAccounts'
 import { sendTransferOrderMails } from '@/lib/transferMail'
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
 import { notifyN8n } from '@/lib/n8n'
+import { bankTransferGuard } from '@/lib/siteGuards'
 
 // Yurt dışı adresli siparişler: kart ödemesi (PayTR) yerine havale/EFT. Kargo ücreti
 // talep üzerine belirlenir ve müşteriye e-postayla bildirilir; bu yüzden toplam tutar
@@ -18,6 +19,8 @@ const clean = (v: unknown, max = 300) => String(v ?? '').trim().slice(0, max)
 const TR_NAMES = ['türkiye', 'turkiye', 'turkey', 'tr', 'türkei', 'turquie']
 
 export async function POST(req: Request) {
+  const blocked = bankTransferGuard()
+  if (blocked) return blocked
   try {
     if (!checkRateLimit(`intl-order:${getClientIp(req)}`, 5, 10 * 60 * 1000)) {
       return NextResponse.json({ error: 'Too many requests / Çok fazla deneme.' }, { status: 429 })

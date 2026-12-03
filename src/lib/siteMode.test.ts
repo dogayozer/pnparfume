@@ -31,3 +31,8 @@ test('WhatsApp numarası yalnız rakamlara temizlenir; boşsa mk için boş', ()
   assert.equal(resolveSiteConfig('mk', undefined).whatsappNumber, '')
   assert.equal(resolveSiteConfig('tr', '905551112233').whatsappNumber, '905551112233')
 })
+
+test('baseUrl: tr ve mk sitelerinin kendi adresi', () => {
+  assert.equal(resolveSiteConfig('tr').baseUrl, 'https://pnparfume.com')
+  assert.equal(resolveSiteConfig('mk').baseUrl, 'https://mk.pnparfume.com')
+})

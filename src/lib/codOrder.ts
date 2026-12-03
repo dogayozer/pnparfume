@@ -30,3 +30,19 @@ export function parseCodCustomer(raw: unknown): { ok: true; customer: CodCustome
   }
   return { ok: true, customer }
 }
+
+export const COD_MAX_QTY = 50
+const NON_PLAIN_SKU = /-(EDP|EXTRAIT)-[a-z0-9]+$|^MIX-|^DISCOVERY-/
+
+// mk sitesinde yalnız düz ürün SKU'ları satılır (TL sabitli Extrait/şişe/Mix/keşif kutusu kalemleri yok).
+export function sanitizeCodCart(raw: unknown): { sku: string; quantity: number; [k: string]: unknown }[] | null {
+  if (!Array.isArray(raw) || raw.length === 0) return null
+  const out: { sku: string; quantity: number }[] = []
+  for (const it of raw) {
+    const sku = String(it?.sku ?? '')
+    if (!sku || NON_PLAIN_SKU.test(sku)) return null
+    const q = Math.max(1, Math.min(COD_MAX_QTY, Math.floor(Number(it?.quantity) || 1)))
+    out.push({ ...it, sku, quantity: q })
+  }
+  return out
+}

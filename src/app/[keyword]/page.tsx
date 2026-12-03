@@ -1,3 +1,4 @@
+import { SITE } from '@/lib/siteMode'
 import { prisma } from '@/lib/prisma'
 import { T } from '@/lib/i18n'
 import { notFound } from 'next/navigation'
@@ -28,7 +29,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { keyword } = await params
   const page = getSeoLandingPage(keyword)
-  if (!page) return {}
+  if (!page || SITE.mode === 'mk') return {}
 
   // Sayfalı listelerde her sayfa kendi canonical'ını taşımalı (Google önerisi) —
   // hepsi 1. sayfaya işaret edince 2+ sayfalar "alternatif sayfa" olarak dışlanıyordu.
@@ -60,7 +61,7 @@ export default async function SeoKeywordPage({
 }) {
   const { keyword } = await params
   const page = getSeoLandingPage(keyword)
-  if (!page) notFound()
+  if (!page || SITE.mode === 'mk') notFound()
 
   const sp = await searchParams
   const pageParam = typeof sp.page === 'string' ? parseInt(sp.page, 10) : 1

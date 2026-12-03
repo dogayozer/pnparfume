@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next'
+import { SITE as SITE_CFG } from '@/lib/siteMode'
 
 // /_next/ BİLEREK engellenmez: Google sayfayı render ederken CSS/JS ve /_next/image görsellerine ihtiyaç duyar.
 // Ürün görselleri /api/media-proxy üzerinden sunulur; '/api/' engeli görselleri de kapatıyordu.
@@ -29,7 +30,7 @@ export default function robots(): MetadataRoute.Robots {
       // Filtre/sıralama parametreli liste adresleri (sonsuz kombinasyon, her biri DB sorgusu).
       disallow: BLOCKED,
     }],
-    sitemap: 'https://pnparfume.com/sitemap.xml',
-    host: 'https://pnparfume.com',
+    sitemap: `${SITE_CFG.baseUrl}/sitemap.xml`,
+    host: SITE_CFG.baseUrl,
   }
 }

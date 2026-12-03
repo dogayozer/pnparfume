@@ -28,3 +28,15 @@ test('null ve dizi girdi çökmez', () => {
   assert.equal(parseCodCustomer([]).ok, false)
   assert.equal(parseCodCustomer('x').ok, false)
 })
+
+import { sanitizeCodCart } from './codOrder'
+test('sanitizeCodCart: düz SKU kabul, adet 1..50 arasına çekilir', () => {
+  const r = sanitizeCodCart([{ sku: 'M 3', quantity: 1e9 }, { sku: 'W 7', quantity: 0 }])
+  assert.deepEqual(r && r.map((i) => i.quantity), [50, 1])
+})
+test('sanitizeCodCart: Extrait, Mix ve keşif kutusu reddedilir', () => {
+  assert.equal(sanitizeCodCart([{ sku: 'M 3-EXTRAIT-pn50', quantity: 1 }]), null)
+  assert.equal(sanitizeCodCart([{ sku: 'MIX-AB12', quantity: 1 }]), null)
+  assert.equal(sanitizeCodCart([{ sku: 'DISCOVERY-5X10', quantity: 1 }]), null)
+  assert.equal(sanitizeCodCart('x'), null)
+})

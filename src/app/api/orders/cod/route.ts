@@ -5,7 +5,8 @@ import { priceCart, computeTotals } from '@/lib/checkoutPricing'
 import { productLabel } from '@/lib/collections'
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
 import { notifyN8n } from '@/lib/n8n'
-import { parseCodCustomer } from '@/lib/codOrder'
+import { parseCodCustomer, sanitizeCodCart } from '@/lib/codOrder'
+import { sendAdminOrderEmail } from '@/lib/notifications/notificationEngine'
 import { SITE } from '@/lib/siteMode'
 
 // Makedonya sitesi: kapıda ödeme. Fiyatlar sunucuda veritabanından yeniden hesaplanır
@@ -34,7 +35,9 @@ export async function POST(req: Request) {
       : null
     const isDealer = !!authCustomer?.is_dealer
 
-    const priced = await priceCart(body.cart, isDealer)
+    const safeCart = sanitizeCodCart(body.cart)
+    if (!safeCart) return NextResponse.json({ error: 'Your cart is empty.' }, { status: 400 })
+    const priced = await priceCart(safeCart, isDealer)
     if ('error' in priced) {
       if (priced.error.code === 'EMPTY_CART') {
         return NextResponse.json({ error: 'Your cart is empty.' }, { status: 400 })
@@ -94,6 +97,11 @@ export async function POST(req: Request) {
       select: { id: true },
     })
 
+    try {
+      await sendAdminOrderEmail({ orderNumber, totalAmount, customerName: customer.name, customerEmail: customer.email, customerPhone: customer.phone, customerAddress: customer.address + ', ' + customer.city, items: cart })
+    } catch (e) {
+      console.error('COD admin e-posta hatası:', e)
+    }
     await notifyN8n('cod_order', { orderNumber, city: customer.city, phone: customer.phone, totalAmount }, 'order')
 
     return NextResponse.json({ success: true, orderId: order.id, orderNumber, totalAmount })

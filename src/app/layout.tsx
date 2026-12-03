@@ -70,7 +70,7 @@ import OpeningAd from '@/components/OpeningAd'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://pnparfume.com'),
+  metadataBase: new URL(SITE.baseUrl),
   title: 'PN Parfüm | Özel ve Niş Koku Deneyimi',
   description: 'Yapay zeka analiz ilkeleriyle teninize en uygun imza kokuyu keşfedin. Açık parfümde lüks ve kalıcılığın yeni adresi PN Parfüm.',
   keywords: [
@@ -97,7 +97,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'PN Parfüm | Özel ve Niş Koku Deneyimi',
     description: 'Yapay zeka analiz ilkeleriyle teninize en uygun imza kokuyu keşfedin.',
-    url: 'https://pnparfume.com',
+    url: SITE.baseUrl,
     siteName: 'PN Parfüm',
     locale: 'tr_TR',
     type: 'website',
@@ -112,7 +112,7 @@ export const metadata: Metadata = {
     images: ['/icon.png'],
   },
   alternates: {
-    canonical: 'https://pnparfume.com',
+    canonical: SITE.baseUrl,
   },
 }
 

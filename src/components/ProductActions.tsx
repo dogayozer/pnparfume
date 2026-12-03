@@ -148,7 +148,7 @@ export default function ProductActions({ sku, name, price, trendyolUrl, isOutOfS
       )}
 
       {/* Benim İçin Özelleştir — şimdilik KAPALI (geri açmak için CUSTOMIZE_ENABLED'ı true yapın) */}
-      {CUSTOMIZE_ENABLED && !fixedVolume && !isOutOfStock && (
+      {CUSTOMIZE_ENABLED && SITE.mode === 'tr' && !fixedVolume && !isOutOfStock && (
         <div className="text-center sm:text-left mt-6">
           <div className="inline-block">
             <div 

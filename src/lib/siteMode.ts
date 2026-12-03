@@ -13,6 +13,8 @@ export interface SiteConfig {
   // PayTR, HepsiJET, Netgsm, Trendyol, Paraşüt: yalnız Türkiye sitesinde açık.
   trIntegrations: boolean
   whatsappNumber: string
+  // Sitenin kendi adresi: canonical, sitemap, robots için.
+  baseUrl: string
 }
 
 const TR_WHATSAPP = '902127360990'
@@ -28,6 +30,7 @@ export function resolveSiteConfig(mode: string | undefined, whatsapp?: string | 
       paymentMethods: ['cod'],
       trIntegrations: false,
       whatsappNumber: digits,
+      baseUrl: 'https://mk.pnparfume.com',
     }
   }
   return {
@@ -38,6 +41,7 @@ export function resolveSiteConfig(mode: string | undefined, whatsapp?: string | 
     paymentMethods: ['card', 'bank_transfer'],
     trIntegrations: true,
     whatsappNumber: digits || TR_WHATSAPP,
+    baseUrl: 'https://pnparfume.com',
   }
 }
 
