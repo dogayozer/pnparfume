@@ -99,7 +99,8 @@ export default function Navbar() {
             <Sparkles size={14} className="text-accent-gold" />
             {t('Koku Rehberi', 'Fragrance Guide', 'دليل العطور')}
           </Link>
-          <Link href={kurumsalIndex === 2 ? '/kurumsal/bayilik/dijital' : '/kurumsal/girisimcilere-ozel'} className="text-sm tracking-wide text-foreground hover:text-accent-gold transition-colors relative flex items-center justify-center w-[110px] h-6 overflow-hidden">
+          <Link href={kurumsalIndex === 2 ? '/kurumsal/bayilik/dijital' : '/kurumsal/girisimcilere-ozel'} className="text-sm tracking-wide text-foreground hover:text-accent-gold transition-colors relative inline-grid place-items-center h-8 overflow-hidden">
+            <span aria-hidden className="invisible whitespace-nowrap">{[...kurumsalTexts].sort((a, b) => b.length - a.length)[0]}</span>
             <AnimatePresence mode="popLayout">
               <motion.span
                 key={kurumsalIndex}
@@ -107,7 +108,7 @@ export default function Navbar() {
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: -20, opacity: 0 }}
                 transition={{ duration: 0.4 }}
-                className="absolute whitespace-nowrap"
+                className="absolute inset-0 flex items-center justify-center whitespace-nowrap"
               >
                 {kurumsalTexts[kurumsalIndex]}
               </motion.span>

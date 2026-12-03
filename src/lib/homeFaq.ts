@@ -24,15 +24,15 @@ export const HOME_FAQ: FaqItem[] = [
   {
     tr: {
       q: 'Hangi parfüm koleksiyonlarınız var?',
-      a: "Sitede üç koleksiyon bulunur: PN (ana koleksiyon), Pien (275 koku) ve Pien Creative (25 özel koku). Her koleksiyonda cinsiyet, mevsim ve koku ailesine göre filtreleme yapabilirsiniz.",
+      a: "Sitede beş koleksiyon bulunur: PN (ana koleksiyon), Pien (275 koku), Pien Creative (25 özel koku), Pien Intense (81 koku) ve Pien Luxury (14 Extrait de Parfum). Koleksiyonlarda cinsiyet, mevsim ve koku ailesine göre filtreleme yapabilirsiniz.",
     },
     en: {
       q: 'Which perfume collections do you offer?',
-      a: 'There are three collections: PN (main collection), Pien (275 fragrances) and Pien Creative (25 special fragrances). In each collection you can filter by gender, season and fragrance family.',
+      a: 'There are five collections: PN (main collection), Pien (275 fragrances), Pien Creative (25 special fragrances), Pien Intense (81 fragrances) and Pien Luxury (14 Extrait de Parfum). In the collections you can filter by gender, season and fragrance family.',
     },
     ar: {
       q: 'ما هي مجموعات العطور المتوفرة لديكم؟',
-      a: 'تتوفر ثلاث مجموعات: PN (المجموعة الرئيسية) وPien (275 عطرًا) وPien Creative (25 عطرًا خاصًا). يمكنك التصفية في كل مجموعة حسب الجنس والموسم وعائلة العطر.',
+      a: 'تتوفر خمس مجموعات: PN (المجموعة الرئيسية) وPien (275 عطرًا) وPien Creative (25 عطرًا خاصًا) وPien Intense (81 عطرًا) وPien Luxury (14 عطرًا من نوع Extrait de Parfum). يمكنك التصفية في المجموعات حسب الجنس والموسم وعائلة العطر.',
     },
   },
   {

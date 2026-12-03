@@ -67,7 +67,7 @@ export default function SearchModal({ isOpen, onClose }: { isOpen: boolean, onCl
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-background/80 backdrop-blur-sm"
+            className="fixed inset-0 bg-background"
           />
           <motion.div
             initial={{ opacity: 0, y: -20, scale: 0.95 }}
