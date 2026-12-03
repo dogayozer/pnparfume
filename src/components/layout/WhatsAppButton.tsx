@@ -7,8 +7,10 @@ import { useT } from '@/lib/i18n';
 // Sağ alt köşede, ChatWidget'ın hemen üzerinde yer alan sabit WhatsApp sohbet butonu
 export function WhatsAppButton() {
   const t = useT();
-  const [enabled, setEnabled] = useState(false);
+  // mk sitesinde numara ortam değişkeniyle verilir; admin bayrağı (TR paneli) beklenmez.
+  const [enabled, setEnabled] = useState(SITE.mode === 'mk');
   useEffect(() => {
+    if (SITE.mode === 'mk') return;
     fetch('/api/site-flags').then(r => r.json()).then(d => setEnabled(!!d.whatsapp)).catch(() => {});
   }, []);
   if (!enabled || !SITE.whatsappNumber) return null;
