@@ -69,11 +69,17 @@ import OpeningAd from '@/components/OpeningAd'
 
 const inter = Inter({ subsets: ['latin'] })
 
+const IS_MK = SITE.mode === 'mk'
+const SITE_TITLE = IS_MK ? 'PN Parfüm | Парфеми и дистрибуција во Македонија' : 'PN Parfüm | Özel ve Niş Koku Deneyimi'
+const SITE_DESC = IS_MK
+  ? 'PN Parfüm парфеми во Македонија: нарачка со плаќање при достава и пријава за дилерство и дистрибуција.'
+  : 'Yapay zeka analiz ilkeleriyle teninize en uygun imza kokuyu keşfedin. Açık parfümde lüks ve kalıcılığın yeni adresi PN Parfüm.'
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.baseUrl),
-  title: 'PN Parfüm | Özel ve Niş Koku Deneyimi',
-  description: 'Yapay zeka analiz ilkeleriyle teninize en uygun imza kokuyu keşfedin. Açık parfümde lüks ve kalıcılığın yeni adresi PN Parfüm.',
-  keywords: [
+  title: SITE_TITLE,
+  description: SITE_DESC,
+  keywords: IS_MK ? ['PN Parfüm', 'парфеми', 'parfume', 'Македонија', 'дилерство', 'дистрибуција'] : [
     'açık parfüm', 'niş parfüm', 'kişiye özel parfüm', 'kalıcı parfüm',
     'erkek parfüm', 'parfüm erkek', 'kadın parfüm', 'unisex parfüm',
     'en iyi erkek parfümleri', 'kendi parfümünü yap', 'imza parfüm', 'imza koku',
@@ -95,11 +101,11 @@ export const metadata: Metadata = {
     'hediyelik kolonya', 'şişe kolonya', 'limon kolonyası', 'düğün kolonyası', 'nikah kolonyası'
   ],
   openGraph: {
-    title: 'PN Parfüm | Özel ve Niş Koku Deneyimi',
-    description: 'Yapay zeka analiz ilkeleriyle teninize en uygun imza kokuyu keşfedin.',
+    title: SITE_TITLE,
+    description: IS_MK ? SITE_DESC : 'Yapay zeka analiz ilkeleriyle teninize en uygun imza kokuyu keşfedin.',
     url: SITE.baseUrl,
     siteName: 'PN Parfüm',
-    locale: 'tr_TR',
+    locale: IS_MK ? 'mk_MK' : 'tr_TR',
     type: 'website',
     // Sitede hiçbir sayfada og:image tanımlı değildi — WhatsApp/sosyal medyada
     // paylaşılan linkler görselsiz görünüyordu. Marka logosu varsayılan olarak eklendi.
@@ -107,8 +113,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'PN Parfüm | Özel ve Niş Koku Deneyimi',
-    description: 'Yapay zeka analiz ilkeleriyle teninize en uygun imza kokuyu keşfedin.',
+    title: SITE_TITLE,
+    description: IS_MK ? SITE_DESC : 'Yapay zeka analiz ilkeleriyle teninize en uygun imza kokuyu keşfedin.',
     images: ['/icon.png'],
   },
   alternates: {

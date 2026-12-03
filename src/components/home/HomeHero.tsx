@@ -6,6 +6,7 @@ import { FREE_SHIPPING_FOR_ALL } from '@/lib/shippingCampaign'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { useLang } from '@/lib/i18n'
+import { SITE } from '@/lib/siteMode'
 
 const subMessages = [
   "Girdiğiniz odada bırakacağınız iz, sadece bir koku değil; karakterinizin, otoritenizin ve çekiciliğinizin sessiz bir manifestosudur.",
@@ -32,7 +33,7 @@ const subMessagesAr = [
 
 export default function HomeHero() {
   const lang = useLang()
-  const messages = lang === 'en' ? subMessagesEn : lang === 'ar' ? subMessagesAr : subMessages
+  const messages = lang === 'en' || lang === 'mk' || lang === 'sq' ? subMessagesEn : lang === 'ar' ? subMessagesAr : subMessages
   const [messageIndex, setMessageIndex] = useState(0)
 
   useEffect(() => {
@@ -77,7 +78,7 @@ export default function HomeHero() {
             transition={{ duration: 0.8, ease: "easeOut" }}
             className="text-4xl md:text-5xl font-light tracking-tight text-foreground"
           >
-            {lang === 'en' ? <>Your scent is <span className="font-medium text-accent-rose">your signature.</span></> : lang === 'ar' ? <>عطرك هو <span className="font-medium text-accent-rose">توقيعك.</span></> : <>Kokunuz <span className="font-medium text-accent-rose">imzanızdır.</span></>}
+            {lang === 'mk' ? <>Вашиот мирис е <span className="font-medium text-accent-rose">вашиот потпис.</span></> : lang === 'sq' ? <>Aroma juaj është <span className="font-medium text-accent-rose">nënshkrimi juaj.</span></> : lang === 'en' ? <>Your scent is <span className="font-medium text-accent-rose">your signature.</span></> : lang === 'ar' ? <>عطرك هو <span className="font-medium text-accent-rose">توقيعك.</span></> : <>Kokunuz <span className="font-medium text-accent-rose">imzanızdır.</span></>}
           </motion.h1>
           
           <div className="min-h-[100px] sm:min-h-[80px] flex items-center justify-center">
@@ -95,8 +96,8 @@ export default function HomeHero() {
             </AnimatePresence>
           </div>
 
-          {/* Kampanya: 2. ürün %50 + ücretsiz kargo */}
-          <motion.div variants={fadeUp} transition={{ duration: 0.8, ease: 'easeOut' }}>
+          {/* Kampanya: 2. ürün %50 + ücretsiz kargo (yalnız Türkiye sitesi) */}
+          {SITE.mode === 'tr' && <motion.div variants={fadeUp} transition={{ duration: 0.8, ease: 'easeOut' }}>
             <Link
               href="/katalog"
               className="inline-flex flex-col sm:flex-row items-center gap-2 sm:gap-4 rounded-2xl border border-accent-gold/50 bg-accent-gold/10 hover:bg-accent-gold/20 transition-colors px-5 py-3 md:px-8 md:py-4"
@@ -115,7 +116,7 @@ export default function HomeHero() {
                 {lang === 'en' ? 'Shop now →' : lang === 'ar' ? 'تسوّق الآن ←' : 'Alışverişe başla →'}
               </span>
             </Link>
-          </motion.div>
+          </motion.div>}
         </motion.div>
       </div>
     </section>
