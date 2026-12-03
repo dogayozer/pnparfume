@@ -11,7 +11,7 @@ export function useSwitchLang() {
   const router = useRouter()
   return (lang: Lang) => {
     setLang(lang)
-    const alt = alternatePath(pathname, lang)
+    const alt = (lang === 'tr' || lang === 'en' || lang === 'ar' ? alternatePath(pathname, lang) : null)
     if (alt && alt !== pathname) router.push(alt)
   }
 }

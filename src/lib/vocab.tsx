@@ -50,7 +50,8 @@ function stem(word: string): Pair | undefined {
   return undefined
 }
 
-function translatePhrase(phrase: string, lang: 'en' | 'ar'): string {
+function translatePhrase(phrase: string, langIn: Lang): string {
+  const lang: 'en' | 'ar' = langIn === 'ar' ? 'ar' : 'en'
   const idx = lang === 'en' ? 0 : 1
   let text = phrase.trim()
   if (!text) return phrase

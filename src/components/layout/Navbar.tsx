@@ -31,7 +31,7 @@ export default function Navbar() {
   const t = useT()
   const lang = useLang()
   const switchLang = useSwitchLang()
-  const kurumsalTexts = KURUMSAL_TEXTS[lang]
+  const kurumsalTexts = KURUMSAL_TEXTS[lang === 'tr' || lang === 'ar' ? lang : 'en']
   
   const cartItemCount = items.reduce((acc, item) => acc + item.quantity, 0)
 

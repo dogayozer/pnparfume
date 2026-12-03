@@ -327,8 +327,8 @@ export default function DiscoverySetPage() {
                 className="bg-zinc-900/60 hover:bg-zinc-800 border border-zinc-800 hover:border-amber-500/40 rounded-2xl p-4 cursor-pointer transition-all hover:scale-[1.02] flex flex-col justify-between"
               >
                 <div>
-                  <h4 className="font-bold text-sm text-zinc-100 mb-1">{lang === 'tr' ? pack.name : PACK_I18N[pack.id][lang][0]}</h4>
-                  <p className="text-xs text-zinc-400 line-clamp-2 mb-3">{lang === 'tr' ? pack.desc : PACK_I18N[pack.id][lang][1]}</p>
+                  <h4 className="font-bold text-sm text-zinc-100 mb-1">{lang === 'tr' ? pack.name : PACK_I18N[pack.id][lang === 'ar' ? 'ar' : 'en'][0]}</h4>
+                  <p className="text-xs text-zinc-400 line-clamp-2 mb-3">{lang === 'tr' ? pack.desc : PACK_I18N[pack.id][lang === 'ar' ? 'ar' : 'en'][1]}</p>
                 </div>
                 <div className="flex items-center justify-between text-xs font-semibold text-amber-400 pt-2 border-t border-zinc-800/80">
                   <span>{t("Kutuyu Doldur", "Fill the Box", "املأ الصندوق")}</span>
