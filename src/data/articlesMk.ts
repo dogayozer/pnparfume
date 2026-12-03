@@ -97,6 +97,71 @@ For buyers in North Macedonia, cash on delivery and prices in euro make ordering
 PN Parfüm offers 400 fragrance options across the PN, Pien, Pien Creative, Pien Intense and Pien Luxury collections, with filters by gender, season and scent family in the catalog.
     `,
   },
+  {
+    slug: 'kako-da-stanete-parfem-diler',
+    title: 'How to Become a Perfume Dealer or Distributor in North Macedonia',
+    excerpt: 'Ways to earn from perfume as a reseller, shop owner, online seller or distributor, what to prepare before applying, and what happens after you send an application.',
+    coverImage: '/blog-pyramid.jpg',
+    date: 'December 4, 2026',
+    readTime: '5 min read',
+    content: `
+## Ways to Work With Perfume
+People look for perfume income in different forms, and the right one depends on what you already have.
+- **Shop or pharmacy owner:** Add a perfume corner next to your existing range.
+- **Online seller:** Sell through your own web shop, social media or marketplaces.
+- **Dealer:** Buy in wholesale and resell to your own customers in your town or region.
+- **Distributor:** Supply other shops and sellers in a wider area. This needs storage, transport and an existing network.
+- **Own brand:** Build a perfume brand under your own name (see our guide on private label).
+
+### What to Prepare Before You Apply
+- **Who you are:** Your name or company, your city and, if you have one, your shop or website.
+- **Your customers:** Who you sell to now and what they usually buy.
+- **Your channel:** Physical store, online, events, wholesale, or a mix.
+- **Your scale:** A rough idea of how many bottles you could sell, without exaggerating.
+- **Your goal:** Everyday perfume, gifts, or a premium range.
+
+### What Happens After You Apply
+Dealership and distributor applications on this site are preliminary requests. We review each one and reply by email. Pricing, minimum quantities and terms are discussed after that review and are agreed per project. An application does not include regional exclusivity or a contract guarantee, and we do not offer franchise or store-opening support: we supply the products.
+
+### Be Realistic About Income
+Perfume can be a good add-on or a full business, but results depend on your market, your customers and your own sales work. We do not promise income or sales figures, and you should be careful with anyone who does.
+
+### Start the Conversation
+Use the dealership or distributor form on this site. The more clearly you describe your store or channel, the faster we can reply with useful next steps.
+    `,
+  },
+  {
+    slug: 'sopstven-parfem-brend-ili-preprodazba',
+    title: 'Your Own Perfume Brand or Reselling: Which Fits You?',
+    excerpt: 'A practical comparison of reselling an existing range and launching a private-label perfume brand: effort, control, timing and what each route needs from you.',
+    coverImage: '/blog-longevity.jpg',
+    date: 'December 4, 2026',
+    readTime: '5 min read',
+    content: `
+## Two Different Routes
+Both routes sell perfume, but they ask different things from you.
+
+### Reselling an Existing Range
+- **Speed:** The products, bottles and scents already exist, so you can start selling sooner.
+- **Control:** You sell under the supplier's brand, so you choose assortment and presentation, not the product itself.
+- **Needs from you:** A sales channel and customers, and the work of selling.
+
+### Launching Your Own Brand (Private Label)
+- **Identity:** Your name, logo and packaging, so customers remember you rather than the supplier.
+- **Control:** You choose scents from a large selection, plus bottle, box and label design.
+- **Needs from you:** More planning and a larger commitment up front, and the patience to build a brand name.
+- **Support available:** Fragrance selection, trademark registration guidance, logo, bottle, box and label design and contract manufacturing. Scope, quantities and terms are agreed per project, and we do not promise that formula ownership transfers.
+
+### How to Choose
+- **You already have customers or a shop:** Reselling or a store corner is the simplest start.
+- **You have a brand idea and a plan to promote it:** A private-label brand may fit.
+- **You want to supply other sellers:** Distribution, if you have storage, transport and a network.
+- **You are unsure:** Start with reselling, learn what your customers choose, then consider a brand.
+
+### Next Step
+PN Parfüm offers 400 fragrance options and works with dealers, distributors and entrepreneurs. Send a dealership or distributor application on this site and describe your plan; we will review it and reply.
+    `,
+  },
 ]
 
 type Text = { title: string; excerpt: string; content: string; date: string; readTime: string }
@@ -186,6 +251,67 @@ PN Parfüm снабдува на големо продавници, дилери
 PN Parfüm нуди 400 мирисни опции низ колекциите PN, Pien, Pien Creative, Pien Intense и Pien Luxury, со филтри по пол, сезона и мирисна фамилија во каталогот.
       `,
     },
+    'kako-da-stanete-parfem-diler': {
+      title: 'Како да станете дилер или дистрибутер на парфеми во Македонија',
+      excerpt: 'Начини да заработите со парфеми како препродавач, сопственик на продавница, онлајн продавач или дистрибутер, што да подготвите пред да аплицирате и што следува по испраќањето на апликацијата.',
+      date: '4 декември 2026',
+      readTime: '5 мин читање',
+      content: `
+## Начини да работите со парфеми
+Луѓето бараат приход од парфеми во различни форми, а вистинската зависи од тоа што веќе имате.
+- **Сопственик на продавница или аптека:** Додајте парфемски кутак до вашата постојна понуда.
+- **Онлајн продавач:** Продавајте преку сопствена веб-продавница, социјални мрежи или платформи.
+- **Дилер:** Купувајте на големо и препродавајте на вашите клиенти во вашиот град или регион.
+- **Дистрибутер:** Снабдувајте други продавници и продавачи на поширока област. Потребни се магацин, превоз и постојна мрежа.
+- **Сопствен бренд:** Изградете парфемски бренд под ваше име (видете го нашиот водич за приватна етикета).
+
+### Што да подготвите пред да аплицирате
+- **Кои сте:** Вашето име или фирма, градот и, ако имате, продавница или веб-страница.
+- **Вашите клиенти:** На кого продавате сега и што обично купуваат.
+- **Вашиот канал:** Физичка продавница, онлајн, настани, големопродажба или мешавина.
+- **Вашиот обем:** Груба идеја колку шишиња би можеле да продадете, без претерување.
+- **Вашата цел:** Секојдневен парфем, подароци или премиум палета.
+
+### Што следува по апликацијата
+Апликациите за дилерство и дистрибуција на оваа страница се прелиминарни барања. Секоја ја разгледуваме и одговараме по е-пошта. Цените, минималните количини и условите се договараат по прегледот и се утврдуваат по проект. Апликацијата не вклучува регионална ексклузивност или договорна гаранција, а не нудиме франшиза или поддршка за отворање продавници: ги обезбедуваме производите.
+
+### Бидете реални за приходот
+Парфемот може да биде добар додаток или цел бизнис, но резултатите зависат од вашиот пазар, вашите клиенти и вашата продажна работа. Не ветуваме приход или продажни бројки и треба да бидете внимателни со секој што тоа го прави.
+
+### Започнете го разговорот
+Искористете го формуларот за дилерство или дистрибуција на оваа страница. Колку појасно ја опишете вашата продавница или канал, толку побрзо можеме да одговориме со корисни следни чекори.
+      `,
+    },
+    'sopstven-parfem-brend-ili-preprodazba': {
+      title: 'Сопствен парфемски бренд или препродажба: што ви одговара?',
+      excerpt: 'Практична споредба на препродажба на постојна палета и лансирање на парфемски бренд со приватна етикета: напор, контрола, време и што бара секој пат од вас.',
+      date: '4 декември 2026',
+      readTime: '5 мин читање',
+      content: `
+## Два различни пати
+Двата пата продаваат парфеми, но бараат различни работи од вас.
+
+### Препродажба на постојна палета
+- **Брзина:** Производите, шишињата и мирисите веќе постојат, па можете побрзо да започнете со продажба.
+- **Контрола:** Продавате под брендот на добавувачот, па го избирате асортиманот и презентацијата, а не самиот производ.
+- **Што бара од вас:** Продажен канал и клиенти, како и работата на продажбата.
+
+### Лансирање на сопствен бренд (приватна етикета)
+- **Идентитет:** Вашето име, лого и пакување, па клиентите ве паметат вас, а не добавувачот.
+- **Контрола:** Избирате мириси од голем избор, плус дизајн на шише, кутија и етикета.
+- **Што бара од вас:** Повеќе планирање и поголема обврска однапред, како и трпение за градење име на брендот.
+- **Достапна поддршка:** Избор на мирис, насоки за регистрација на трговска марка, дизајн на лого, шише, кутија и етикета и производство по договор. Обемот, количините и условите се договараат по проект, а не ветуваме дека сопственоста на формулата се пренесува.
+
+### Како да изберете
+- **Веќе имате клиенти или продавница:** Препродажбата или парфемскиот кутак е наједноставниот почеток.
+- **Имате идеја за бренд и план за промоција:** Бренд со приватна етикета може да ви одговара.
+- **Сакате да снабдувате други продавачи:** Дистрибуција, ако имате магацин, превоз и мрежа.
+- **Не сте сигурни:** Започнете со препродажба, дознајте што избираат вашите клиенти, па размислете за бренд.
+
+### Следен чекор
+PN Parfüm нуди 400 мирисни опции и соработува со дилери, дистрибутери и претприемачи. Испратете апликација за дилерство или дистрибуција на оваа страница и опишете го вашиот план; ќе ја разгледаме и ќе одговориме.
+      `,
+    },
   },
   sq: {
     'makedonija-parfemi-pazar-vodich': {
@@ -269,6 +395,67 @@ Për blerësit në Maqedoninë e Veriut, pagesa në dorëzim dhe çmimet në eur
 
 ### Eksploroni gamën
 PN Parfüm ofron 400 opsione aromash në koleksionet PN, Pien, Pien Creative, Pien Intense dhe Pien Luxury, me filtra sipas gjinisë, stinës dhe familjes së aromës në katalog.
+      `,
+    },
+    'kako-da-stanete-parfem-diler': {
+      title: 'Si të bëheni dealer ose distributor parfumesh në Maqedoninë e Veriut',
+      excerpt: 'Mënyra për të fituar nga parfumi si rishitës, pronar dyqani, shitës online ose distributor, çfarë të përgatitni para aplikimit dhe çfarë ndodh pasi ta dërgoni aplikimin.',
+      date: '4 dhjetor 2026',
+      readTime: '5 min lexim',
+      content: `
+## Mënyra për të punuar me parfume
+Njerëzit kërkojnë të ardhura nga parfumi në forma të ndryshme, dhe e duhura varet nga ajo që keni tashmë.
+- **Pronar dyqani ose farmacie:** Shtoni një cep parfumesh pranë ofertës ekzistuese.
+- **Shitës online:** Shisni përmes dyqanit tuaj online, rrjeteve sociale ose platformave.
+- **Dealer:** Blini me shumicë dhe rishitni te klientët tuaj në qytetin ose rajonin tuaj.
+- **Distributor:** Furnizoni dyqane dhe shitës të tjerë në një zonë më të gjerë. Duhen depo, transport dhe një rrjet ekzistues.
+- **Markë e vetme:** Ndërtoni një markë parfumi me emrin tuaj (shihni udhëzuesin tonë për markën private).
+
+### Çfarë të përgatitni para se të aplikoni
+- **Kush jeni:** Emri ose firma juaj, qyteti dhe, nëse keni, dyqani ose faqja juaj.
+- **Klientët tuaj:** Kujt i shisni tani dhe çfarë blejnë zakonisht.
+- **Kanali juaj:** Dyqan fizik, online, evente, shumicë ose një përzierje.
+- **Shkalla juaj:** Një ide e përafërt sa shishe mund të shisni, pa e ekzagjeruar.
+- **Qëllimi juaj:** Parfum i përditshëm, dhurata ose një gamë premium.
+
+### Çfarë ndodh pas aplikimit
+Aplikimet për dealer dhe distribuim në këtë faqe janë kërkesa paraprake. Secilin e shqyrtojmë dhe përgjigjemi me email. Çmimet, sasitë minimale dhe kushtet diskutohen pas shqyrtimit dhe merren vesh sipas projektit. Aplikimi nuk përfshin ekskluzivitet rajonal ose garanci kontrate, dhe nuk ofrojmë franshizë ose mbështetje për hapjen e dyqaneve: ne furnizojmë produktet.
+
+### Jini realistë për të ardhurat
+Parfumi mund të jetë një shtesë e mirë ose një biznes i plotë, por rezultatet varen nga tregu juaj, klientët tuaj dhe puna juaj në shitje. Nuk premtojmë të ardhura ose shifra shitjesh dhe duhet të jeni të kujdesshëm me këdo që e bën këtë.
+
+### Filloni bisedën
+Përdorni formularin e dealerit ose të distribuimit në këtë faqe. Sa më qartë ta përshkruani dyqanin ose kanalin tuaj, aq më shpejt mund të përgjigjemi me hapa të dobishëm.
+      `,
+    },
+    'sopstven-parfem-brend-ili-preprodazba': {
+      title: 'Marka juaj e parfumit ose rishitja: cila ju përshtatet?',
+      excerpt: 'Një krahasim praktik i rishitjes së një game ekzistuese dhe lansimit të një marke parfumi me markë private: përpjekja, kontrolli, koha dhe çfarë kërkon secila rrugë nga ju.',
+      date: '4 dhjetor 2026',
+      readTime: '5 min lexim',
+      content: `
+## Dy rrugë të ndryshme
+Të dyja rrugët shesin parfume, por kërkojnë gjëra të ndryshme nga ju.
+
+### Rishitja e një game ekzistuese
+- **Shpejtësia:** Produktet, shishet dhe aromat ekzistojnë tashmë, kështu që mund të filloni shitjen më shpejt.
+- **Kontrolli:** Shisni nën markën e furnizuesit, kështu që zgjidhni asortimentin dhe prezantimin, jo vetë produktin.
+- **Çfarë kërkon nga ju:** Një kanal shitjeje dhe klientë, si dhe punën e shitjes.
+
+### Lansimi i markës suaj (markë private)
+- **Identiteti:** Emri, logoja dhe paketimi juaj, kështu që klientët ju kujtojnë ju, jo furnizuesin.
+- **Kontrolli:** Zgjidhni aroma nga një përzgjedhje e madhe, plus dizajnin e shishes, kutisë dhe etiketës.
+- **Çfarë kërkon nga ju:** Më shumë planifikim dhe angazhim më të madh që në fillim, si dhe durim për të ndërtuar një emër marke.
+- **Mbështetja e disponueshme:** Zgjedhja e aromës, udhëzime për regjistrimin e markës tregtare, dizajni i logos, shishes, kutisë dhe etiketës dhe prodhimi me kontratë. Shtrirja, sasitë dhe kushtet merren vesh sipas projektit, dhe nuk premtojmë se pronësia e formulës transferohet.
+
+### Si të zgjidhni
+- **Keni tashmë klientë ose dyqan:** Rishitja ose një cep parfumesh është fillimi më i thjeshtë.
+- **Keni një ide marke dhe një plan promovimi:** Një markë private mund t'ju përshtatet.
+- **Doni të furnizoni shitës të tjerë:** Distribuimi, nëse keni depo, transport dhe rrjet.
+- **Nuk jeni të sigurt:** Filloni me rishitjen, mësoni çfarë zgjedhin klientët tuaj, pastaj mendoni për një markë.
+
+### Hapi tjetër
+PN Parfüm ofron 400 opsione aromash dhe punon me dilerë, distributorë dhe sipërmarrës. Dërgoni një aplikim dealeri ose distribuimi në këtë faqe dhe përshkruani planin tuaj; do ta shqyrtojmë dhe do t'ju përgjigjemi.
       `,
     },
   },
