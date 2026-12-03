@@ -28,7 +28,7 @@ export default function BasarisizPage() {
           transition={{ delay: 0.2 }}
           className="text-xs uppercase tracking-[0.3em] text-rose-400 font-semibold block mb-3"
         >
-          {t("Ödeme Tamamlanamadı", "Payment Not Completed", "لم يكتمل الدفع")}
+          {t("Ödeme Tamamlanamadı", "Payment Not Completed", "لم يكتمل الدفع", 'Плаќањето не е завршено', 'Pagesa nuk u përfundua')}
         </motion.span>
 
         <motion.h1
@@ -60,7 +60,7 @@ export default function BasarisizPage() {
             href="/sepet"
             className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-foreground text-background font-medium text-xs tracking-wider uppercase hover:bg-accent-gold transition-all duration-300 shadow-xl flex items-center justify-center gap-2"
           >
-            <RefreshCw size={16} /> {t("Sepete Dön ve Tekrar Dene", "Return to Cart and Try Again", "العودة إلى السلة والمحاولة مجددًا")}
+            <RefreshCw size={16} /> {t("Sepete Dön ve Tekrar Dene", "Return to Cart and Try Again", "العودة إلى السلة والمحاولة مجددًا", 'Назад во кошничка и обиди се повторно', 'Kthehu te shporta dhe provo përsëri')}
           </Link>
         </motion.div>
       </div>

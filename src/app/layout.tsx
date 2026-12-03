@@ -184,7 +184,7 @@ export default function RootLayout({
           </main>
           <Footer />
           <CartModal />
-          <ChatWidget />
+          {SITE.mode === 'tr' && <ChatWidget />}
           <WhatsAppButton />
           <OpeningAd />
         </CartProvider>

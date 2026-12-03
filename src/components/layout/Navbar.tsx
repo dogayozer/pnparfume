@@ -78,7 +78,7 @@ export default function Navbar() {
       animate={{ y: 0 }}
       className="fixed top-0 left-0 right-0 z-40 bg-background/50 backdrop-blur-md border-b border-foreground/5"
     >
-      {FREE_SHIPPING_FOR_ALL && (
+      {FREE_SHIPPING_FOR_ALL && SITE.mode === 'tr' && (
         <Link href="/katalog" className="flex items-center justify-center gap-2 h-7 bg-accent-gold/90 hover:bg-accent-gold text-background text-[11px] md:text-xs font-medium tracking-wide transition-colors">
           <Truck size={13} />
           {t('ÜCRETSİZ KARGO (Türkiye içi) · 2. ÜRÜN %50 İNDİRİMDE', 'FREE SHIPPING within Türkiye · 2nd item 50% OFF', 'شحن مجاني داخل تركيا · المنتج الثاني بخصم 50%')}
@@ -92,15 +92,17 @@ export default function Navbar() {
         
         <div className="hidden md:flex items-center space-x-8">
           <Link href="/katalog" className="text-sm tracking-wide text-foreground hover:text-accent-gold transition-colors">
-            {t('Parfüm Koleksiyonu', 'Perfume Collection', 'مجموعة العطور')}
+            {t('Parfüm Koleksiyonu', 'Perfume Collection', 'مجموعة العطور', 'Колекција на парфеми', 'Koleksioni i parfumeve')}
           </Link>
+          {SITE.mode === 'tr' && (
           <Link href="/mix/discovery-set" className="text-sm tracking-wide text-amber-500 font-medium hover:text-amber-400 transition-colors flex items-center gap-1.5 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20">
             <Gift size={14} />
-            {t("5'li Keşif Kutusu", 'Discovery Box (5 pcs)', 'صندوق الاكتشاف (5 قطع)')}
+            {t("5'li Keşif Kutusu", 'Discovery Box (5 pcs)', 'صندوق الاكتشاف (5 قطع)', 'Кутија за откривање (5 парчиња)', 'Kutia e zbulimit (5 copë)')}
           </Link>
+          )}
           <Link href="/kesfet" className="text-sm tracking-wide text-foreground hover:text-accent-gold transition-colors flex items-center gap-1">
             <Sparkles size={14} className="text-accent-gold" />
-            {t('Koku Rehberi', 'Fragrance Guide', 'دليل العطور')}
+            {t('Koku Rehberi', 'Fragrance Guide', 'دليل العطور', 'Водич за мириси', 'Udhëzuesi i aromave')}
           </Link>
           <Link href={SITE.mode === 'mk' ? '/kurumsal/bayilik' : kurumsalIndex === 2 ? '/kurumsal/bayilik/dijital' : '/kurumsal/girisimcilere-ozel'} className="text-sm tracking-wide text-foreground hover:text-accent-gold transition-colors relative flex items-center justify-center w-[110px] h-6 overflow-hidden">
             <AnimatePresence mode="popLayout">
@@ -117,21 +119,21 @@ export default function Navbar() {
             </AnimatePresence>
           </Link>
           <Link href="/kurumsal/iletisim" className="text-sm tracking-wide text-foreground hover:text-accent-gold transition-colors">
-            {t('İletişim', 'Contact', 'اتصل بنا')}
+            {t('İletişim', 'Contact', 'اتصل بنا', 'Контакт', 'Kontakt')}
           </Link>
         </div>
 
         <div className="flex items-center gap-2 md:gap-4">
 
           {isDealer ? (
-            <Link href="/katalog" title={t('Bayi fiyatları aktif', 'Dealer prices active', 'أسعار الوكلاء مفعّلة')} className="hidden lg:inline-flex shrink-0 ml-3 items-center gap-1.5 whitespace-nowrap text-[11px] font-bold tracking-widest text-accent-gold">
+            <Link href="/katalog" title={t('Bayi fiyatları aktif', 'Dealer prices active', 'أسعار الوكلاء مفعّلة', 'Активни дилерски цени', 'Çmimet e dealerit janë aktive')} className="hidden lg:inline-flex shrink-0 ml-3 items-center gap-1.5 whitespace-nowrap text-[11px] font-bold tracking-widest text-accent-gold">
               <Store size={18} />
-              {t('BAYİ', 'DEALER', 'وكيل')}
+              {t('BAYİ', 'DEALER', 'وكيل', 'ДИЛЕР', 'DEALER')}
             </Link>
           ) : (
-            <Link href="/bayi-girisi" title={t('Bayi Girişi', 'Dealer Login', 'دخول الوكلاء')} className="hidden lg:inline-flex shrink-0 ml-3 items-center gap-1.5 whitespace-nowrap text-[11px] tracking-wide text-foreground/80 hover:text-accent-gold transition-colors">
+            <Link href="/bayi-girisi" title={t('Bayi Girişi', 'Dealer Login', 'دخول الوكلاء', 'Најава за дилери', 'Hyrje për dealer')} className="hidden lg:inline-flex shrink-0 ml-3 items-center gap-1.5 whitespace-nowrap text-[11px] tracking-wide text-foreground/80 hover:text-accent-gold transition-colors">
               <Store size={18} />
-              {t('Bayi Girişi', 'Dealer Login', 'دخول الوكلاء')}
+              {t('Bayi Girişi', 'Dealer Login', 'دخول الوكلاء', 'Најава за дилери', 'Hyrje për dealer')}
             </Link>
           )}
 
@@ -201,31 +203,33 @@ export default function Navbar() {
 
           <nav className="flex flex-col gap-6 text-2xl font-light mt-8">
             <Link href="/katalog" className="border-b border-foreground/10 pb-4">
-              {t('Parfüm Koleksiyonu', 'Perfume Collection', 'مجموعة العطور')}
+              {t('Parfüm Koleksiyonu', 'Perfume Collection', 'مجموعة العطور', 'Колекција на парфеми', 'Koleksioni i parfumeve')}
             </Link>
+          {SITE.mode === 'tr' && (
             <Link href="/mix/discovery-set" className="border-b border-foreground/10 pb-4 text-amber-500 font-normal flex items-center justify-between">
-              <span>{t("5'li Keşif Kutusu", 'Discovery Box (5 pcs)', 'صندوق الاكتشاف (5 قطع)')}</span>
-              <span className="text-xs bg-amber-500/20 text-amber-400 px-2.5 py-1 rounded-full font-bold uppercase tracking-wider">{t('Özel Set', 'Special Set', 'مجموعة خاصة')}</span>
+              <span>{t("5'li Keşif Kutusu", 'Discovery Box (5 pcs)', 'صندوق الاكتشاف (5 قطع)', 'Кутија за откривање (5 парчиња)', 'Kutia e zbulimit (5 copë)')}</span>
+              <span className="text-xs bg-amber-500/20 text-amber-400 px-2.5 py-1 rounded-full font-bold uppercase tracking-wider">{t('Özel Set', 'Special Set', 'مجموعة خاصة', 'Специјален сет', 'Set special')}</span>
             </Link>
+          )}
             <Link href="/kesfet" className="border-b border-foreground/10 pb-4 flex items-center gap-3">
               <Sparkles size={24} className="text-accent-gold" />
-              {t('Koku Rehberi', 'Fragrance Guide', 'دليل العطور')}
+              {t('Koku Rehberi', 'Fragrance Guide', 'دليل العطور', 'Водич за мириси', 'Udhëzuesi i aromave')}
             </Link>
             <Link href={SITE.mode === 'mk' ? '/kurumsal/bayilik' : '/kurumsal/girisimcilere-ozel'} className="border-b border-foreground/10 pb-4">
               {t('Kurumsal & Bayilik', 'Corporate & Dealership', 'الشركة والوكالة', 'Корпоративно и дилерство', 'Korporata dhe dealer')}
             </Link>
             <Link href={isDealer ? '/katalog' : '/bayi-girisi'} className="border-b border-foreground/10 pb-4">
-              {isDealer ? t('Bayi Fiyatları Aktif', 'Dealer Prices Active', 'أسعار الوكلاء مفعّلة') : t('Bayi Girişi', 'Dealer Login', 'دخول الوكلاء')}
+              {isDealer ? t('Bayi Fiyatları Aktif', 'Dealer Prices Active', 'أسعار الوكلاء مفعّلة', 'Активни дилерски цени', 'Çmimet e dealerit janë aktive') : t('Bayi Girişi', 'Dealer Login', 'دخول الوكلاء', 'Најава за дилери', 'Hyrje për dealer')}
             </Link>
             {user ? (
               <Link href="/profil" className="border-b border-foreground/10 pb-4 flex items-center gap-3">
                 <User size={24} />
-                {user.name} ({t('Profil', 'Profile', 'الملف الشخصي')})
+                {user.name} ({t('Profil', 'Profile', 'الملف الشخصي', 'Профил', 'Profili')})
               </Link>
             ) : (
               <Link href="/hesap" className="border-b border-foreground/10 pb-4 flex items-center gap-3">
                 <User size={24} />
-                {t('Hesabım', 'My Account', 'حسابي')}
+                {t('Hesabım', 'My Account', 'حسابي', 'Мојата сметка', 'Llogaria ime')}
               </Link>
             )}
           </nav>

@@ -127,7 +127,7 @@ export default async function KatalogPage({
   return (
     <div className="min-h-screen px-6 py-12 md:px-12 max-w-7xl mx-auto">
       <div className="mb-12">
-        <h1 className="text-4xl md:text-5xl font-light mb-4"><T tr="Tüm Parfümler" en="All Perfumes" ar="جميع العطور" /></h1>
+        <h1 className="text-4xl md:text-5xl font-light mb-4"><T tr="Tüm Parfümler" en="All Perfumes" ar="جميع العطور" mk="Сите парфеми" sq="Të gjitha parfumet" /></h1>
         <p className="text-foreground/60 max-w-2xl">
           <T tr="yapay zeka analiz algoritmamızla analiz edilmiş, teninize en uygun koku profilini bulabileceğiniz koleksiyonumuz." en="Our collection, analyzed by our AI algorithm, where you can find the fragrance profile that best suits your skin." ar="مجموعتنا التي حلّلتها خوارزميات الذكاء الاصطناعي لديك لتجد ملف العطر الأنسب لبشرتك." />
         </p>
@@ -167,8 +167,8 @@ export default async function KatalogPage({
 
           {products.length === 0 && (
             <div className="text-center py-20 bg-foreground/[0.02] rounded-2xl border border-foreground/5">
-              <h3 className="text-lg font-medium mb-2"><T tr="Ürün Bulunamadı" en="No Products Found" ar="لم يتم العثور على منتجات" /></h3>
-              <p className="text-foreground/50"><T tr="Seçtiğiniz filtrelere uygun parfüm bulunmuyor. Lütfen filtreleri esnetmeyi deneyin." en="No perfumes match your filters. Please try relaxing the filters." ar="لا توجد عطور تطابق عوامل التصفية. حاول تخفيف عوامل التصفية." /></p>
+              <h3 className="text-lg font-medium mb-2"><T tr="Ürün Bulunamadı" en="No Products Found" ar="لم يتم العثور على منتجات" mk="Не се пронајдени производи" sq="Nuk u gjetën produkte" /></h3>
+              <p className="text-foreground/50"><T tr="Seçtiğiniz filtrelere uygun parfüm bulunmuyor. Lütfen filtreleri esnetmeyi deneyin." en="No perfumes match your filters. Please try relaxing the filters." ar="لا توجد عطور تطابق عوامل التصفية. حاول تخفيف عوامل التصفية." mk="Ниеден парфем не одговара на вашите филтри. Обидете се да ги олесните филтрите." sq="Asnjë parfum nuk përputhet me filtrat tuaj. Provoni t'i lehtësoni filtrat." /></p>
             </div>
           )}
 

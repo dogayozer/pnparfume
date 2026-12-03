@@ -16,7 +16,7 @@ export default function HomeHighlights() {
           transition={{ duration: 0.8 }}
           className="text-center mb-6 md:mb-16"
         >
-          <h2 className="text-xl md:text-4xl font-light mb-2 md:mb-4">{t('Neden', 'Why', 'لماذا')} <span className="font-medium text-accent-gold">PN Parfüm?</span></h2>
+          <h2 className="text-xl md:text-4xl font-light mb-2 md:mb-4">{t('Neden', 'Why', 'لماذا', 'Зошто', 'Pse')} <span className="font-medium text-accent-gold">PN Parfüm?</span></h2>
           <p className="text-foreground/60 text-xs md:text-base max-w-xl mx-auto">{t('Sıradan bir katalog değil; duygularınızı, bütçenizi ve karakterinizi anlayan yapay zeka destekli bir koku mimarisi.', 'Not an ordinary catalog; an AI-powered fragrance architecture that understands your emotions, budget and character.', 'ليس كتالوجًا عاديًا؛ بل هندسة عطرية مدعومة بالذكاء الاصطناعي تفهم مشاعرك وميزانيتك وشخصيتك.')}</p>
         </motion.div>
 

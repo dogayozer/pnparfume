@@ -10,7 +10,7 @@ export default function HomeFaq() {
   return (
     <section className="pb-16 px-4 md:px-12 max-w-4xl mx-auto w-full">
       <h2 className="text-lg md:text-4xl font-medium md:font-light mb-4 md:mb-8">
-        {t('Sıkça Sorulan Sorular', 'Frequently Asked Questions', 'الأسئلة الشائعة')}
+        {t('Sıkça Sorulan Sorular', 'Frequently Asked Questions', 'الأسئلة الشائعة', 'Често поставувани прашања', 'Pyetje të shpeshta')}
       </h2>
       <div className="divide-y divide-foreground/10 border-y border-foreground/10">
         {HOME_FAQ.map((item, i) => {

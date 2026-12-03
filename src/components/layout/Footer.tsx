@@ -11,35 +11,35 @@ export default function Footer() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 w-full py-4 md:py-8 border-t border-foreground/10">
           <div className="flex flex-col items-center gap-2">
             <ShieldCheck className="text-accent-gold" size={24} />
-            <span className="font-medium text-foreground"><T tr="IFRA & AB Uyumlu" en="IFRA & EU Compliant" ar="متوافق مع IFRA والاتحاد الأوروبي" /></span>
-            <span className="text-xs text-foreground/50"><T tr="Küresel standartlarda güven" en="Trust at global standards" ar="ثقة بمعايير عالمية" /></span>
+            <span className="font-medium text-foreground"><T tr="IFRA & AB Uyumlu" en="IFRA & EU Compliant" ar="متوافق مع IFRA والاتحاد الأوروبي" mk="Усогласено со IFRA и ЕУ" sq="Në përputhje me IFRA dhe BE" /></span>
+            <span className="text-xs text-foreground/50"><T tr="Küresel standartlarda güven" en="Trust at global standards" ar="ثقة بمعايير عالمية" mk="Доверба според светски стандарди" sq="Besim sipas standardeve globale" /></span>
           </div>
           <div className="flex flex-col items-center gap-2">
             <Clock className="text-accent-gold" size={24} />
-            <span className="font-medium text-foreground"><T tr="20 Yıllık Miras" en="20 Years of Heritage" ar="إرث 20 عامًا" /></span>
-            <span className="text-xs text-foreground/50"><T tr="Köklü üretim tecrübesi" en="Established manufacturing experience" ar="خبرة تصنيع راسخة" /></span>
+            <span className="font-medium text-foreground"><T tr="20 Yıllık Miras" en="20 Years of Heritage" ar="إرث 20 عامًا" mk="20 години наследство" sq="20 vjet trashëgimi" /></span>
+            <span className="text-xs text-foreground/50"><T tr="Köklü üretim tecrübesi" en="Established manufacturing experience" ar="خبرة تصنيع راسخة" mk="Востановено производствено искуство" sq="Përvojë e vendosur prodhimi" /></span>
           </div>
           <div className="flex flex-col items-center gap-2">
             <Globe className="text-accent-gold" size={24} />
-            <span className="font-medium text-foreground"><T tr="Global Ekosistem" en="Global Ecosystem" ar="منظومة عالمية" /></span>
-            <span className="text-xs text-foreground/50"><T tr="Avrupa ve ötesinde satış ağı" en="Sales network across Europe and beyond" ar="شبكة مبيعات في أوروبا وخارجها" /></span>
+            <span className="font-medium text-foreground"><T tr="Global Ekosistem" en="Global Ecosystem" ar="منظومة عالمية" mk="Глобален екосистем" sq="Ekosistem global" /></span>
+            <span className="text-xs text-foreground/50"><T tr="Avrupa ve ötesinde satış ağı" en="Sales network across Europe and beyond" ar="شبكة مبيعات في أوروبا وخارجها" mk="Мрежа на продажба низ Европа и пошироко" sq="Rrjet shitjesh në Evropë dhe më gjerë" /></span>
           </div>
           <div className="flex flex-col items-center gap-2">
             <Leaf className="text-accent-gold" size={24} />
-            <span className="font-medium text-foreground"><T tr="Sürdürülebilir Simya" en="Sustainable Alchemy" ar="كيمياء مستدامة" /></span>
-            <span className="text-xs text-foreground/50"><T tr="Doğaya duyarlı laboratuvar" en="A nature-conscious laboratory" ar="مختبر يراعي الطبيعة" /></span>
+            <span className="font-medium text-foreground"><T tr="Sürdürülebilir Simya" en="Sustainable Alchemy" ar="كيمياء مستدامة" mk="Одржлива алхемија" sq="Alkimi e qëndrueshme" /></span>
+            <span className="text-xs text-foreground/50"><T tr="Doğaya duyarlı laboratuvar" en="A nature-conscious laboratory" ar="مختبر يراعي الطبيعة" mk="Лабораторија свесна за природата" sq="Një laborator i ndërgjegjshëm për natyrën" /></span>
           </div>
         </div>
 
         <div className="border-t border-foreground/10 pt-4 md:pt-8 flex flex-col md:flex-row justify-between items-center gap-2 md:gap-4 w-full">
           <p className="text-[10px] md:text-sm text-foreground/50">
-            © {new Date().getFullYear()} PN PARFÜM. <T tr="Tüm hakları saklıdır." en="All rights reserved." ar="جميع الحقوق محفوظة." />
+            © {new Date().getFullYear()} PN PARFÜM. <T tr="Tüm hakları saklıdır." en="All rights reserved." ar="جميع الحقوق محفوظة." mk="Сите права се задржани." sq="Të gjitha të drejtat e rezervuara." />
           </p>
           <div className="flex flex-wrap justify-center gap-3 md:gap-6 text-xs md:text-sm text-foreground/50">
             {SITE.mode === 'tr' && (
               <>
             <span className="hover:text-foreground transition-colors cursor-not-allowed"><T tr="Kolonyalar & Yapım Kitleri (Yakında)" en="Colognes & DIY Kits (Coming Soon)" ar="الكولونيا وأطقم الصنع (قريبًا)" /></span>
-            <Link href="/kurumsal/markalarimiz" className="hover:text-foreground transition-colors"><T tr="Markalarımız" en="Our Brands" ar="علاماتنا" /></Link>
+            <Link href="/kurumsal/markalarimiz" className="hover:text-foreground transition-colors"><T tr="Markalarımız" en="Our Brands" ar="علاماتنا" mk="Нашите брендови" sq="Markat tona" /></Link>
             <Link href="/kurumsal/girisimcilere-ozel" className="hover:text-foreground transition-colors"><T tr="Girişimcilere Özel" en="For Entrepreneurs" ar="لرواد الأعمال" /></Link>
               </>
             )}
@@ -64,7 +64,7 @@ export default function Footer() {
             <a href="https://www.kobiklik.com" target="_blank" rel="noopener noreferrer" className="hover:text-accent-gold transition-colors">
               www.kobiklik.com
             </a>{' '}
-            <T tr="teknoloji ile yaratılmıştır" en="built with technology" ar="صُنع بالتقنية" />
+            <T tr="teknoloji ile yaratılmıştır" en="built with technology" ar="صُنع بالتقنية" mk="создадено со технологија" sq="e ndërtuar me teknologji" />
           </p>
         </div>
       </div>

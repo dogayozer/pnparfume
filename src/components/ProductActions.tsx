@@ -1,5 +1,6 @@
 'use client'
 
+import { SITE } from '@/lib/siteMode'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Sparkles, ShoppingBag, Bot, ShoppingCart, Check, Wand2, ExternalLink } from 'lucide-react'
@@ -98,7 +99,7 @@ export default function ProductActions({ sku, name, price, trendyolUrl, isOutOfS
     <>
       {dealerPrice != null && (
         <div className="mb-4 flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border border-accent-gold/40 bg-accent-gold/10">
-          <span className="text-xs font-bold uppercase tracking-widest text-accent-gold">{t('Bayi Fiyatınız', 'Your Dealer Price', 'سعر الوكيل الخاص بك')}</span>
+          <span className="text-xs font-bold uppercase tracking-widest text-accent-gold">{t('Bayi Fiyatınız', 'Your Dealer Price', 'سعر الوكيل الخاص بك', 'Вашата дилерска цена', 'Çmimi juaj si dealer')}</span>
           <span className="text-2xl font-light text-foreground">{money(dealerPrice)}</span>
         </div>
       )}
@@ -113,18 +114,18 @@ export default function ProductActions({ sku, name, price, trendyolUrl, isOutOfS
             }`}
           >
             <ShoppingCart size={16} />
-            {t('Sepete Ekle', 'Add to Cart', 'أضف إلى السلة')}
+            {t('Sepete Ekle', 'Add to Cart', 'أضف إلى السلة', 'Додај во кошничка', 'Shto në shportë')}
           </button>
         ) : (
           <button disabled className="flex-1 flex items-center justify-center gap-3 px-8 py-4 bg-foreground/5 text-foreground/50 font-medium uppercase tracking-widest text-sm rounded-full cursor-not-allowed border border-foreground/10">
-            {t('Tükendi', 'Out of Stock', 'نفد من المخزون')}
+            {t('Tükendi', 'Out of Stock', 'نفد من المخزون', 'Нема залиха', 'Nuk ka në stok')}
           </button>
         )}
       </div>
 
       {/* Trendyol'dan Satın Al — sadece bu ürün için Trendyol linki tanımlıysa (
           MarketplaceListing.platform === 'trendyol') görünür */}
-      {trendyolUrl && (
+      {trendyolUrl && SITE.mode === 'tr' && (
         <a
           href={trendyolUrl}
           target="_blank"
@@ -229,6 +230,8 @@ export default function ProductActions({ sku, name, price, trendyolUrl, isOutOfS
                     </button>
                   </div>
 
+                  {SITE.mode === 'tr' && (
+                  <>
                   {/* Mix */}
                   <div className="pt-2">
                     <button
@@ -241,7 +244,7 @@ export default function ProductActions({ sku, name, price, trendyolUrl, isOutOfS
                           : 'border-foreground/10 text-foreground/30 cursor-not-allowed'
                       }`}
                     >
-                      <Wand2 size={16} /> {t("Bu Ürünü Bana Mix'le", 'Mix This For Me', 'اخلط لي هذا العطر')} ({t("+300 TL'den başlar",`from +${money(300)}`, `ابتداءً من +${money(300)}`)})
+                      <Wand2 size={16} /> {t("Bu Ürünü Bana Mix'le", 'Mix This For Me', 'اخلط لي هذا العطر', 'Измешај го ова за мене', 'Përziej këtë për mua')} ({t("+300 TL'den başlar", `from +${money(300)}`, `ابتداءً من +${money(300)}`, `од +${money(300)}`, `nga +${money(300)}`)})
                     </button>
                     {!canMix && (
                       <p className="text-xs text-foreground/40 mt-2 text-center">
@@ -249,6 +252,8 @@ export default function ProductActions({ sku, name, price, trendyolUrl, isOutOfS
                       </p>
                     )}
                   </div>
+                  </>
+                  )}
 
                 </div>
               </motion.div>

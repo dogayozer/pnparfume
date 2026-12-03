@@ -137,7 +137,7 @@ export default function ProductGallery({ images, title, isOutOfStock, sku }: Pro
             ) : (
               <Image
                 src={toSecureUrl(currentMedia)}
-                alt={t(`${title} - Görsel ${currentIndex + 1}`, `${title} - Image ${currentIndex + 1}`, `${title} - صورة ${currentIndex + 1}`)}
+                alt={t(`${title} - Görsel ${currentIndex + 1}`, `${title} - Image ${currentIndex + 1}`, `${title} - صورة ${currentIndex + 1}`, `${title} - Слика ${currentIndex + 1}`, `${title} - Imazhi ${currentIndex + 1}`)}
                 fill
                 priority={currentIndex === 0}
                 sizes="(max-width: 768px) 100vw, 50vw"
@@ -154,14 +154,14 @@ export default function ProductGallery({ images, title, isOutOfStock, sku }: Pro
             <button 
               onClick={(e) => { e.stopPropagation(); handlePrev(); }}
               className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/80 backdrop-blur-md border border-foreground/10 flex items-center justify-center text-foreground hover:bg-foreground hover:text-background transition-colors opacity-0 group-hover:opacity-100 disabled:opacity-0 z-20"
-              aria-label={t("Önceki Görsel", "Previous image", "الصورة السابقة")}
+              aria-label={t("Önceki Görsel", "Previous image", "الصورة السابقة", 'Претходна слика', 'Imazhi i mëparshëm')}
             >
               <ChevronLeft size={20} />
             </button>
             <button 
               onClick={(e) => { e.stopPropagation(); handleNext(); }}
               className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/80 backdrop-blur-md border border-foreground/10 flex items-center justify-center text-foreground hover:bg-foreground hover:text-background transition-colors opacity-0 group-hover:opacity-100 disabled:opacity-0 z-20"
-              aria-label={t("Sonraki Görsel", "Next image", "الصورة التالية")}
+              aria-label={t("Sonraki Görsel", "Next image", "الصورة التالية", 'Следна слика', 'Imazhi tjetër')}
             >
               <ChevronRight size={20} />
             </button>
@@ -201,7 +201,7 @@ export default function ProductGallery({ images, title, isOutOfStock, sku }: Pro
                 ) : (
                   <Image
                     src={toSecureUrl(img)}
-                    alt={t(`${title} - Küçük Görsel ${idx + 1}`, `${title} - Thumbnail ${idx + 1}`, `${title} - صورة مصغّرة ${idx + 1}`)}
+                    alt={t(`${title} - Küçük Görsel ${idx + 1}`, `${title} - Thumbnail ${idx + 1}`, `${title} - صورة مصغّرة ${idx + 1}`, `${title} - Минијатура ${idx + 1}`, `${title} - Miniatura ${idx + 1}`)}
                     fill
                     sizes="80px"
                     onError={() => setFailedImages(prev => ({ ...prev, [idx]: true }))}

@@ -88,19 +88,19 @@ export default function FilterSidebar() {
   return (
     <div className="w-full">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-lg font-medium">{t('Filtreler', 'Filters', 'التصفية')}</h2>
+        <h2 className="text-lg font-medium">{t('Filtreler', 'Filters', 'التصفية', 'Филтри', 'Filtrat')}</h2>
         {searchParams.toString() !== '' && (
           <button onClick={clearFilters} className="text-xs text-accent-rose hover:underline">
-            {t('Temizle', 'Clear', 'مسح')}
+            {t('Temizle', 'Clear', 'مسح', 'Исчисти', 'Pastro')}
           </button>
         )}
       </div>
 
       <div className="mb-6">
-        <h3 className="text-sm font-medium tracking-widest rtl:tracking-normal text-foreground/50 uppercase mb-3">{t('Koleksiyonlar', 'Collections', 'المجموعات')}</h3>
+        <h3 className="text-sm font-medium tracking-widest rtl:tracking-normal text-foreground/50 uppercase mb-3">{t('Koleksiyonlar', 'Collections', 'المجموعات', 'Колекции', 'Koleksionet')}</h3>
         <div className="space-y-2">
           <Link href="/katalog" className={`block text-sm transition-colors ${pathname === '/katalog' ? 'text-accent-gold font-medium' : 'text-foreground/80 hover:text-accent-gold'}`}>
-            {t('Tümü', 'All', 'الكل')}
+            {t('Tümü', 'All', 'الكل', 'Сите', 'Të gjitha')}
           </Link>
           {COLLECTIONS.map((c) => (
             <Link key={c.slug} href={`/koleksiyonlar/${c.slug}`} className={`block text-sm transition-colors ${pathname === `/koleksiyonlar/${c.slug}` ? 'text-accent-gold font-medium' : 'text-foreground/80 hover:text-accent-gold'}`}>
@@ -110,11 +110,11 @@ export default function FilterSidebar() {
         </div>
       </div>
 
-      {renderFilterGroup(t('Cinsiyet', 'Gender', 'الجنس'), 'gender', FILTERS.genders)}
-      {renderFilterGroup(t('Mevsim', 'Season', 'الموسم'), 'season', FILTERS.seasons)}
-      {renderFilterGroup(t('Koku Ailesi', 'Fragrance Family', 'عائلة العطر'), 'family', FILTERS.families)}
-      {renderFilterGroup(t('Karakter', 'Character', 'الشخصية'), 'persona', FILTERS.personas)}
-      {renderFilterGroup(t('Etkinlik Mekan', 'Occasion', 'المناسبة'), 'occasion', FILTERS.occasions)}
+      {renderFilterGroup(t('Cinsiyet', 'Gender', 'الجنس', 'Пол', 'Gjinia'), 'gender', FILTERS.genders)}
+      {renderFilterGroup(t('Mevsim', 'Season', 'الموسم', 'Сезона', 'Stina'), 'season', FILTERS.seasons)}
+      {renderFilterGroup(t('Koku Ailesi', 'Fragrance Family', 'عائلة العطر', 'Фамилија на мирис', 'Familja e aromës'), 'family', FILTERS.families)}
+      {renderFilterGroup(t('Karakter', 'Character', 'الشخصية', 'Карактер', 'Karakteri'), 'persona', FILTERS.personas)}
+      {renderFilterGroup(t('Etkinlik Mekan', 'Occasion', 'المناسبة', 'Прилика', 'Rasti'), 'occasion', FILTERS.occasions)}
       
     </div>
   )

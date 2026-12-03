@@ -233,7 +233,7 @@ export default async function ProductPage({ params }: { params: Promise<{ sku: s
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
       />
       <Link href="/katalog" className="inline-flex items-center gap-2 text-foreground/50 hover:text-accent-rose mb-6 md:mb-12 transition-colors text-base md:text-lg">
-        <ArrowLeft size={18} /> <T tr="Kataloğa Dön" en="Back to Catalog" ar="العودة إلى الكتالوج" />
+        <ArrowLeft size={18} /> <T tr="Kataloğa Dön" en="Back to Catalog" ar="العودة إلى الكتالوج" mk="Назад кон каталогот" sq="Kthehu te katalogu" />
       </Link>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16 items-start min-w-0">
@@ -273,7 +273,7 @@ export default async function ProductPage({ params }: { params: Promise<{ sku: s
             <div className="flex items-center gap-4 md:gap-6 mb-6 md:mb-8 text-foreground/50">
               <div className="flex flex-col">
                 <span className="text-xs font-bold uppercase tracking-[0.2em] mb-1">
-                  <T tr="Kalıcılık" en="Longevity" ar="الثبات" /> <span className="text-accent-gold ml-1">({product.longevity_score || 0}/10)</span>
+                  <T tr="Kalıcılık" en="Longevity" ar="الثبات" mk="Трајност" sq="Qëndrueshmëria" /> <span className="text-accent-gold ml-1">({product.longevity_score || 0}/10)</span>
                 </span>
                 <div className="flex gap-1">
                   {Array.from({ length: 5 }).map((_, i) => (
@@ -284,7 +284,7 @@ export default async function ProductPage({ params }: { params: Promise<{ sku: s
               <span className="text-foreground/20">|</span>
               <div className="flex flex-col">
                 <span className="text-xs font-bold uppercase tracking-[0.2em] mb-1">
-                  <T tr="Silaj (İz)" en="Sillage (Trail)" ar="الانتشار" /> <span className="text-accent-gold ml-1">({product.sillage_score || 0}/10)</span>
+                  <T tr="Silaj (İz)" en="Sillage (Trail)" ar="الانتشار" mk="Силаж (траг)" sq="Gjurma e aromës" /> <span className="text-accent-gold ml-1">({product.sillage_score || 0}/10)</span>
                 </span>
                 <div className="flex gap-1">
                   {Array.from({ length: 5 }).map((_, i) => (
@@ -294,12 +294,12 @@ export default async function ProductPage({ params }: { params: Promise<{ sku: s
               </div>
             </div>
 
-            <h3 className="text-2xl md:text-3xl font-light mb-6 md:mb-8 tracking-tight"><T tr="Koku Mimarisi" en="Fragrance Structure" ar="هيكل العطر" /></h3>
+            <h3 className="text-2xl md:text-3xl font-light mb-6 md:mb-8 tracking-tight"><T tr="Koku Mimarisi" en="Fragrance Structure" ar="هيكل العطر" mk="Структура на мирисот" sq="Struktura e aromës" /></h3>
             
             <div className="space-y-8 relative before:absolute before:inset-y-0 before:left-[5px] before:w-[1px] before:bg-gradient-to-b before:from-accent-gold/50 before:to-transparent ml-2">
               <div className="relative pl-8">
                 <div className="absolute left-[3px] top-2 w-1.5 h-1.5 rounded-full bg-accent-gold"></div>
-                <h4 className="text-sm font-bold text-foreground/40 uppercase tracking-[0.2em] mb-2"><T tr="Tepe Notaları" en="Top Notes" ar="النوتات العليا" /></h4>
+                <h4 className="text-sm font-bold text-foreground/40 uppercase tracking-[0.2em] mb-2"><T tr="Tepe Notaları" en="Top Notes" ar="النوتات العليا" mk="Горни ноти" sq="Notat e larta" /></h4>
                 <p className="text-foreground text-base font-medium tracking-wide leading-relaxed">
                   <V_ value={(product.top_notes || 'Gizli Formül').split(',').map(n => n.trim()).join(' • ')} />
                 </p>
@@ -307,7 +307,7 @@ export default async function ProductPage({ params }: { params: Promise<{ sku: s
 
               <div className="relative pl-8">
                 <div className="absolute left-[3px] top-2 w-1.5 h-1.5 rounded-full bg-accent-gold/60"></div>
-                <h4 className="text-sm font-bold text-foreground/40 uppercase tracking-[0.2em] mb-2"><T tr="Kalp Notaları" en="Heart Notes" ar="نوتات القلب" /></h4>
+                <h4 className="text-sm font-bold text-foreground/40 uppercase tracking-[0.2em] mb-2"><T tr="Kalp Notaları" en="Heart Notes" ar="نوتات القلب" mk="Средни ноти" sq="Notat e zemrës" /></h4>
                 <p className="text-foreground text-base font-medium tracking-wide leading-relaxed">
                   <V_ value={(product.heart_notes || 'Gizli Formül').split(',').map(n => n.trim()).join(' • ')} />
                 </p>
@@ -315,7 +315,7 @@ export default async function ProductPage({ params }: { params: Promise<{ sku: s
 
               <div className="relative pl-8">
                 <div className="absolute left-[3px] top-2 w-1.5 h-1.5 rounded-full bg-foreground/20"></div>
-                <h4 className="text-sm font-bold text-foreground/40 uppercase tracking-[0.2em] mb-2"><T tr="Dip Notalar" en="Base Notes" ar="النوتات القاعدية" /></h4>
+                <h4 className="text-sm font-bold text-foreground/40 uppercase tracking-[0.2em] mb-2"><T tr="Dip Notalar" en="Base Notes" ar="النوتات القاعدية" mk="Базни ноти" sq="Notat bazë" /></h4>
                 <p className="text-foreground text-base font-medium tracking-wide leading-relaxed">
                   <V_ value={(product.base_notes || 'Gizli Formül').split(',').map(n => n.trim()).join(' • ')} />
                 </p>
@@ -337,7 +337,7 @@ export default async function ProductPage({ params }: { params: Promise<{ sku: s
                   <span className="text-lg md:text-xl text-foreground/40 line-through"><Money tl={marketPrice} /></span>
                 )}
                 {displayPrice > 3000 && !isOutOfStock && (
-                  <span className="text-xs md:text-sm bg-foreground/10 px-2 py-1 uppercase tracking-widest text-foreground/70"><T tr="Premium Kargo" en="Premium Shipping" ar="شحن مميز" /></span>
+                  <span className="text-xs md:text-sm bg-foreground/10 px-2 py-1 uppercase tracking-widest text-foreground/70"><T tr="Premium Kargo" en="Premium Shipping" ar="شحن مميز" mk="Премиум достава" sq="Dërgesë premium" /></span>
                 )}
               </div>
             </div>
@@ -369,7 +369,7 @@ export default async function ProductPage({ params }: { params: Promise<{ sku: s
           ) : (
             <p className="flex items-center gap-2 text-sm text-foreground/60">
               <Plane size={16} className="text-accent-gold flex-shrink-0" />
-              <T tr="50 mililitrelik kompakt şişe boyutu sayesinde seyahat dostudur." en="Its compact 50 ml bottle makes it travel-friendly." ar="زجاجته المدمجة بحجم 50 مل تجعله مناسبًا للسفر." />
+              <T tr="50 mililitrelik kompakt şişe boyutu sayesinde seyahat dostudur." en="Its compact 50 ml bottle makes it travel-friendly." ar="زجاجته المدمجة بحجم 50 مل تجعله مناسبًا للسفر." mk="Компактното шише од 50 ml го прави погоден за патување." sq="Shishja kompakte 50 ml e bën të përshtatshëm për udhëtim." />
             </p>
           )}
 

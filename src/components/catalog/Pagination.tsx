@@ -27,12 +27,12 @@ export default function Pagination({ totalPages, currentPage }: { totalPages: nu
           href={createPageUrl(currentPage - 1)}
           className="px-4 py-2 text-sm border border-foreground/10 rounded-md hover:bg-foreground/5 transition-colors"
         >
-          {t('Önceki', 'Previous', 'السابق')}
+          {t('Önceki', 'Previous', 'السابق', 'Претходна', 'E mëparshme')}
         </Link>
       )}
       
       <span className="text-sm font-medium px-4">
-        {t('Sayfa','Page','صفحة')} {currentPage} / {totalPages}
+        {t('Sayfa', 'Page', 'صفحة', 'Страница', 'Faqja')} {currentPage} / {totalPages}
       </span>
 
       {currentPage < totalPages && (
@@ -40,7 +40,7 @@ export default function Pagination({ totalPages, currentPage }: { totalPages: nu
           href={createPageUrl(currentPage + 1)}
           className="px-4 py-2 text-sm border border-foreground/10 rounded-md hover:bg-foreground/5 transition-colors"
         >
-          {t('Sonraki', 'Next', 'التالي')}
+          {t('Sonraki', 'Next', 'التالي', 'Следна', 'Tjetra')}
         </Link>
       )}
     </div>

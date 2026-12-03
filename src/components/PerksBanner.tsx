@@ -1,5 +1,6 @@
 'use client'
 
+import { SITE } from '@/lib/siteMode'
 import Link from 'next/link'
 import { ShoppingBag, Users, Share2 } from 'lucide-react'
 import { useLang } from '@/lib/i18n'
@@ -15,6 +16,7 @@ const PERKS = [
 
 export default function PerksBanner({ compact = false }: { compact?: boolean }) {
   const lang = useLang()
+  if (SITE.mode === 'mk') return null
   return (
     <Link
       href="/profil"
