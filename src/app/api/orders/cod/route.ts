@@ -5,6 +5,7 @@ import { priceCart, computeTotals } from '@/lib/checkoutPricing'
 import { productLabel } from '@/lib/collections'
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
 import { notifyN8n } from '@/lib/n8n'
+import { codOrderEventData } from '@/lib/codOrderEvent'
 import { parseCodCustomer, sanitizeCodCart } from '@/lib/codOrder'
 import { sendAdminOrderEmail } from '@/lib/notifications/notificationEngine'
 import { SITE } from '@/lib/siteMode'
@@ -102,7 +103,14 @@ export async function POST(req: Request) {
     } catch (e) {
       console.error('COD admin e-posta hatası:', e)
     }
-    await notifyN8n('cod_order', { orderNumber, city: customer.city, phone: customer.phone, totalAmount }, 'order')
+    await notifyN8n('cod_order', {
+      ...codOrderEventData({
+        orderNumber, totalAmount, customerName: customer.name, customerPhone: customer.phone,
+        customerEmail: customer.email, customerAddress: [customer.address, customer.postalCode, customer.city].filter(Boolean).join('\n'),
+        customerNote, items: cart, locale: ['mk', 'sq', 'en'].includes(String(body.locale)) ? String(body.locale) : 'mk',
+      }),
+      city: customer.city,
+    }, 'order')
 
     return NextResponse.json({ success: true, orderId: order.id, orderNumber, totalAmount })
   } catch (error) {

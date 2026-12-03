@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { SITE } from '@/lib/siteMode'
 import { getAIModel } from '@/lib/ai-gateway'
 import { streamText, tool } from 'ai'
 import { z } from 'zod'
@@ -94,9 +95,14 @@ export async function POST(req: Request) {
 
           const n8nRes = await fetch(n8nUrl, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              ...(process.env.N8N_WEBHOOK_SECRET ? { 'X-Webhook-Secret': process.env.N8N_WEBHOOK_SECRET } : {}),
+            },
             body: JSON.stringify({
               sessionId,
+              // Hangi sitenin sorduğu: mk için ayrı dil/para birimi/katalog kuralları n8n'de işlenir.
+              site: SITE.mode === 'mk' ? 'mk.pnparfume.com' : 'pnparfume.com',
               text: lastUserMsg.slice(0, 2000),
               senderName: customer?.name || 'Ziyaretçi',
               // Yalnızca doğrulanmış girişte; e-posta/adres/telefon gönderilmez.
