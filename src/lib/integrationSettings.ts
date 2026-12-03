@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma'
+import { SITE } from '@/lib/siteMode'
 
 // Admin panelinden (Ayarlar > Entegrasyonlar) girilen kimlik bilgilerini okur; DB'de
 // bir alan boşsa aynı isimdeki ortam değişkenine düşer. Böylece hem panelden hem
@@ -21,6 +22,6 @@ export async function getIntegrationSettings() {
     smtpUser: db?.smtp_user || process.env.SMTP_USER,
     smtpPass: db?.smtp_pass || process.env.SMTP_PASS,
     smtpPort: db?.smtp_port || Number(process.env.SMTP_PORT) || 587,
-    adminOrderEmail: db?.admin_order_email || 'muhasebe@pienparfume.com.tr'
+    adminOrderEmail: db?.admin_order_email || (SITE.mode === 'mk' ? SITE.contactEmail : 'muhasebe@pienparfume.com.tr')
   }
 }
