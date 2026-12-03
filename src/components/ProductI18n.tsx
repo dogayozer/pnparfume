@@ -36,14 +36,18 @@ export function LocalizedDescription({
   return (
     <div className="space-y-4 text-foreground/80 leading-relaxed text-base md:text-lg font-light">
       <p>
-        {ar
+        {lang === 'mk'
+          ? 'Внимателно создаден мирис, произведен од PN Parfüm во Истанбул.'
+          : lang === 'sq'
+          ? 'Një aromë e krijuar me kujdes, e prodhuar nga PN Parfüm në Stamboll.'
+          : ar
           ? `عطر مصمَّم بعناية${fam ? ` من عائلة ${fam}` : ''}${m && m !== 'Karizmatik & Çekici' ? `، يمنحك حضورًا ${m}` : ''}، من إنتاج PN Parfüm في إسطنبول.`
           : `A carefully crafted fragrance${fam ? ` from the ${fam} family` : ''}${m ? `, designed to leave a ${m} impression` : ''}. Produced by PN Parfüm in Istanbul.`}
       </p>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 p-4 bg-foreground/5 rounded-2xl border border-foreground/10">
-        {notes(ar ? 'النوتات العليا' : 'Top Notes', top)}
-        {notes(ar ? 'نوتات القلب' : 'Heart Notes', heart)}
-        {notes(ar ? 'النوتات القاعدية' : 'Base Notes', base)}
+        {notes(ar ? 'النوتات العليا' : lang === 'mk' ? 'Горни ноти' : lang === 'sq' ? 'Notat e larta' : 'Top Notes', top)}
+        {notes(ar ? 'نوتات القلب' : lang === 'mk' ? 'Средни ноти' : lang === 'sq' ? 'Notat e zemrës' : 'Heart Notes', heart)}
+        {notes(ar ? 'النوتات القاعدية' : lang === 'mk' ? 'Базни ноти' : lang === 'sq' ? 'Notat bazë' : 'Base Notes', base)}
       </div>
     </div>
   )
