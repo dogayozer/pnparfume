@@ -31,9 +31,24 @@ const subMessagesAr = [
   "أنت مختلف. فلماذا يكون عطرك مثل غيره؟"
 ]
 
+const subMessagesMk = [
+  "Трагата што ја оставате во просторијата во која влегувате не е само мирис; тоа е тивок манифест на вашиот карактер, авторитет и шарм.",
+  "Мирисот зборува без да каже збор. Она што останува откако ќе излезете од просторијата не е вашето име, туку чувството што сте го оставиле.",
+  "Парфемот не е аксесоар, туку став. Со секое прскање не објавувате кој сте, туку кој сте решиле да станете.",
+  "Некои работи се забележуваат без да се видат. Вашиот мирис е првото што луѓето го чувствуваат за вас пред да ве запознаат: тивок, но незаборавен.",
+  "Вие сте различни. Зошто вашиот парфем да биде ист?"
+]
+const subMessagesSq = [
+  "Gjurma që lini në dhomën ku hyni nuk është vetëm një aromë; është manifesti i heshtur i karakterit, autoritetit dhe hijeshisë suaj.",
+  "Aroma flet pa thënë asnjë fjalë. Ajo që mbetet pasi dilni nga dhoma nuk është emri juaj, por ndjenja që keni lënë.",
+  "Parfumi nuk është aksesor, është qëndrim. Me çdo spërkatje nuk shpallni kush jeni, por kush keni vendosur të bëheni.",
+  "Disa gjëra vihen re pa u parë. Aroma juaj është e para gjë që njerëzit ndiejnë për ju para se t'ju njohin: e qetë, por e paharrueshme.",
+  "Ju jeni ndryshe. Pse duhet të jetë parfumi juaj i njëjtë?"
+]
+
 export default function HomeHero() {
   const lang = useLang()
-  const messages = lang === 'en' || lang === 'mk' || lang === 'sq' ? subMessagesEn : lang === 'ar' ? subMessagesAr : subMessages
+  const messages = lang === 'mk' ? subMessagesMk : lang === 'sq' ? subMessagesSq : lang === 'en' ? subMessagesEn : lang === 'ar' ? subMessagesAr : subMessages
   const [messageIndex, setMessageIndex] = useState(0)
 
   useEffect(() => {
