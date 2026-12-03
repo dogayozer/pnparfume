@@ -15,7 +15,7 @@ const getCachedProducts = unstable_cache(
     orderBy: { sku: 'asc' },
     include: { marketplaceListings: true },
   }),
-  ['koleksiyon-products-v2'],
+  ['koleksiyon-products-v3'],
   { revalidate: 3600, tags: ['katalog'] }
 )
 
