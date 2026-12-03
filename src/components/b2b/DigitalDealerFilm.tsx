@@ -1,3 +1,5 @@
+import { pickLocale } from '@/lib/pickLocale'
+import type { Lang } from '@/lib/siteMode'
 // Dijital bayilik tanıtım filmi + kısa açıklama (Türkçe ve İngilizce; Arapça film yok).
 // Video yalnızca oynatılınca iner (preload="none"); kapak ~100 KB, video ~3 MB.
 const T = {
@@ -19,8 +21,8 @@ const T = {
   },
 } as const
 
-export default function DigitalDealerFilm({ locale = 'tr' }: { locale?: 'tr' | 'en' }) {
-  const c = T[locale]
+export default function DigitalDealerFilm({ locale = 'tr' }: { locale?: Lang }) {
+  const c = pickLocale(T, locale)
   return (
     <section
       aria-labelledby={`dijital-bayilik-film-${locale}`}

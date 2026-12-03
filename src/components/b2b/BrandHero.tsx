@@ -4,6 +4,8 @@
 // (arkada sessiz, yavaşlatılmış, gri tonlu video döngüsü + ortalı başlık + iki buton).
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
+import { pickLocale } from '@/lib/pickLocale'
+import type { Lang } from '@/lib/siteMode'
 
 const VIDEOS = [
   '/kurumsal/hero/terzi.mp4',
@@ -41,7 +43,7 @@ function HeroBackgroundVideo() {
   )
 }
 
-type Locale = 'tr' | 'en' | 'ar'
+type Locale = Lang
 
 // Videolarda yazı yok; yalnızca üstteki metin dile göre değişir.
 const TEXT = {
@@ -81,7 +83,7 @@ const TEXT = {
 } as const
 
 export default function BrandHero({ locale = 'tr' }: { locale?: Locale }) {
-  const t = TEXT[locale]
+  const t = pickLocale(TEXT, locale)
   return (
     <section
       aria-label={t.label}

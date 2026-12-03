@@ -1,8 +1,10 @@
 import Link from 'next/link'
 import BrandPartnership from './BrandPartnership'
 import B2BLeadForm from './B2BLeadForm'
+import { pickLocale } from '@/lib/pickLocale'
+import type { Lang } from '@/lib/siteMode'
 
-type Locale = 'en' | 'ar'
+type Locale = Lang
 
 export const ENTREPRENEURS = {
   en: {
@@ -84,7 +86,7 @@ export const ENTREPRENEURS = {
 } as const
 
 export function entrepreneursJsonLd(locale: Locale, url: string) {
-  const c = ENTREPRENEURS[locale]
+  const c = pickLocale(ENTREPRENEURS, locale)
   return [
     {
       '@context': 'https://schema.org',
@@ -106,7 +108,7 @@ export function entrepreneursJsonLd(locale: Locale, url: string) {
 }
 
 export default function EntrepreneursContent({ locale }: { locale: Locale }) {
-  const c = ENTREPRENEURS[locale]
+  const c = pickLocale(ENTREPRENEURS, locale)
   const rtl = locale === 'ar'
 
   return (

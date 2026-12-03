@@ -3,8 +3,10 @@ import Link from 'next/link'
 import DistributorForm from './DistributorForm'
 import DigitalDealerFilm from './DigitalDealerFilm'
 import DistributorFilm from './DistributorFilm'
+import { pickLocale } from '@/lib/pickLocale'
+import type { Lang } from '@/lib/siteMode'
 
-type Locale = 'tr' | 'en' | 'ar'
+type Locale = Lang
 
 export const DISTRIBUTOR = {
   tr: {
@@ -166,7 +168,7 @@ export const DISTRIBUTOR = {
 } as const
 
 export function distributorJsonLd(locale: Locale, url: string) {
-  const c = DISTRIBUTOR[locale]
+  const c = pickLocale(DISTRIBUTOR, locale)
   return [
     {
       '@context': 'https://schema.org',
@@ -191,7 +193,7 @@ export function distributorJsonLd(locale: Locale, url: string) {
 }
 
 export default function DistributorContent({ locale = 'tr' }: { locale?: Locale }) {
-  const c = DISTRIBUTOR[locale]
+  const c = pickLocale(DISTRIBUTOR, locale)
   const dir = locale === 'ar' ? 'rtl' : 'ltr'
   const p = `dist-${locale}`
   const rtl = 'rtl:tracking-normal rtl:normal-case'
@@ -228,7 +230,7 @@ export default function DistributorContent({ locale = 'tr' }: { locale?: Locale 
         ))}
       </dl>
 
-      {(locale === 'en' || locale === 'ar') && <DistributorFilm locale={locale} />}
+      {locale !== 'tr' && <DistributorFilm locale={locale} />}
 
       <section aria-labelledby={`${p}-why`} className="space-y-6">
         <h3 id={`${p}-why`} className="text-2xl font-light">{c.whyTitle}</h3>
@@ -261,7 +263,7 @@ export default function DistributorContent({ locale = 'tr' }: { locale?: Locale 
             <Link href={c.netHref} className="inline-block rounded-full border border-accent-gold px-5 py-2 text-sm text-accent-gold transition-colors hover:bg-accent-gold hover:text-background">{c.netCta}</Link>
           </>
         )}
-        {locale === 'en' && <DigitalDealerFilm locale="en" />}
+        {(locale === 'en' || locale === 'mk' || locale === 'sq') && <DigitalDealerFilm locale={locale} />}
       </section>
 
       <section aria-labelledby={`${p}-prof`} className="space-y-6">

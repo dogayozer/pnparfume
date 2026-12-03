@@ -2,8 +2,10 @@
 
 import { useState } from 'react'
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
+import { pickLocale } from '@/lib/pickLocale'
+import type { Lang } from '@/lib/siteMode'
 
-type Locale = 'tr' | 'en' | 'ar'
+type Locale = Lang
 
 const input =
   'w-full bg-background border border-foreground/10 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-accent-gold transition-colors'
@@ -54,6 +56,34 @@ const T = {
     ok: 'تم استلام طلب الوكالة. سيراجعه فريقنا ويتواصل معكم.',
     err: 'حدث خطأ ما.', net: 'حدث خطأ في الاتصال. يرجى المحاولة مرة أخرى.',
   },
+  // TASLAK: yerel konuşurla gözden geçirilecek
+  mk: {
+    aria: 'Формулар за апликација за дилерство',
+    shop: 'Име на продавница / компанија', contact: 'Контакт лице', email: 'Е-пошта', phone: 'Телефон / WhatsApp',
+    country: 'Држава', city: 'Град / општина', select: 'Изберете',
+    type: 'Вид на дејност', types: ['Продавница за парфеми / козметика', 'Малопродажба / маркет', 'Е-трговија', 'Продавач на онлајн пазар', 'Фризерски / козметички салон', 'Друго'],
+    channel: 'Вашиот канал на продажба', channels: ['Физичка продавница', 'Онлајн', 'И физичка и онлајн', 'Сè уште немам, ќе започнам'],
+    interests: 'Линии што ве интересираат', msg: 'Вашата порака', msgPh: 'Кажете ни накратко за вашата дејност и очекувања.',
+    honey: 'Оставете го ова поле празно',
+    consent: 'Се согласувам моите контакт податоци да ги користи PN Parfüm за оценување на моето барање. *',
+    submit: 'Испрати барање за дилерство', note: 'Откако ќе го разгледаме вашето барање, нашиот тим ќе ве контактира.',
+    ok: 'Вашето барање за дилерство е примено. Нашиот тим ќе го разгледа и ќе ве контактира.',
+    err: 'Настана грешка.', net: 'Настана грешка во врската. Обидете се повторно.',
+  },
+  // TASLAK: yerel konuşurla gözden geçirilecek
+  sq: {
+    aria: 'Formulari i aplikimit për dealer',
+    shop: 'Emri i dyqanit / kompanisë', contact: 'Personi i kontaktit', email: 'Email', phone: 'Telefon / WhatsApp',
+    country: 'Shteti', city: 'Qyteti / komuna', select: 'Zgjidhni',
+    type: 'Lloji i biznesit', types: ['Dyqan parfumesh / kozmetike', 'Shitje me pakicë / market', 'Tregti elektronike', 'Shitës në treg online', 'Sallon flokësh / bukurie', 'Tjetër'],
+    channel: 'Kanali juaj i shitjes', channels: ['Dyqan fizik', 'Online', 'Fizik dhe online', 'Ende asnjë, po filloj'],
+    interests: 'Linjat që ju interesojnë', msg: 'Mesazhi juaj', msgPh: 'Na tregoni shkurt për biznesin dhe pritshmëritë tuaja.',
+    honey: 'Lëreni këtë fushë bosh',
+    consent: 'Pranoj që të dhënat e mia të kontaktit të përdoren nga PN Parfüm për vlerësimin e kërkesës sime. *',
+    submit: 'Dërgo kërkesën për dealer', note: 'Pasi të shqyrtohet kërkesa juaj, ekipi ynë do t\'ju kontaktojë.',
+    ok: 'Kërkesa juaj për dealer u pranua. Ekipi ynë do ta shqyrtojë dhe do t\'ju kontaktojë.',
+    err: 'Ndodhi një gabim.', net: 'Ndodhi një gabim lidhjeje. Provoni përsëri.',
+  },
 } as const
 
 const EMPTY = {
@@ -62,7 +92,7 @@ const EMPTY = {
 }
 
 export default function DealershipForm({ locale = 'tr' }: { locale?: Locale }) {
-  const t = T[locale]
+  const t = pickLocale(T, locale)
   const [f, setF] = useState(EMPTY)
   const [loading, setLoading] = useState(false)
   const [status, setStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null)

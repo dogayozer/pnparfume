@@ -34,7 +34,7 @@ export async function POST(req: Request) {
       hasExperience: clean(body.hasExperience, 40),
       experienceDetail: clean(body.experienceDetail, 1500),
       channels: clean(body.channels, 200),
-      locale: ['tr', 'en', 'ar'].includes(body.locale) ? String(body.locale) : 'tr',
+      locale: ['tr', 'en', 'ar', 'mk', 'sq'].includes(body.locale) ? String(body.locale) : 'tr',
       message: clean(body.message, 2000),
     }
 

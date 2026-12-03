@@ -32,7 +32,7 @@ export async function POST(req: Request) {
       salesChannel: clean(body.salesChannel, 80),
       interests: Array.isArray(body.interests) ? body.interests.slice(0, 8).map((x: unknown) => clean(x, 40)).join(', ') : '',
       message: clean(body.message, 2000),
-      locale: ['tr', 'en', 'ar'].includes(body.locale) ? String(body.locale) : 'tr',
+      locale: ['tr', 'en', 'ar', 'mk', 'sq'].includes(body.locale) ? String(body.locale) : 'tr',
     }
 
     if (

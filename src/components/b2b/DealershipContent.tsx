@@ -2,8 +2,10 @@ import Image from 'next/image'
 import Link from 'next/link'
 import DealerFilm from './DealerFilm'
 import DealershipForm from './DealershipForm'
+import { pickLocale } from '@/lib/pickLocale'
+import type { Lang } from '@/lib/siteMode'
 
-type Locale = 'tr' | 'en' | 'ar'
+type Locale = Lang
 
 export const DEALERSHIP = {
   tr: {
@@ -117,10 +119,86 @@ export const DEALERSHIP = {
       ['ما الأسعار والحد الأدنى للطلب؟', 'تُناقش الأسعار والكميات وشروط العقد معًا بعد مراجعة الطلب.'],
     ],
   },
+  // TASLAK: yerel konuşurla gözden geçirilecek
+  mk: {
+    eyebrow: 'Дилерство',
+    h: 'Станете дилер на PN Parfüm',
+    lead: 'Понудете ги производите на PN Parfüm во вашата продавница или онлајн канал за продажба. Од мала продавница до голема приказна: погледнете го филмот, пополнете го формуларот и нашиот тим ќе ве контактира.',
+    cta: 'Кон формуларот за дилерство',
+    heroAlt: 'Елегантна мала парфимериска продавница со натпис PN Parfume и полици со кутии PN',
+    filmT: 'Една приказна за дилерство',
+    filmP: 'Погледнете приказна што започнува во мала продавница и видете накратко како може да започне патот на дилерството.',
+    whyT: 'Зошто да станете дилер на PN Parfüm?',
+    why: [
+      ['Линии за секој буџет', 'Шест брендови и линии, од поволни секојдневни линии до луксузни колекции.'],
+      ['Директно од производителот', 'Работите со бренд што произведува во сопственото седиште и лабораторија во Силиври, Истанбул.'],
+      ['24 години искуство', 'Произведуваме од 2002 година, а нашите востановени брендови се цврста основа за партнерство.'],
+      ['Презентација подготвена за продажба', 'Разговарајте со нашиот тим за визуелна и содржинска поддршка за промоција на производите.'],
+    ],
+    stepsT: 'Како функционира дилерството',
+    steps: [
+      ['Пополнете го формуларот', 'Споделете ја вашата продавница/дејност, градот и линиите што ве интересираат.'],
+      ['Нашиот тим го разгледува', 'Вашата апликација се разгледува според локацијата и структурата на дејноста.'],
+      ['Да разговараме', 'За соодветните апликации, производите и условите се договараат заедно.'],
+    ],
+    notT: 'Важно',
+    not: 'Апликацијата за дилерство е прелиминарно барање; цените, минималните количини и условите на договорот се договараат по разгледувањето. Дилерството значи купување производи на големо и продавање во вашата дејност; не вклучува франшиза ниту поддршка за отворање продавница.',
+    diffT: 'Сакате да претставувате цела држава или регион?',
+    diff: 'За модел во кој снабдувате повеќе продажни места во држава или град, погледнете ја нашата страница за дистрибутери.',
+    diffCta: 'Апликација за дистрибутер',
+    diffHref: '/mk/distributor',
+    formT: 'Формулар за апликација за дилерство',
+    formP: 'Кажете ни за вашата дејност и линиите што ве интересираат.',
+    faqT: 'Често поставувани прашања',
+    faqs: [
+      ['Како да станам дилер на PN Parfüm?', 'Пополнете го формуларот на оваа страница со податоците за вашата продавница или дејност, градот и линиите што ве интересираат. Нашиот тим ја разгледува апликацијата и ве контактира.'],
+      ['Која е разликата меѓу дилер и дистрибутер?', 'Дилерот ги продава производите во сопствената продавница или онлајн канал. Дистрибутерот снабдува повеќе продажни места во држава или град, што е поширок модел со своја страница за апликација.'],
+      ['Дали дилерството вклучува франшиза или поддршка за отворање продавница?', 'Не. Дилерството значи купување производи на големо и продавање во вашата дејност; не се нуди франшиза ниту поддршка за отворање продавница.'],
+      ['Кои се цените и минималната количина за нарачка?', 'Цените, количините и условите на договорот се договараат заедно откако ќе се разгледа апликацијата.'],
+    ],
+  },
+  // TASLAK: yerel konuşurla gözden geçirilecek
+  sq: {
+    eyebrow: 'Dealer',
+    h: 'Bëhuni dealer i PN Parfüm',
+    lead: 'Ofroni produktet e PN Parfüm në dyqanin tuaj ose në kanalin tuaj online të shitjes. Nga një dyqan i vogël te një histori e madhe: shikoni filmin, plotësoni formularin dhe ekipi ynë do t\'ju kontaktojë.',
+    cta: 'Shko te formulari i dealerit',
+    heroAlt: 'Një dyqan i vogël elegant parfumesh me tabelë PN Parfume dhe raftet me kuti PN',
+    filmT: 'Një histori dealeri',
+    filmP: 'Shikoni një histori që nis në një dyqan të vogël dhe shihni shkurt si mund të fillojë rruga e një dealeri.',
+    whyT: 'Pse të bëheni dealer i PN Parfüm?',
+    why: [
+      ['Linja për çdo buxhet', 'Gjashtë marka dhe linja, nga linjat e përditshme ekonomike te koleksionet luksoze.'],
+      ['Drejtpërdrejt nga prodhuesi', 'Punoni me një markë që prodhon në selinë dhe laboratorin e vet në Silivri, Stamboll.'],
+      ['24 vite përvojë', 'Prodhojmë që nga viti 2002, dhe markat tona të vendosura janë bazë e fortë për partneritet.'],
+      ['Prezantim gati për shitje', 'Bisedoni me ekipin tonë për mbështetje vizuale dhe përmbajtjeje për promovimin e produkteve.'],
+    ],
+    stepsT: 'Si funksionon dealerimi',
+    steps: [
+      ['Plotësoni formularin', 'Ndani dyqanin/biznesin tuaj, qytetin dhe linjat që ju interesojnë.'],
+      ['Ekipi ynë e shqyrton', 'Aplikimi juaj shqyrtohet sipas vendndodhjes dhe strukturës së biznesit.'],
+      ['Të bisedojmë', 'Për aplikimet e përshtatshme, produktet dhe kushtet diskutohen së bashku.'],
+    ],
+    notT: 'E rëndësishme',
+    not: 'Aplikimi për dealer është një kërkesë paraprake; çmimet, sasitë minimale dhe kushtet e kontratës diskutohen pas shqyrtimit. Dealerimi do të thotë blerje produktesh me shumicë dhe shitje në biznesin tuaj; nuk përfshin franshizë ose mbështetje për hapjen e dyqaneve.',
+    diffT: 'Dëshironi të përfaqësoni një shtet ose rajon të tërë?',
+    diff: 'Për një model ku furnizoni disa pika shitjeje në një shtet ose qytet, shihni faqen tonë për distributorë.',
+    diffCta: 'Aplikim për distributor',
+    diffHref: '/sq/distributor',
+    formT: 'Formulari i aplikimit për dealer',
+    formP: 'Na tregoni për biznesin tuaj dhe linjat që ju interesojnë.',
+    faqT: 'Pyetje të shpeshta',
+    faqs: [
+      ['Si bëhem dealer i PN Parfüm?', 'Plotësoni formularin në këtë faqe me të dhënat e dyqanit ose biznesit tuaj, qytetin dhe linjat që ju interesojnë. Ekipi ynë shqyrton aplikimin dhe ju kontakton.'],
+      ['Cili është ndryshimi mes dealerit dhe distributorit?', 'Dealeri i shet produktet në dyqanin e vet ose kanalin online. Distributori furnizon disa pika shitjeje në një shtet ose qytet, që është model më i gjerë me faqe të veçantë aplikimi.'],
+      ['A përfshin dealerimi franshizë ose mbështetje për hapjen e dyqaneve?', 'Jo. Dealerimi do të thotë blerje produktesh me shumicë dhe shitje në biznesin tuaj; nuk ofrohet franshizë ose mbështetje për hapjen e dyqaneve.'],
+      ['Cilat janë çmimet dhe sasia minimale e porosisë?', 'Çmimet, sasitë dhe kushtet e kontratës diskutohen së bashku pasi të shqyrtohet aplikimi.'],
+    ],
+  },
 } as const
 
 export function dealershipJsonLd(locale: Locale, url: string) {
-  const c = DEALERSHIP[locale]
+  const c = pickLocale(DEALERSHIP, locale)
   return [
     {
       '@context': 'https://schema.org',
@@ -140,7 +218,7 @@ export function dealershipJsonLd(locale: Locale, url: string) {
     {
       '@context': 'https://schema.org',
       '@type': 'VideoObject',
-      name: locale === 'tr' ? 'PN Parfüm bayilik tanıtım filmi' : locale === 'en' ? 'PN Parfüm dealership promo film' : 'فيلم ترويجي لوكلاء PN Parfüm',
+      name: locale === 'tr' ? 'PN Parfüm bayilik tanıtım filmi' : locale === 'ar' ? 'فيلم ترويجي لوكلاء PN Parfüm' : 'PN Parfüm dealership promo film',
       description: c.filmP,
       inLanguage: locale,
       thumbnailUrl: 'https://pnparfume.com/kurumsal/pien-bayilik-poster.jpg',
@@ -152,7 +230,7 @@ export function dealershipJsonLd(locale: Locale, url: string) {
 }
 
 export default function DealershipContent({ locale = 'tr' }: { locale?: Locale }) {
-  const c = DEALERSHIP[locale]
+  const c = pickLocale(DEALERSHIP, locale)
   const p = `deal-${locale}`
   const rtl = 'rtl:tracking-normal rtl:normal-case'
 

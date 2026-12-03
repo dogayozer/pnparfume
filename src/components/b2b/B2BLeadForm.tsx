@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import { AlertCircle, CheckCircle2, Loader2, ArrowRight, ArrowLeft } from 'lucide-react'
+import { pickLocale } from '@/lib/pickLocale'
+import type { Lang } from '@/lib/siteMode'
 
 // Çok adımlı B2B lead formu — Bölüm 3.4'teki (claudeparfumithalat.md) önerilen
 // yapı: Adım 1 düşük sürtünmeli tek tık (iş modeli), sonra iletişim/hacim bilgileri.
@@ -75,8 +77,8 @@ const STRINGS = {
   },
 }
 
-export default function B2BLeadForm({ defaultInterest, lang = 'en' }: { defaultInterest: 'Distributor' | 'Private Label'; lang?: 'en' | 'tr' | 'ar' }) {
-  const t = STRINGS[lang]
+export default function B2BLeadForm({ defaultInterest, lang = 'en' }: { defaultInterest: 'Distributor' | 'Private Label'; lang?: Lang }) {
+  const t = pickLocale(STRINGS, lang)
   // RTL'de "geri" mantıksal olarak sağa, "devam" sola gider — ok ikonları buna göre ters çevrilir.
   const BackIcon = lang === 'ar' ? ArrowRight : ArrowLeft
   const ContinueIcon = lang === 'ar' ? ArrowLeft : ArrowRight

@@ -2,8 +2,10 @@
 
 import { useState } from 'react'
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle2, AlertCircle } from 'lucide-react'
+import { pickLocale } from '@/lib/pickLocale'
+import type { Lang } from '@/lib/siteMode'
 
-type Locale = 'en' | 'ar'
+type Locale = Lang
 
 const T = {
   en: {
@@ -44,6 +46,46 @@ const T = {
     errNet: 'حدث خطأ في الاتصال. يرجى التواصل معنا عبر البريد الإلكتروني أو الهاتف.',
     err: 'حدثت مشكلة أثناء إرسال رسالتكم. يرجى التواصل معنا عبر البريد الإلكتروني أو الهاتف.',
   },
+  // TASLAK: yerel konuşurla gözden geçirilecek
+  mk: {
+    h: 'Контакт',
+    intro: 'За прашања за мириси, нарачки, дистрибуција или приватна марка, нашиот тим со задоволство ќе ви помогне.',
+    addrT: 'Седиште и лабораторија',
+    addr: ['PİEN PARFUME / SİLİVRİ / İSTANBUL', 'Yeni Sanayi Sit. E-Blok 9. Cad. No:8', 'Silivri / İstanbul, Türkiye'],
+    phoneT: 'Корисничка услуга и централа',
+    emailT: 'Е-пошта',
+    hoursT: 'Работно време',
+    hours: ['Понеделник – петок: 09:00 – 18:00 (турско време, GMT+3)', 'Сабота – недела: затворено'],
+    formT: 'Пишете ни',
+    formIntro: 'Сите барања се испраќаат директно до нашиот тим.',
+    name: 'Име и презиме', email: 'Е-пошта', phone: 'Телефон', subject: 'Тема', message: 'Вашата порака',
+    messagePh: 'Како можеме да ви помогнеме?',
+    subjects: ['Статус на нарачка', 'Совет за производи и мириси', 'Барање за враќање или замена', 'Дистрибуција, големопродажба и понуда за компании', 'Општи коментари'],
+    send: 'Испрати порака', sending: 'Се испраќа...',
+    ok: 'Вашата порака е примена. Ќе ви одговориме што е можно поскоро.',
+    errNet: 'Настана грешка во врската. Контактирајте не по е-пошта или телефон.',
+    err: 'Настана проблем при испраќањето. Контактирајте не по е-пошта или телефон.',
+  },
+  // TASLAK: yerel konuşurla gözden geçirilecek
+  sq: {
+    h: 'Kontakt',
+    intro: 'Për pyetje rreth aromave, porosive, distribucionit ose markës private, ekipi ynë është i lumtur t\'ju ndihmojë.',
+    addrT: 'Zyra qendrore dhe laboratori',
+    addr: ['PİEN PARFUME / SİLİVRİ / İSTANBUL', 'Yeni Sanayi Sit. E-Blok 9. Cad. No:8', 'Silivri / İstanbul, Türkiye'],
+    phoneT: 'Shërbimi ndaj klientit dhe centrali',
+    emailT: 'Email',
+    hoursT: 'Orari i punës',
+    hours: ['E hënë – e premte: 09:00 – 18:00 (ora e Turqisë, GMT+3)', 'E shtunë – e diel: mbyllur'],
+    formT: 'Na shkruani',
+    formIntro: 'Të gjitha kërkesat shkojnë drejtpërdrejt te ekipi ynë.',
+    name: 'Emri dhe mbiemri', email: 'Email', phone: 'Telefon', subject: 'Subjekti', message: 'Mesazhi juaj',
+    messagePh: 'Si mund t\'ju ndihmojmë?',
+    subjects: ['Statusi i porosisë', 'Këshilla për produkte dhe aroma', 'Kërkesë për kthim ose këmbim', 'Distribucion, shumicë dhe ofertë për kompani', 'Komente të përgjithshme'],
+    send: 'Dërgo mesazhin', sending: 'Po dërgohet...',
+    ok: 'Mesazhi juaj u pranua. Do t\'ju përgjigjemi sa më shpejt.',
+    errNet: 'Ndodhi një gabim lidhjeje. Na kontaktoni me email ose telefon.',
+    err: 'Pati një problem gjatë dërgimit. Na kontaktoni me email ose telefon.',
+  },
 } as const
 
 const field =
@@ -51,7 +93,7 @@ const field =
 const lab = 'block text-xs font-medium uppercase tracking-widest rtl:tracking-normal rtl:normal-case text-foreground/50 mb-2'
 
 export default function ContactContent({ locale }: { locale: Locale }) {
-  const t = T[locale]
+  const t = pickLocale(T, locale)
   const [form, setForm] = useState({ name: '', email: '', phone: '', subject: t.subjects[0] as string, message: '' })
   const [loading, setLoading] = useState(false)
   const [msg, setMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)

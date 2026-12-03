@@ -1,6 +1,8 @@
 import Image from 'next/image'
+import { pickLocale } from '@/lib/pickLocale'
+import type { Lang } from '@/lib/siteMode'
 
-type Locale = 'en' | 'ar'
+type Locale = Lang
 
 export const ABOUT = {
   en: {
@@ -39,10 +41,48 @@ export const ABOUT = {
     cta2: ['أنشئ علامتك الخاصة', '/ar/private-label'],
     cta3: ['اتصل بنا', '/ar/contact'],
   },
+  // TASLAK: yerel konuşurla gözden geçirilecek
+  mk: {
+    eyebrow: 'Произведуваме од 2002',
+    h: 'За PN Parfüm',
+    quote: '„Мирисот е невидлив клуч што ги отвора најдлабоките соби на меморијата. За нас парфемот е повеќе од мешавина на есенции: тој е хипнотичка архитектура на чувство што живее на вашата кожа, ве обвива и дише со вас цел ден.“',
+    p1: 'Во срцето на филозофијата на PN Parfüm е страста да ги надминеме очекувањата. Ги спојуваме повеќе од две децении производствено наследство со модерната неуро-парфимерија, претворајќи една обична навика во уникатен ритуал. Секоја капка во нашите шишиња го одразува нашето ветување за трајност и доследност.',
+    stats: [['2002', 'произведуваме од'], ['24', 'години искуство'], ['400', 'опции на мириси'], ['6', 'брендови и линии на производи']],
+    trustT: 'Транспарентност и одржлив занает',
+    trust1: 'Ние не дизајнираме само мириси; градиме екосистем на доверба што ги почитува природата, луѓето и техничката безбедност. Во нашите лаборатории спојуваме фини природни екстракти и иновативни молекули на мириси.',
+    trust2: 'Овој занает поминува низ строгите стандарди на IFRA (Меѓународното здружение за мириси) и регулативите на ЕУ за козметика. Нашиот интегриран пристап, насочен кон информирање на потрошувачите и заштита на планетата, ја одразува нашата вера во одржлива извонредност.',
+    globalT: 'Фреквенција без граници: нашиот глобален екосистем',
+    global: 'Невидливиот потпис што го создадовме прерасна во фреквенција што ги надминува границите. Денес, преку мрежата на дилери и дистрибутери во Турција и во странство, вклучувајќи ја и Европа, допираме животи на многу места и ги поздравуваме партнерите што сакаат да се приклучат како дистрибутери.',
+    goal: 'Нашата цел е да им го доближиме ова светско искуство на мириси на луѓето, без компромис во квалитетот, со „вистинската нота“ што ја обвива душата во совршена хармонија.',
+    imgAlt: 'Библиотека на мириси во лабораторијата на PN Parfüm со стотици килибарни шишиња',
+    ctaT: 'Работете со нас',
+    cta1: ['Станете дистрибутер', '/mk/distributor'],
+    cta2: ['Станете дилер', '/mk/dealership'],
+    cta3: ['Контактирајте не', '/mk/contact'],
+  },
+  // TASLAK: yerel konuşurla gözden geçirilecek
+  sq: {
+    eyebrow: 'Prodhojmë që nga viti 2002',
+    h: 'Rreth PN Parfüm',
+    quote: '“Aroma është një çelës i padukshëm që hap dhomat më të thella të kujtesës. Për ne, një parfum është më shumë se një përzierje esencash: është një arkitekturë hipnotike ndjenjash që jeton mbi lëkurën tuaj, ju mbështjell dhe merr frymë me ju gjatë gjithë ditës.”',
+    p1: 'Në zemër të filozofisë së PN Parfüm është pasioni për të tejkaluar pritshmëritë. Bashkojmë më shumë se dy dekada trashëgimi prodhimi me neuro-parfumerinë moderne, duke e kthyer një zakon të zakonshëm në një ritual unik. Çdo pikë në shishet tona pasqyron premtimin tonë për qëndrueshmëri dhe konsistencë.',
+    stats: [['2002', 'prodhojmë që nga'], ['24', 'vite përvojë'], ['400', 'opsione aromash'], ['6', 'marka dhe linja produktesh']],
+    trustT: 'Transparencë dhe zanat i qëndrueshëm',
+    trust1: 'Ne nuk dizajnojmë vetëm aroma; ndërtojmë një ekosistem besimi që respekton natyrën, njerëzit dhe sigurinë teknike. Në laboratorët tanë bashkojmë ekstrakte të hollë natyrore dhe molekula inovative aromash.',
+    trust2: 'Ky zanat kalon nëpër standardet e rrepta të IFRA-s (Shoqata Ndërkombëtare e Aromave) dhe rregulloret e BE-së për kozmetikën. Qasja jonë e integruar, e fokusuar te informimi i konsumatorëve dhe mbrojtja e planetit, pasqyron besimin tonë në përsosmëri të qëndrueshme.',
+    globalT: 'Një frekuencë përtej kufijve: ekosistemi ynë global',
+    global: 'Nënshkrimi i padukshëm që krijuam është rritur në një frekuencë që arrin përtej kufijve. Sot, përmes rrjetit tonë të dealerëve dhe distributorëve në Turqi dhe jashtë saj, përfshirë Evropën, prekim jetë në shumë vende dhe mirëpresim partnerët që duan t\'i bashkohen kësaj rrjeti si distributorë.',
+    goal: 'Synimi ynë është t\'u sjellim njerëzve këtë përvojë aromash të nivelit botëror, pa kompromis në cilësi, me “notën e duhur” që e mbështjell shpirtin në harmoni të përsosur.',
+    imgAlt: 'Biblioteka e aromave në laboratorin e PN Parfüm me qindra shishe qelibar',
+    ctaT: 'Punoni me ne',
+    cta1: ['Bëhuni distributor', '/sq/distributor'],
+    cta2: ['Bëhuni dealer', '/sq/dealership'],
+    cta3: ['Kontaktoni', '/sq/contact'],
+  },
 } as const
 
 export default function AboutContent({ locale }: { locale: Locale }) {
-  const c = ABOUT[locale]
+  const c = pickLocale(ABOUT, locale)
   const rtl = 'rtl:tracking-normal rtl:normal-case'
 
   return (

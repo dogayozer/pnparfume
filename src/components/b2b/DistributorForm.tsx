@@ -2,8 +2,10 @@
 
 import { useState } from 'react'
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
+import { pickLocale } from '@/lib/pickLocale'
+import type { Lang } from '@/lib/siteMode'
 
-type Locale = 'tr' | 'en' | 'ar'
+type Locale = Lang
 
 const input =
   'w-full bg-background border border-foreground/10 rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-accent-gold transition-colors'
@@ -63,6 +65,42 @@ const T = {
     ok: 'تم استلام طلبكم. سيراجعه فريقنا ويتواصل معكم عبر البريد الإلكتروني.',
     err: 'حدث خطأ ما.', net: 'حدث خطأ في الاتصال. يرجى المحاولة مرة أخرى.',
   },
+  // TASLAK: yerel konuşurla gözden geçirilecek
+  mk: {
+    aria: 'Формулар за барање за дистрибуција',
+    company: 'Име на компанија', contact: 'Контакт лице', email: 'Е-пошта', phone: 'Телефон / WhatsApp',
+    country: 'Држава', city: 'Град / регион',
+    sub: 'Дали имате мрежа на подзастапници?', select: 'Изберете',
+    subOpts: ['Да', 'Не', 'Планирам да изградам'],
+    subCount: 'Приближен број на подзастапници', subCountPh: 'на пр. 12',
+    exp: 'Дали имате претходно искуство во оваа индустрија?', expOpts: ['Да', 'Не'],
+    channels: 'Вашите канали на продажба', channelsPh: 'Продавници, е-трговија, големопродажба, онлајн пазари…',
+    expDetail: 'Опишете го накратко вашето искуство', expDetailPh: 'Во кои категории, колку години и со кои брендови сте работеле?',
+    web: 'Веб-страница / социјални мрежи', msg: 'Вашата порака', msgPh: 'Напишете накратко за регионот во кој сакате да работите и вашите очекувања.',
+    honey: 'Оставете го ова поле празно',
+    consent: 'Се согласувам моите контакт податоци да ги користи PN Parfüm за оценување на моето барање. *',
+    submit: 'Испрати барање', note: 'Откако ќе го разгледаме вашето барање, нашиот тим ќе ве контактира по е-пошта.',
+    ok: 'Вашето барање е примено. Нашиот тим ќе го разгледа и ќе ве контактира по е-пошта.',
+    err: 'Настана грешка.', net: 'Настана грешка во врската. Обидете се повторно.',
+  },
+  // TASLAK: yerel konuşurla gözden geçirilecek
+  sq: {
+    aria: 'Formulari i kërkesës për distribuim',
+    company: 'Emri i kompanisë', contact: 'Personi i kontaktit', email: 'Email', phone: 'Telefon / WhatsApp',
+    country: 'Shteti', city: 'Qyteti / rajoni',
+    sub: 'A keni rrjet nëndistributorësh?', select: 'Zgjidhni',
+    subOpts: ['Po', 'Jo', 'Planifikoj ta ndërtoj'],
+    subCount: 'Numri i përafërt i nëndistributorëve', subCountPh: 'p.sh. 12',
+    exp: 'A keni përvojë paraprake në këtë industri?', expOpts: ['Po', 'Jo'],
+    channels: 'Kanalet tuaja të shitjes', channelsPh: 'Dyqane, tregti elektronike, shumicë, tregje online…',
+    expDetail: 'Përshkruani shkurt përvojën tuaj', expDetailPh: 'Në cilat kategori, sa vjet dhe me cilat marka keni punuar?',
+    web: 'Faqja e internetit / rrjetet sociale', msg: 'Mesazhi juaj', msgPh: 'Shkruani shkurt rajonin ku dëshironi të punoni dhe pritshmëritë tuaja.',
+    honey: 'Lëreni këtë fushë bosh',
+    consent: 'Pranoj që të dhënat e mia të kontaktit të përdoren nga PN Parfüm për vlerësimin e kërkesës sime. *',
+    submit: 'Dërgo kërkesën', note: 'Pasi të shqyrtohet kërkesa juaj, ekipi ynë do t\'ju kontaktojë me email.',
+    ok: 'Kërkesa juaj u pranua. Ekipi ynë do ta shqyrtojë dhe do t\'ju kontaktojë me email.',
+    err: 'Ndodhi një gabim.', net: 'Ndodhi një gabim lidhjeje. Provoni përsëri.',
+  },
 } as const
 
 // Seçenek indeksi → sunucuya giden Türkçe sabit değer
@@ -76,7 +114,7 @@ const EMPTY = {
 }
 
 export default function DistributorForm({ locale = 'tr' }: { locale?: Locale }) {
-  const t = T[locale]
+  const t = pickLocale(T, locale)
   const [f, setF] = useState(EMPTY)
   const [loading, setLoading] = useState(false)
   const [status, setStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null)

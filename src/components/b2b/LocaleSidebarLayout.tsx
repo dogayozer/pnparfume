@@ -4,8 +4,10 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ChevronDown } from 'lucide-react'
+import { pickLocale } from '@/lib/pickLocale'
+import type { Lang } from '@/lib/siteMode'
 
-type Locale = 'en' | 'ar'
+type Locale = Lang
 
 const COPY = {
   en: {
@@ -38,6 +40,30 @@ const COPY = {
       ['/ar/contact', 'اتصل بنا'],
     ],
   },
+  // TASLAK: yerel konuşurla gözden geçirilecek
+  mk: {
+    title: 'Корпоративно',
+    desc: 'Детални информации за дејноста и брендовите на PN Parfüm.',
+    aria: 'Страници за компанијата',
+    links: [
+      ['/mk/dealership', 'Дилерство'],
+      ['/mk/distributor', 'Дистрибуција'],
+      ['/mk/about', 'За нас'],
+      ['/mk/contact', 'Контакт'],
+    ],
+  },
+  // TASLAK: yerel konuşurla gözden geçirilecek
+  sq: {
+    title: 'Korporata',
+    desc: 'Informacion i detajuar për biznesin dhe markat e PN Parfüm.',
+    aria: 'Faqet e kompanisë',
+    links: [
+      ['/sq/dealership', 'Dealer'],
+      ['/sq/distributor', 'Distribuim'],
+      ['/sq/about', 'Rreth nesh'],
+      ['/sq/contact', 'Kontakt'],
+    ],
+  },
 } as const
 
 // Türkçe "Kurumsal" düzeninin (sol menü + sağda içerik kartı) EN/AR karşılığı.
@@ -51,7 +77,7 @@ export default function LocaleSidebarLayout({
   const pathname = usePathname()
   // Mobilde menü başlığa dokununca açılır; masaüstünde her zaman açık.
   const [open, setOpen] = useState(false)
-  const c = COPY[locale]
+  const c = pickLocale(COPY, locale)
   const rtl = locale === 'ar'
 
   return (

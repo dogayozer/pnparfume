@@ -1,4 +1,6 @@
-type Locale = 'tr' | 'en' | 'ar'
+import { pickLocale } from '@/lib/pickLocale'
+import type { Lang } from '@/lib/siteMode'
+type Locale = Lang
 
 const TEXT = {
   tr: {
@@ -20,7 +22,7 @@ const TEXT = {
 
 // Video yalnızca oynatılınca iner (preload="none"); kapak görseli ~160 KB, video ~2,8 MB.
 export default function DealerFilm({ locale = 'tr' }: { locale?: Locale }) {
-  const t = TEXT[locale]
+  const t = pickLocale(TEXT, locale)
   return (
     <figure lang={locale} className="mx-auto w-full max-w-[300px] space-y-3">
       <figcaption className="text-center text-sm font-medium text-foreground/80">{t.title}</figcaption>

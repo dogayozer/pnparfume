@@ -1,3 +1,5 @@
+import { pickLocale } from '@/lib/pickLocale'
+import type { Lang } from '@/lib/siteMode'
 // Distribütörlük tanıtım filmi + kısa açıklama (İngilizce ve Arapça sayfalar).
 // Video yalnızca oynatılınca iner (preload="none"); kapak ~125 KB, video ~2,5 MB.
 const T = {
@@ -19,8 +21,8 @@ const T = {
   },
 } as const
 
-export default function DistributorFilm({ locale = 'en' }: { locale?: 'en' | 'ar' }) {
-  const c = T[locale]
+export default function DistributorFilm({ locale = 'en' }: { locale?: Lang }) {
+  const c = pickLocale(T, locale)
   const id = `distributor-film-${locale}`
   return (
     <section

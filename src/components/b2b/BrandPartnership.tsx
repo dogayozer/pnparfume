@@ -1,6 +1,8 @@
 import Image from 'next/image'
+import { pickLocale } from '@/lib/pickLocale'
+import type { Lang } from '@/lib/siteMode'
 
-type Locale = 'tr' | 'en' | 'ar'
+type Locale = Lang
 
 const IMAGES = [
   { src: '/kurumsal/koku-tasarimi.jpg' },
@@ -177,7 +179,7 @@ const CONTENT = {
 } as const
 
 export default function BrandPartnership({ locale = 'tr' }: { locale?: Locale }) {
-  const c = CONTENT[locale]
+  const c = pickLocale(CONTENT, locale)
   const headingId = `brand-partnership-heading-${locale}`
 
   return (
