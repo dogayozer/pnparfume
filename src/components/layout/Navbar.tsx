@@ -104,7 +104,7 @@ export default function Navbar() {
             <Sparkles size={14} className="text-accent-gold" />
             {t('Koku Rehberi', 'Fragrance Guide', 'دليل العطور', 'Водич за мириси', 'Udhëzuesi i aromave')}
           </Link>
-          <Link href={SITE.mode === 'mk' ? '/kurumsal/bayilik' : kurumsalIndex === 2 ? '/kurumsal/bayilik/dijital' : '/kurumsal/girisimcilere-ozel'} className="text-sm tracking-wide text-foreground hover:text-accent-gold transition-colors relative inline-grid place-items-center h-8 overflow-hidden">
+          <Link href={SITE.mode === 'mk' ? '/kurumsal/bayilik' : kurumsalIndex === 2 ? '/kurumsal/bayilik/dijital' : '/kurumsal/girisimcilere-ozel'} className="text-sm tracking-wide text-foreground hover:text-accent-gold transition-colors relative inline-grid shrink-0 place-items-center h-8 overflow-hidden">
             {/* Görünmez ölçü: genişlik en uzun metne göre ayarlanır, böylece uzun etiketler kesilmez */}
             <span aria-hidden="true" className="invisible whitespace-nowrap">{[...kurumsalTexts].sort((a, b) => b.length - a.length)[0]}</span>
             <AnimatePresence mode="popLayout">
