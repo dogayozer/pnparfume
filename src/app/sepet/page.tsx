@@ -10,6 +10,7 @@ import { cartDiscounts } from '@/lib/pricingConstants'
 import { productLabel } from '@/lib/collections'
 import { FREE_SHIPPING_FOR_ALL } from '@/lib/shippingCampaign'
 import { useT, useLang, useMoney, USD_RATE } from '@/lib/i18n'
+import { SITE } from '@/lib/siteMode'
 
 export default function CartPage() {
   const { items, removeFromCart, totalAmount, clearCart, syncRetailPrices, appliedCoupon, setAppliedCoupon } = useCart()
@@ -19,7 +20,11 @@ export default function CartPage() {
   const lang = useLang()
   // Havale siparişi tamamlandığında (Türkiye veya yurt dışı) gösterilen banka hesabı bilgisi
   const [transferInfo, setTransferInfo] = useState<{ orderNumber: string; totalAmount: number; accounts: any[]; intl: boolean } | null>(null)
-  const [paymentMethod, setPaymentMethod] = useState<'card' | 'transfer'>('card')
+  // Makedonya sitesi (mk modu): yalnız kapıda ödeme, kupon ve TL kargo mantığı yok.
+  const isMk = SITE.mode === 'mk'
+  // TASLAK: mk/sq metinleri yerel konuşurla gözden geçirilecek
+  const [codInfo, setCodInfo] = useState<{ orderNumber: string; totalAmount: number } | null>(null)
+  const [paymentMethod, setPaymentMethod] = useState<'card' | 'transfer' | 'cod'>(isMk ? 'cod' : 'card')
   const [orderNote, setOrderNote] = useState('')
   const [foreignMode, setForeignMode] = useState(false)
   const [couponCode, setCouponCode] = useState('')
@@ -56,7 +61,9 @@ export default function CartPage() {
     email: '',
     phone: '',
     address: '',
-    country: 'Türkiye'
+    country: isMk ? 'North Macedonia' : 'Türkiye',
+    city: '',
+    postalCode: ''
   })
   
   useEffect(() => {
@@ -161,7 +168,7 @@ export default function CartPage() {
   // sepet, indirim veya kupon her değiştiğinde sunucudan güncel karar isteniyor.
   const discountedSubtotal = subtotal - multiItemDiscount - couponDiscount
   useEffect(() => {
-    if (items.length === 0) return
+    if (items.length === 0 || isMk) return
     setShippingLoading(true)
     fetch('/api/shipping-rules', {
       method: 'POST',
@@ -181,11 +188,11 @@ export default function CartPage() {
 
   // Kargo Ücreti — kâr marjı bazlı dinamik karar, "Paydaş Ekonomisi" (arkadaş
   // kargosu) her zaman öncelikli olarak ücretsiz yapar.
-  let shippingFee = shippingDiscountApplied ? 0 : dynamicShipping.shippingFee
+  let shippingFee = isMk ? 0 : shippingDiscountApplied ? 0 : dynamicShipping.shippingFee
 
   // Yurt dışı adres: kart yerine havale; kargo ücreti talep üzerine belirlenir (toplam kargosuz, kupon yok).
   const isForeign = foreignMode && !['türkiye', 'turkiye', 'turkey', 'tr'].includes(checkoutForm.country.trim().toLocaleLowerCase('tr-TR'))
-  const total = isForeign ? subtotal - multiItemDiscount : subtotal - multiItemDiscount - couponDiscount + shippingFee
+  const total = isMk ? subtotal - multiItemDiscount : isForeign ? subtotal - multiItemDiscount : subtotal - multiItemDiscount - couponDiscount + shippingFee
 
   // WhatsApp Manuel Sipariş Hazırlığı (Yedek olarak durabilir)
   const whatsappNumber = "902127360990"
@@ -198,6 +205,39 @@ export default function CartPage() {
     setIsSubmitting(true)
 
     try {
+      if (isMk) {
+        const sessionTokenCod = localStorage.getItem('pn_session')
+        const resCod = await fetch('/api/orders/cod', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(sessionTokenCod ? { Authorization: `Bearer ${sessionTokenCod}` } : {})
+          },
+          body: JSON.stringify({
+            cart: items,
+            totalAmount: total,
+            note: orderNote,
+            website2: '',
+            customer: {
+              name: checkoutForm.name, email: checkoutForm.email, phone: checkoutForm.phone,
+              address: checkoutForm.address, city: checkoutForm.city, postalCode: checkoutForm.postalCode
+            }
+          })
+        })
+        const dataCod = await resCod.json()
+        if (resCod.ok && dataCod.success) {
+          setCodInfo({ orderNumber: dataCod.orderNumber, totalAmount: Number(dataCod.totalAmount) || total })
+          setOrderNote('')
+          clearCart()
+        } else if (resCod.status === 409) {
+          if (dataCod.code === 'PRICE_CHANGED' && dataCod.prices) syncRetailPrices(dataCod.prices)
+          setIsCheckoutModalOpen(false)
+          alert(dataCod.error)
+        } else {
+          alert(dataCod.error || t("Sipariş oluşturulamadı.", "The order could not be created.", "تعذّر إنشاء الطلب.", "Нарачката не можеше да се креира.", "Porosia nuk u krijua."))
+        }
+        return
+      }
       if (isForeign) {
         const sessionTokenIntl = localStorage.getItem('pn_session')
         const resIntl = await fetch('/api/orders/international', {
@@ -298,7 +338,7 @@ export default function CartPage() {
     }
   }
 
-  if (items.length === 0 && !transferInfo) {
+  if (items.length === 0 && !transferInfo && !codInfo) {
     return (
       <div className="min-h-screen bg-background pt-32 pb-20 px-6 text-center">
         <h1 className="text-3xl font-light mb-4 text-foreground">{t("Sepetiniz Boş", "Your Cart is Empty", "سلتك فارغة")}</h1>
@@ -315,7 +355,7 @@ export default function CartPage() {
       <div className="max-w-7xl mx-auto px-6">
         
         {/* VIP Urgency Banner */}
-        {timeLeft > 0 && (
+        {timeLeft > 0 && !isMk && (
           <div className="mb-8 bg-gradient-to-r from-accent-gold/20 via-accent-gold/10 to-transparent border border-accent-gold/30 rounded-2xl p-4 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-6 animate-in slide-in-from-top-4 duration-700">
             <div>
               <h2 className="text-lg font-medium text-foreground mb-1 flex items-center gap-2">
@@ -379,7 +419,7 @@ export default function CartPage() {
             ))}
 
             {/* VIP Tester Selection */}
-            {timeLeft > 0 && (
+            {timeLeft > 0 && !isMk && (
               <div className="mt-8 border border-accent-gold/20 bg-accent-gold/5 rounded-2xl p-6">
                 <h3 className="text-lg font-medium mb-2 flex items-center gap-2">
                   <Tag size={18} className="text-accent-gold" /> {t("Hediye Tester Seçiminiz", "Your Free Tester Choice", "اختيار عينتك المجانية")}
@@ -432,7 +472,9 @@ export default function CartPage() {
                 <div>
                   <div className="flex justify-between items-center">
                     <span>{t("Kargo Ücreti", "Shipping", "الشحن")}</span>
-                    {isForeign ? (
+                    {isMk ? (
+                      <span className="text-xs text-foreground/60 text-right max-w-[60%]">{t("Teslimat dağıtımcı tarafından ayarlanır", "Delivery is arranged by the distributor", "يُرتَّب التسليم من الموزع", "Испораката ја договара дистрибутерот", "Dorëzimin e organizon distributori")}</span>
+                    ) : isForeign ? (
                       <span className="text-xs text-foreground/60 text-right max-w-[60%]">{t("Talebiniz üzerine belirlenir", "Determined on request", "يُحدَّد بناءً على طلبك")}</span>
                     ) : shippingLoading ? (
                       <span className="text-foreground/40 text-xs">{t("hesaplanıyor...", "calculating...", "جارٍ الحساب...")}</span>
@@ -444,12 +486,14 @@ export default function CartPage() {
                       <span>{money(shippingFee)}</span>
                     )}
                   </div>
-                  {shippingFee === 0 && dynamicShipping.freeShippingEligible && !shippingDiscountApplied && (
+                  {!isMk && shippingFee === 0 && dynamicShipping.freeShippingEligible && !shippingDiscountApplied && (
                     <p className="text-[11px] text-accent-gold/80 font-medium mt-1">{t("Size Özel: Kargonuz Bizden! 🎁", "Just for you: shipping is on us! 🎁", "خاص بك: الشحن علينا! 🎁")}</p>
                   )}
                 </div>
               </div>
 
+              {!isMk && (
+              <>
               {/* Paydaş Ekonomisi */}
               <div className="mb-6 border-b border-foreground/10 pb-6">
                 <label className="flex items-start gap-3 cursor-pointer group mb-3">
@@ -514,6 +558,9 @@ export default function CartPage() {
                 </div>
               </div>
 
+              </>
+              )}
+
               {/* Total */}
               <div className="flex justify-between items-end mb-8">
                 <span className="text-lg font-medium text-foreground">{t("Toplam", "Total", "الإجمالي")}</span>
@@ -526,7 +573,7 @@ export default function CartPage() {
                 onClick={() => setIsCheckoutModalOpen(true)}
                 className="w-full flex items-center justify-center gap-3 bg-foreground text-background py-5 uppercase tracking-widest text-sm font-medium hover:bg-accent-gold transition-colors rounded-xl shadow-lg"
               >
-                {t("Kredi Kartı İle Güvenli Öde", "Secure Checkout", "الدفع الآمن")}
+                {isMk ? t("Siparişi Tamamla", "Place Order", "إتمام الطلب", "Заврши нарачка", "Përfundo porosinë") : t("Kredi Kartı İle Güvenli Öde", "Secure Checkout", "الدفع الآمن")}
               </button>
 
               <div className="flex items-center justify-center gap-2 mt-6 text-xs text-foreground/40">
@@ -544,13 +591,14 @@ export default function CartPage() {
           <div className={`bg-background border border-foreground/10 rounded-2xl w-full ${paytrToken ? 'max-w-3xl h-[94vh] sm:h-[90vh]' : 'max-w-2xl max-h-[90vh]'} flex flex-col shadow-2xl animate-in zoom-in-95 duration-200 overflow-hidden`}>
             <div className="sticky top-0 bg-background border-b border-foreground/10 px-6 py-4 flex justify-between items-center z-10 flex-shrink-0">
               <h2 className="text-xl font-medium flex items-center gap-2">
-                <CreditCard size={20} className="text-accent-gold" /> {t("Güvenli Ödeme", "Secure Payment", "دفع آمن")}
+                <CreditCard size={20} className="text-accent-gold" /> {isMk ? t("Sipariş", "Order", "الطلب", "Нарачка", "Porosi") : t("Güvenli Ödeme", "Secure Payment", "دفع آمن")}
               </h2>
               <button 
                 onClick={() => {
                   setIsCheckoutModalOpen(false)
                   setPaytrToken(null)
                   setTransferInfo(null)
+                  setCodInfo(null)
                 }}
                 className="p-2 text-foreground/50 hover:text-foreground transition-colors"
               >
@@ -569,6 +617,15 @@ export default function CartPage() {
                     className="w-full rounded-xl"
                     style={{ width: '100%', minHeight: '750px', height: '100%', border: 'none' }}
                   ></iframe>
+                </div>
+              ) : codInfo ? (
+                <div className="py-8 px-2 sm:px-4 text-center space-y-4">
+                  <div className="mx-auto w-14 h-14 rounded-full bg-accent-gold/15 flex items-center justify-center"><Check size={28} className="text-accent-gold" /></div>
+                  <h3 className="text-2xl font-light">{t("Siparişiniz alındı", "Your order has been received", "تم استلام طلبك", "Вашата нарачка е примена", "Porosia juaj u pranua")}</h3>
+                  <p className="text-sm text-foreground/70">{t("Sipariş no:", "Order no:", "رقم الطلب:", "Број на нарачка:", "Nr. i porosisë:")} <strong>{codInfo.orderNumber}</strong></p>
+                  <p className="text-sm text-foreground/70">{t("Ödenecek tutar:", "Amount due:", "المبلغ المطلوب:", "Износ за плаќање:", "Shuma për pagesë:")} <strong>{money(codInfo.totalAmount)}</strong></p>
+                  <p className="text-sm text-foreground/70 max-w-md mx-auto leading-relaxed">{t("Ödeme teslimat sırasında yapılır. Sizinle iletişime geçilecek.", "Payment is made on delivery. We will contact you.", "يتم الدفع عند التسليم. سنتواصل معك.", "Плаќањето се врши при достава. Ќе ве контактираме.", "Pagesa bëhet në dorëzim. Do t'ju kontaktojmë.")}</p>
+                  <Link href="/katalog" onClick={() => { setIsCheckoutModalOpen(false); setCodInfo(null) }} className="inline-block bg-foreground text-background px-6 py-3 rounded-lg text-sm hover:bg-accent-gold transition-colors">{t("Alışverişe devam et", "Continue shopping", "متابعة التسوق", "Продолжи со купување", "Vazhdo blerjen")}</Link>
                 </div>
               ) : (
                 transferInfo ? (
@@ -718,7 +775,7 @@ export default function CartPage() {
                     </div>
                   )}
 
-                  <p className="text-xs text-foreground/60">{isForeign ? t("Siparişinizi tamamlamak için teslimat bilgilerinizi kontrol ediniz.", "Please check your delivery details to complete your order.", "يرجى التحقق من بيانات التسليم لإتمام طلبك.") : t("Siparişinizi tamamlamak için teslimat ve fatura bilgilerinizi kontrol ediniz. (3D Secure ile güvenle korunmaktadır)", "Please check your delivery and billing details to complete your order. (Protected with 3D Secure)", "يرجى التحقق من بيانات التسليم والفوترة لإتمام طلبك. (محمي بتقنية 3D Secure)")}</p>
+                  <p className="text-xs text-foreground/60">{isMk ? t("Teslimat bilgilerinizi kontrol ediniz. Ödeme teslimat sırasında yapılır.", "Please check your delivery details. Payment is made on delivery.", "يرجى التحقق من بيانات التسليم. يتم الدفع عند التسليم.", "Проверете ги податоците за достава. Плаќањето се врши при достава.", "Kontrolloni të dhënat e dorëzimit. Pagesa bëhet në dorëzim.") : isForeign ? t("Siparişinizi tamamlamak için teslimat bilgilerinizi kontrol ediniz.", "Please check your delivery details to complete your order.", "يرجى التحقق من بيانات التسليم لإتمام طلبك.") : t("Siparişinizi tamamlamak için teslimat ve fatura bilgilerinizi kontrol ediniz. (3D Secure ile güvenle korunmaktadır)", "Please check your delivery and billing details to complete your order. (Protected with 3D Secure)", "يرجى التحقق من بيانات التسليم والفوترة لإتمام طلبك. (محمي بتقنية 3D Secure)")}</p>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
@@ -746,7 +803,7 @@ export default function CartPage() {
                   <div className="space-y-2">
                     <label className="text-sm font-medium">{t("E-Posta Adresi", "Email Address", "البريد الإلكتروني")}</label>
                     <input 
-                      required 
+                      required={!isMk}
                       type="email" 
                       value={checkoutForm.email}
                       onChange={e => setCheckoutForm({...checkoutForm, email: e.target.value})}
@@ -754,6 +811,7 @@ export default function CartPage() {
                     />
                   </div>
 
+                  {!isMk && (
                   <div className="space-y-2">
                     <label className="text-sm font-medium">{t("Ülke", "Country", "الدولة")}</label>
                     <select
@@ -775,6 +833,7 @@ export default function CartPage() {
                       />
                     )}
                   </div>
+                  )}
 
                   {isForeign && (
                     <div className="p-3.5 bg-accent-gold/10 border border-accent-gold/30 rounded-xl text-xs text-foreground/80 leading-relaxed space-y-1.5">
@@ -795,7 +854,30 @@ export default function CartPage() {
                     />
                   </div>
 
-                  {!isForeign && (
+                  {isMk && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium">{t("Şehir", "City", "المدينة", "Град", "Qyteti")}</label>
+                        <input required type="text" maxLength={80} value={checkoutForm.city} onChange={e => setCheckoutForm({...checkoutForm, city: e.target.value})} className="w-full bg-foreground/[0.02] border border-foreground/10 rounded-lg p-3 text-sm focus:border-accent-gold outline-none" />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium">{t("Posta Kodu", "Postal Code", "الرمز البريدي", "Поштенски код", "Kodi postar")}</label>
+                        <input type="text" maxLength={20} value={checkoutForm.postalCode} onChange={e => setCheckoutForm({...checkoutForm, postalCode: e.target.value})} className="w-full bg-foreground/[0.02] border border-foreground/10 rounded-lg p-3 text-sm focus:border-accent-gold outline-none" />
+                      </div>
+                    </div>
+                  )}
+
+                  {isMk && (
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">{t("Ödeme Yöntemi", "Payment Method", "طريقة الدفع", "Начин на плаќање", "Mënyra e pagesës")}</label>
+                      <label className="flex items-center gap-2 border rounded-lg p-3 text-sm border-accent-gold bg-accent-gold/10">
+                        <input type="radio" name="paymentMethod" checked readOnly className="accent-[var(--color-accent-gold,#c9a45c)]" />
+                        {t("Kapıda ödeme", "Cash on delivery", "الدفع عند الاستلام", "Плаќање при достава", "Pagesa në dorëzim")}
+                      </label>
+                    </div>
+                  )}
+
+                  {!isForeign && !isMk && (
                     <div className="space-y-2">
                       <label className="text-sm font-medium">{t("Ödeme Yöntemi", "Payment Method", "طريقة الدفع")}</label>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -838,7 +920,7 @@ export default function CartPage() {
                         className="mt-1 w-4 h-4 rounded border-foreground/20 text-accent-gold focus:ring-accent-gold focus:ring-offset-background"
                       />
                       <span className="text-xs text-foreground/70 leading-relaxed">
-                        {lang === 'tr' ? (<><a href="/sozlesmeler.html" target="_blank" className="text-accent-gold hover:underline">Mesafeli Satış Sözleşmesi</a> ve <a href="/sozlesmeler.html" target="_blank" className="text-accent-gold hover:underline">Ön Bilgilendirme Formu</a>'nu okudum, onaylıyorum. (Cayma hakkı istisnalarını kabul ediyorum).</>) : (<>{lang === 'ar' ? 'لقد قرأت ووافقت على' : 'I have read and agree to the'} <a href="/sozlesmeler.html" target="_blank" className="text-accent-gold hover:underline">{lang === 'ar' ? 'عقد البيع عن بُعد' : 'Distance Sales Agreement'}</a> {lang === 'ar' ? 'و' : 'and'} <a href="/sozlesmeler.html" target="_blank" className="text-accent-gold hover:underline">{lang === 'ar' ? 'نموذج المعلومات المسبقة' : 'Preliminary Information Form'}</a>.</>)}
+                        {isMk ? t("", "I have read and agree to the terms of sale and cash on delivery.", "", "Ги прочитав и ги прифаќам условите за продажба и плаќање при достава.", "I kam lexuar dhe i pranoj kushtet e shitjes dhe pagesën në dorëzim.") : lang === 'tr' ? (<><a href="/sozlesmeler.html" target="_blank" className="text-accent-gold hover:underline">Mesafeli Satış Sözleşmesi</a> ve <a href="/sozlesmeler.html" target="_blank" className="text-accent-gold hover:underline">Ön Bilgilendirme Formu</a>'nu okudum, onaylıyorum. (Cayma hakkı istisnalarını kabul ediyorum).</>) : (<>{lang === 'ar' ? 'لقد قرأت ووافقت على' : 'I have read and agree to the'} <a href="/sozlesmeler.html" target="_blank" className="text-accent-gold hover:underline">{lang === 'ar' ? 'عقد البيع عن بُعد' : 'Distance Sales Agreement'}</a> {lang === 'ar' ? 'و' : 'and'} <a href="/sozlesmeler.html" target="_blank" className="text-accent-gold hover:underline">{lang === 'ar' ? 'نموذج المعلومات المسبقة' : 'Preliminary Information Form'}</a>.</>)}
                       </span>
                     </label>
                   </div>
@@ -849,7 +931,7 @@ export default function CartPage() {
                       disabled={isSubmitting}
                       className="w-full bg-accent-gold text-background py-4 uppercase tracking-widest text-sm font-medium rounded-lg hover:bg-accent-gold/90 transition-colors disabled:opacity-50"
                     >
-                      {isSubmitting ? t("Hazırlanıyor...", "Processing...", "جارٍ التحضير...") : isForeign ? t(`Siparişi Tamamla (${total} TL)`, `Place Order (${money(total)})`, `إتمام الطلب (${money(total)})`) : paymentMethod === 'transfer' ? t(`Siparişi Tamamla (${total} TL)`, `Place Order (${total} TL)`, `إتمام الطلب (${total} ليرة)`) : t(`Ödemeye Geç (${total} TL)`, `Proceed to Payment (${money(total)})`, `المتابعة إلى الدفع (${money(total)})`)}
+                      {isSubmitting ? t("Hazırlanıyor...", "Processing...", "جارٍ التحضير...", "Се подготвува...", "Po përgatitet...") : isMk ? t("", `Place Order (${money(total)})`, "", `Заврши нарачка (${money(total)})`, `Përfundo porosinë (${money(total)})`) : isForeign ? t(`Siparişi Tamamla (${total} TL)`, `Place Order (${money(total)})`, `إتمام الطلب (${money(total)})`) : paymentMethod === 'transfer' ? t(`Siparişi Tamamla (${total} TL)`, `Place Order (${total} TL)`, `إتمام الطلب (${total} ليرة)`) : t(`Ödemeye Geç (${total} TL)`, `Proceed to Payment (${money(total)})`, `المتابعة إلى الدفع (${money(total)})`)}
                     </button>
                   </div>
                 </form>
