@@ -49,3 +49,11 @@ export const SITE: SiteConfig = resolveSiteConfig(
 export function isTrIntegrationOn(): boolean {
   return SITE.trIntegrations
 }
+
+export const LANG_LABELS: Record<Lang, string> = {
+  tr: 'Türkçe',
+  en: 'English',
+  ar: 'العربية',
+  mk: 'Македонски',
+  sq: 'Shqip',
+}

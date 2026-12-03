@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import Script from 'next/script'
+import { SITE } from '@/lib/siteMode'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
@@ -121,21 +122,27 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="tr" className="scroll-smooth" suppressHydrationWarning>
+    <html lang={SITE.defaultLang} className="scroll-smooth" suppressHydrationWarning>
       <body className={`${inter.className} bg-background text-foreground antialiased selection:bg-accent-gold/30 selection:text-accent-gold overflow-x-hidden w-full`} suppressHydrationWarning>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
-        />
+        {SITE.mode === 'tr' && (
+          <>
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+            />
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+            />
+          </>
+        )}
         {/* Google Tag Manager — strategy="beforeInteractive" Next.js'e bunu
             sunucudan gelen ilk HTML'in <head>'ine, sayfadaki başka hiçbir
             script'ten önce enjekte etmesini söyler (JSX'te nereye yazılırsa
             yazılsın Next.js otomatik olarak <head>'e taşır — GTM'in "mümkün
             olan en üst konum" talimatının Next.js App Router karşılığı). */}
+        {SITE.mode === 'tr' && (
+          <>
         <Script id="gtm-init" strategy="beforeInteractive">
           {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
           new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -164,6 +171,8 @@ export default function RootLayout({
             gtag('config', '${GA_MEASUREMENT_ID}');
           `}
         </Script>
+          </>
+        )}
         <LocaleProvider>
         <DealerProvider>
         <CartProvider>

@@ -11,6 +11,7 @@ import LanguageSwitcher from '@/components/layout/LanguageSwitcher'
 import { useCart } from '@/contexts/CartContext'
 import { useDealer } from '@/contexts/DealerContext'
 import { useT, useLang } from '@/lib/i18n'
+import { SITE, LANG_LABELS } from '@/lib/siteMode'
 import { useSwitchLang } from '@/lib/useSwitchLang'
 
 const KURUMSAL_TEXTS = {
@@ -229,11 +230,12 @@ export default function Navbar() {
 
           <div className="mt-auto pt-12 flex flex-col gap-4">
             <div className="flex items-center gap-4 text-sm text-foreground/60">
-              <button onClick={() => switchLang('tr')} className={`hover:text-accent-gold transition-colors ${lang === 'tr' ? 'text-accent-gold' : ''}`}>Türkçe</button>
-              <span className="text-foreground/20">/</span>
-              <button onClick={() => switchLang('en')} className={`hover:text-accent-gold transition-colors ${lang === 'en' ? 'text-accent-gold' : ''}`}>English</button>
-              <span className="text-foreground/20">/</span>
-              <button onClick={() => switchLang('ar')} className={`hover:text-accent-gold transition-colors ${lang === 'ar' ? 'text-accent-gold' : ''}`}>العربية</button>
+              {SITE.langs.map((code, i) => (
+                <span key={code} className="flex items-center gap-4">
+                  {i > 0 && <span className="text-foreground/20">/</span>}
+                  <button onClick={() => switchLang(code)} className={`hover:text-accent-gold transition-colors ${lang === code ? 'text-accent-gold' : ''}`}>{LANG_LABELS[code]}</button>
+                </span>
+              ))}
             </div>
           </div>
         </motion.div>

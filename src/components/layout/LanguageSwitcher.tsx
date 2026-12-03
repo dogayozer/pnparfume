@@ -3,13 +3,10 @@
 import { useState, useRef, useEffect } from 'react'
 import { Globe } from 'lucide-react'
 import { useLang } from '@/lib/i18n'
+import { SITE, LANG_LABELS } from '@/lib/siteMode'
 import { useSwitchLang } from '@/lib/useSwitchLang'
 
-const LANGUAGES = [
-  { code: 'tr', label: 'Türkçe' },
-  { code: 'en', label: 'English' },
-  { code: 'ar', label: 'العربية' },
-] as const
+const LANGUAGES = SITE.langs.map(code => ({ code, label: LANG_LABELS[code] }))
 
 export default function LanguageSwitcher() {
   const [open, setOpen] = useState(false)
