@@ -36,3 +36,22 @@ export function trToLang(pathname: string, lang: Lang3): string | null {
   }
   return null
 }
+
+// Makedonya sitesi (mk modu): [tr, mk, sq]. Dijital bayilik bayilik sayfasına bağlanır.
+const PAIRS_MK: [string, string, string][] = [
+  ['/kurumsal/bayilik', '/mk/dealership', '/sq/dealership'],
+  ['/kurumsal/distributorluk', '/mk/distributor', '/sq/distributor'],
+  ['/kurumsal/iletisim', '/mk/contact', '/sq/contact'],
+  ['/kurumsal/kurumsal-kimlik', '/mk/about', '/sq/about'],
+]
+
+/** Türkçe bir kurumsal sayfanın /mk veya /sq karşılığı (yoksa null). */
+export function trToMkSq(pathname: string, lang: 'mk' | 'sq'): string | null {
+  const p = norm(pathname)
+  const idx = lang === 'mk' ? 1 : 2
+  if (p === '/kurumsal/bayilik/dijital') return PAIRS_MK[0][idx]
+  for (const pair of PAIRS_MK) {
+    if (pair[0] === p) return pair[idx]
+  }
+  return null
+}

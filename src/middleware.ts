@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { trToLang } from '@/lib/pagePairs'
+import { trToLang, trToMkSq } from '@/lib/pagePairs'
+import { decideLang } from '@/lib/langPolicy'
+import { SITE } from '@/lib/siteMode'
 
 // Dil: mağaza adresleri değişmez, dil "pn_lang" çerezi ile seçilir (tr | en | ar).
 // Çerez yoksa ve ziyaretçi Türkiye dışındaysa (Vercel'in x-vercel-ip-country başlığı)
@@ -10,8 +12,6 @@ import { trToLang } from '@/lib/pagePairs'
 // Arama motoru botlarına dokunulmaz (Türkçe içerik indekslenmeye devam eder).
 // Yerelde (Vercel dışı) ülke başlığı gelmez: varsayılan Türkçe kalır.
 const LANG_COOKIE = 'pn_lang'
-const LANGS = ['tr', 'en', 'ar'] as const
-type L = (typeof LANGS)[number]
 
 export function middleware(request: NextRequest) {
   const userAgent = request.headers.get('user-agent') || ''
@@ -21,15 +21,16 @@ export function middleware(request: NextRequest) {
 
   const cookieLang = request.cookies.get(LANG_COOKIE)?.value
   const country = request.headers.get('x-vercel-ip-country')
-  const hasCookie = !!cookieLang && (LANGS as readonly string[]).includes(cookieLang)
-  const lang: L = hasCookie ? (cookieLang as L) : country && country !== 'TR' ? 'en' : 'tr'
+  const { lang, setCookie } = decideLang({ cookie: cookieLang, country, site: SITE })
 
-  const target = trToLang(request.nextUrl.pathname, lang)
+  const pathname = request.nextUrl.pathname
+  const target =
+    lang === 'mk' || lang === 'sq' ? trToMkSq(pathname, lang) : lang === 'tr' ? null : trToLang(pathname, lang)
   const response = target
     ? NextResponse.redirect(new URL(target, request.url))
     : NextResponse.next()
 
-  if (!hasCookie && lang !== 'tr') {
+  if (setCookie) {
     response.cookies.set(LANG_COOKIE, lang, { maxAge: 60 * 60 * 24 * 365, path: '/', sameSite: 'lax' })
   }
   return response
