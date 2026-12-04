@@ -8,7 +8,7 @@ export async function GET(req: Request) {
   if (!requireAdmin(req)) return new NextResponse('Yetkisiz erişim', { status: 401 })
   const id = new URL(req.url).searchParams.get('id')
   const order = id ? await prisma.order.findUnique({ where: { id }, select: { cargoCompany: true, trackingCode: true } }) : null
-  if (!order || order.cargoCompany !== 'HepsiJET' || !order.trackingCode) {
+  if (!order || order.cargoCompany?.trim().toLowerCase() !== 'hepsijet' || !order.trackingCode) {
     return new NextResponse('Bu sipariş için HepsiJET gönderisi bulunamadı.', { status: 404 })
   }
   try {

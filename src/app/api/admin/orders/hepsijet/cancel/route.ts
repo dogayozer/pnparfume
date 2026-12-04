@@ -9,7 +9,7 @@ export async function POST(req: Request) {
     if (!requireAdmin(req)) return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
     const { id } = await req.json()
     const order = await prisma.order.findUnique({ where: { id } })
-    if (!order || order.cargoCompany !== 'HepsiJET' || !order.trackingCode) {
+    if (!order || order.cargoCompany?.trim().toLowerCase() !== 'hepsijet' || !order.trackingCode) {
       return NextResponse.json({ error: 'Bu sipariş için HepsiJET gönderisi bulunamadı.' }, { status: 404 })
     }
     if (order.status === 'shipped' || order.status === 'delivered') {

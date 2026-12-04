@@ -10,7 +10,7 @@ import {
   EyeOff, Search, Filter, MapPin, User, Phone, Mail, Calendar, ChevronRight, 
   X, Package, Check, Copy, ArrowRight, ShoppingCart, Award, Gift, 
   CreditCard, Tag, Edit3, ShieldCheck, Key, Lock, History, Info, 
-  CheckSquare, Square, Bell, Send, MessageSquare, Calculator, Star, Trash2, Menu, Landmark, ShoppingBag
+  CheckSquare, Square, Bell, Send, MessageSquare, Calculator, Star, Trash2, Menu, Landmark, ShoppingBag, Printer
 } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import DealerPricesTab from './DealerPricesTab'
@@ -1966,6 +1966,15 @@ export default function AdminDashboard() {
                                       >
                                         <Eye size={16} />
                                       </button>
+                                      {o.cargoCompany?.trim().toLowerCase() === 'hepsijet' && o.trackingCode && (
+                                        <button
+                                          onClick={() => openHepsijetLabel(o)}
+                                          className="p-1.5 text-gray-500 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-colors border border-gray-200"
+                                          title="HepsiJET Etiketi Yazdır"
+                                        >
+                                          <Printer size={16} />
+                                        </button>
+                                      )}
                                       <button
                                         onClick={() => handleDeleteOrder(o)}
                                         disabled={savingId === `del_order_${o.id}`}
@@ -4014,7 +4023,7 @@ export default function AdminDashboard() {
                     </button>
 
                     {/* HepsiJET entegrasyonu */}
-                    {selectedOrder.cargoCompany === 'HepsiJET' && selectedOrder.trackingCode ? (
+                    {selectedOrder.cargoCompany?.trim().toLowerCase() === 'hepsijet' && selectedOrder.trackingCode ? (
                       <div className="mt-3 grid grid-cols-3 gap-2">
                         <button onClick={() => openHepsijetLabel(selectedOrder)} className="bg-white border border-orange-300 text-orange-700 hover:bg-orange-50 font-medium py-2 rounded-xl text-[11px]">Etiket (PDF)</button>
                         <button onClick={() => checkHepsijetStatus(selectedOrder)} className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium py-2 rounded-xl text-[11px]">Durum Sorgula</button>
