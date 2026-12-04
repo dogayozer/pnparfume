@@ -86,6 +86,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/kesfet',
     '/koleksiyonlar/kolonya-ve-kitler',
     ...COLLECTIONS.map((c) => `/koleksiyonlar/${c.slug}`),
+    '/kurumsal/fason-parfum-uretimi',
     '/kurumsal/girisimcilere-ozel',
     '/kurumsal/iletisim',
     '/kurumsal/kurumsal-kimlik',

@@ -12,6 +12,7 @@ export default function KurumsalLayout({ children }: { children: React.ReactNode
 
   const links = [
     { href: '/kurumsal/markalarimiz', label: 'Markalarımız' },
+    { href: '/kurumsal/fason-parfum-uretimi', label: 'Fason Parfüm Üretimi' },
     { href: '/kurumsal/girisimcilere-ozel', label: 'Girişimcilere Özel' },
     { href: '/kurumsal/bayilik', label: 'Bayilik' },
     { href: '/kurumsal/bayilik/dijital', label: 'Dijital Bayilik' },
