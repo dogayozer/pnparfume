@@ -21,6 +21,9 @@ const genId = () => `${Date.now()}-${msgIdCounter++}`
 // atlanıyor ve akış doğrudan kapanıyor.
 const REFINEMENT_MIN_RESULTS = 3
 
+// Müşteriye gösterilen kod: standart ürünler "PN M 12", Pien/Creative ürünler kendi adıyla.
+const displayCode = (sku: string) => (/^pien\s/i.test(sku) || sku.startsWith('CS-')) ? sku : `PN ${sku}`
+
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false)
   const [messages, setMessages] = useState<any[]>([])
@@ -57,7 +60,7 @@ export default function ChatWidget() {
   const handleAddToCart = (prod: any) => {
     addToCart({
       sku: prod.sku,
-      name: `PN ${prod.sku}`,
+      name: displayCode(prod.sku),
       price: prod.price || 850,
       quantity: 1
     })
@@ -120,13 +123,13 @@ export default function ChatWidget() {
 
     if (step === 'did_you_mean') {
       const suggestionMsg = messages.find(m => m.step === 'did_you_mean')
-      if (value === 'Evet' && suggestionMsg?.suggestion) {
+      if (value === 'Evet' && suggestionMsg?.sku) {
         setFlowMode('similar')
         // Kısa bir "aranıyor" anı — gerçek bir gecikme değil, arka planda sonuç
         // zaten kendi kataloğumuzdan LLM'siz geliyor, sadece kullanıcıya bir
         // arama hissi veriyor.
         setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: 'Kütüphanemizde koku profilini arıyorum...' }])
-        setTimeout(() => handleSubmit(undefined, suggestionMsg.suggestion, 'Evet, doğru.', suggestionMsg.language, true), 800)
+        setTimeout(() => handleSubmit(undefined, suggestionMsg.sku, 'Evet, doğru.', suggestionMsg.language, suggestionMsg.sku), 800)
       } else {
         setFlowMode('initial')
         setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: 'Anladım. Rica etsem aradığınızı biraz daha detaylı tarif edebilir misiniz?' }])
@@ -139,14 +142,31 @@ export default function ChatWidget() {
     // seçenek olarak sunuyoruz (bkz. api/similar-match/route.ts findSiblingMatches).
     if (step === 'did_you_mean_multi') {
       const suggestionMsg = messages.find(m => m.step === 'did_you_mean_multi')
-      const candidate = suggestionMsg?.candidates?.find((c: any) => `PN ${c.sku}` === value)
+      const candidate = suggestionMsg?.candidates?.find((c: any) => displayCode(c.sku) === value)
       if (candidate) {
         setFlowMode('similar')
         setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: 'Kütüphanemizde koku profilini arıyorum...' }])
-        setTimeout(() => handleSubmit(undefined, candidate.suggestion, `PN ${candidate.sku}, doğru.`, suggestionMsg.language, true), 800)
+        setTimeout(() => handleSubmit(undefined, candidate.sku, `${displayCode(candidate.sku)}, doğru.`, suggestionMsg.language, candidate.sku), 800)
       } else {
         setFlowMode('initial')
         setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: 'Anladım. Rica etsem aradığınızı biraz daha detaylı tarif edebilir misiniz?' }])
+      }
+      return
+    }
+
+    // Koku profili sonrası "bağlantıyı paylaşayım mı?" — Evet → ürün sayfası bağlantılı kartlar.
+    if (step === 'share_link') {
+      const profileMsg = messages.find(m => m.step === 'share_link')
+      setFlowMode('initial')
+      if (value === 'Evet' && profileMsg?.products?.length) {
+        setMessages(prev => [...prev, {
+          id: genId(),
+          role: 'assistant',
+          content: 'İşte ürün sayfası bağlantıları:',
+          toolResults: [{ toolName: 'searchProducts', result: profileMsg.products }]
+        }])
+      } else {
+        setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: 'Tamam. Başka bir koku sormak ya da öneri almak isterseniz buradayım.' }])
       }
       return
     }
@@ -293,7 +313,7 @@ export default function ChatWidget() {
     }
   }
 
-  const handleSubmit = async (e?: React.FormEvent, customInput?: string, displayOverride?: string, langOverride?: string, confirmed?: boolean) => {
+  const handleSubmit = async (e?: React.FormEvent, customInput?: string, displayOverride?: string, langOverride?: string, confirmedSku?: string) => {
     if (e) e.preventDefault()
 
     const textToSend = customInput || input
@@ -336,9 +356,9 @@ export default function ChatWidget() {
     // olabilir (displayOverride) — müşteriye marka adı asla gösterilmez (telif kuralı).
     const sentMessageId = genId()
     const newMessages = [...messages, { id: sentMessageId, role: 'user', content: textToSend }]
-    setMessages(displayOverride
-      ? [...messages, { id: sentMessageId, role: 'user', content: displayOverride }]
-      : newMessages)
+    // prev kullanılır: `messages` closure'ı bayat olabiliyor (onay sonrası setTimeout ile
+    // çağrılıyor) ve eski mesajların seçeneklerini (Evet/Hayır) geri getiriyordu.
+    setMessages(prev => [...prev, { id: sentMessageId, role: 'user', content: displayOverride || textToSend }])
     if (!customInput) setInput('')
     setIsLoading(true)
     
@@ -354,9 +374,13 @@ export default function ChatWidget() {
     } catch { /* localStorage okunamadı, anonim devam et */ }
 
     try {
-      const endpoint = targetFlowMode === 'chat' ? '/api/chat' : '/api/similar-match'
+      // "Benzer Bir Koku" metni önce n8n Aura'ya (/api/chat) gider; n8n yanıt vermezse
+      // (fallback: 'similar') eski sabit akışa (/api/similar-match) düşülür. Aday/onay
+      // adımları (confirmedSku) doğrudan sabit akışa gider.
+      const n8nFirst = targetFlowMode === 'similar' && !confirmedSku
+      let endpoint = (targetFlowMode === 'chat' || n8nFirst) ? '/api/chat' : '/api/similar-match'
 
-      const res = await fetch(endpoint, {
+      const doFetch = (ep: string) => fetch(ep, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -374,16 +398,28 @@ export default function ChatWidget() {
           // metin mi? Bu ayrım olmadan backend ikisini de aynı fast-path kısayoluyla
           // (doğrudan sonuç) işler — bu da ilk yazımda "kardeş ürün" olasılığını hiç
           // sormadan atlar (bkz. api/similar-match/route.ts).
-          confirmed: !!confirmed
+          confirmedSku: confirmedSku || null,
+          similar: ep === '/api/chat' && n8nFirst
         })
       })
+
+      let res = await doFetch(endpoint)
+      let chatRaw: string | null = null
+      if (endpoint === '/api/chat') {
+        chatRaw = await res.text()
+        if (n8nFirst && chatRaw.includes('"fallback":"similar"')) {
+          endpoint = '/api/similar-match'
+          chatRaw = null
+          res = await doFetch(endpoint)
+        }
+      }
 
       if (endpoint === '/api/chat') {
         // /api/chat standart JSON değil, NDJSON (satır başına bir JSON nesnesi) akışı
         // döner: {"type":"token","value":...} satırları ve son olarak
         // {"type":"done","toolResults":[...]}. Tek seferde JSON.parse etmeye çalışmak
         // (aşağıdaki similar-match dalındaki gibi) burada her zaman başarısız olur.
-        const rawText = await res.text()
+        const rawText = chatRaw ?? ''
         let assembledText = ''
         let toolResults: any[] = []
         for (const line of rawText.split('\n')) {
@@ -420,16 +456,26 @@ export default function ChatWidget() {
             content: data.text,
             options: ['Evet', 'Hayır'],
             step: 'did_you_mean',
-            suggestion: data.suggestion,
+            sku: data.sku,
             language: data.language
           }
           setMessages(prev => [...prev, assistantMessage])
+        } else if (data.type === 'scent_profile') {
+          setMessages(prev => [...prev, {
+            id: genId(),
+            role: 'wizard',
+            content: data.text,
+            multiline: true,
+            options: ['Evet', 'Hayır'],
+            step: 'share_link',
+            products: data.products || []
+          }])
         } else if (data.type === 'did_you_mean_multi' && Array.isArray(data.candidates)) {
           const assistantMessage = {
             id: genId(),
             role: 'wizard',
             content: data.text,
-            options: [...data.candidates.map((c: any) => `PN ${c.sku}`), 'Hiçbiri / Farklı bir koku'],
+            options: [...data.candidates.map((c: any) => displayCode(c.sku)), 'Hiçbiri / Farklı bir koku'],
             step: 'did_you_mean_multi',
             candidates: data.candidates,
             language: data.language
@@ -558,7 +604,7 @@ export default function ChatWidget() {
                              )}
                           </p>
                        ) : (
-                          <p className="mb-2">{m.content}</p>
+                          <p className={`mb-2 ${m.multiline ? 'whitespace-pre-line' : ''}`}>{m.content}</p>
                        )
                     )}
                     
@@ -608,7 +654,7 @@ export default function ChatWidget() {
                                       </div>
                                       <div className="min-w-0">
                                         <span className="font-bold text-foreground hover:text-accent-gold transition-colors text-xs truncate block">
-                                          PN {prod.sku}
+                                          {displayCode(prod.sku)}
                                         </span>
                                         <span className="text-[10px] text-foreground/50 truncate block">{prod.mood_tag || prod.fragrance_family?.[0] || 'İmza Koku'}</span>
                                         <span className="text-[11px] font-semibold text-accent-gold block">{prod.price || 850} TL</span>

@@ -46,7 +46,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const { messages, userId } = await req.json()
+    const { messages, userId, similar } = await req.json()
 
     // 1. Fetch AI Config from DB with timing
     const tConfigStart = Date.now()
@@ -122,11 +122,40 @@ export async function POST(req: Request) {
               .replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s).,!?:;]|$)/g, '$1$2')
               .trim()
             if (answer) {
+              // n8n eşleşen ürünleri { sku, code, series, url } olarak döner. Kart içeriği (görsel,
+              // fiyat, notalar) ve bağlantı SKU'dan BURADA, veritabanından üretilir; n8n'in
+              // yazdığı url'ye güvenilmez. original_name (marka adı) hiçbir zaman istemciye gitmez.
+              const n8nSkus: string[] = Array.isArray(data?.products)
+                ? [...new Set(data.products.map((x: any) => (typeof x?.sku === 'string' ? x.sku.trim() : '')).filter(Boolean))].slice(0, 8) as string[]
+                : []
+              let toolResults: any[] = []
+              if (n8nSkus.length > 0) {
+                const rows = await prisma.product.findMany({
+                  where: { sku: { in: n8nSkus }, publish_status: { not: 'DRAFT' } },
+                  select: {
+                    sku: true, gender: true, fragrance_family: true, top_notes: true, heart_notes: true, base_notes: true,
+                    mood_tag: true, base_cost: true,
+                    marketplaceListings: { where: { platform: 'trendyol' }, select: { images: true, price: true } }
+                  }
+                })
+                const cards = n8nSkus
+                  .map(sku => rows.find(r => r.sku === sku))
+                  .filter(Boolean)
+                  .map(r => {
+                    const l = r.marketplaceListings?.[0]
+                    return {
+                      sku: r.sku, gender: r.gender, fragrance_family: r.fragrance_family,
+                      top_notes: r.top_notes, heart_notes: r.heart_notes, base_notes: r.base_notes,
+                      mood_tag: r.mood_tag, price: l?.price || r.base_cost || 850, image: l?.images?.[0] || null
+                    }
+                  })
+                if (cards.length > 0) toolResults = [{ toolName: 'searchProducts', result: cards }]
+              }
               const totalMs = Date.now() - t0
               console.log(`[AURA n8n] ${totalMs}ms | handoff=${!!data?.handoffRequired}`)
               const body =
                 JSON.stringify({ type: 'token', value: answer }) + '\n' +
-                JSON.stringify({ type: 'done', toolResults: [], timing: { configMs, ttftMs: totalMs, totalMs }, source: 'n8n' }) + '\n'
+                JSON.stringify({ type: 'done', toolResults, timing: { configMs, ttftMs: totalMs, totalMs }, source: 'n8n' }) + '\n'
               return new Response(body, {
                 headers: {
                   'Content-Type': 'text/event-stream; charset=utf-8',
@@ -141,6 +170,15 @@ export async function POST(req: Request) {
       } catch (e) {
         console.error('[AURA n8n] hata/zaman aşımı - yerel akışa dönülüyor:', e)
       }
+    }
+
+    // "Benzer Bir Koku" modu n8n'e önce buradan gider. n8n yanıt vermediyse istemciye
+    // sabit-akış (/api/similar-match) yedeğine dönmesi söylenir.
+    if (similar) {
+      return new Response(
+        JSON.stringify({ type: 'done', toolResults: [], fallback: 'similar' }) + '\n',
+        { headers: { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform' } }
+      )
     }
 
     const DEFAULT_SYSTEM_PROMPT = `Sen PN Parfüm'ün Kişisel Koku Uzmanı ve Yapay Zeka Satış Asistanısın. 
