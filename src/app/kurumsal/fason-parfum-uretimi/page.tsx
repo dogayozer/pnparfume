@@ -4,7 +4,8 @@ import {
 } from 'lucide-react'
 import CorporateForm from '../girisimcilere-ozel/CorporateForm'
 
-const URL = 'https://pnparfume.com/kurumsal/fason-parfum-uretimi'
+const PATH = '/kurumsal/fason-parfum-uretimi'
+const URL = `https://pnparfume.com${PATH}`
 
 export const metadata = {
   title: 'Fason Parfüm Üretimi | Kendi Markanla Üretim | PN Parfüm',
@@ -41,6 +42,13 @@ const kimler = [
   'Mevcut kozmetik, giyim veya perakende markasına parfüm hattı eklemek isteyenler',
   'Kendi tesisini kurmadan üretim yaptırmak isteyen e-ticaret satıcıları',
   'Otel, mağaza ve kurumlar için özel markalı koku isteyen şirketler',
+]
+
+const rehberler = [
+  { href: `${PATH}/gerekli-belgeler`, baslik: 'Parfüm üretimi için gerekli belgeler', aciklama: 'ÜTS, sorumlu teknik eleman ve teknik evrak kontrol listesi.' },
+  { href: `${PATH}/imalat-sartlari`, baslik: 'Parfüm imalatı için gerekli şartlar', aciklama: 'Tesis, alkol, hammadde ve ambalaj şartları.' },
+  { href: `${PATH}/maliyet`, baslik: 'Parfüm üretim maliyeti neye göre değişir?', aciklama: 'Maliyet kalemleri ve teklif için hazırlanacak bilgiler.' },
+  { href: `${PATH}/firma-secimi`, baslik: 'Fason parfüm üreticisi nasıl seçilir?', aciklama: 'Karşılaştırma kriterleri ve görüşme soruları.' },
 ]
 
 const faqs = [
@@ -190,6 +198,21 @@ export default function FasonParfumUretimiPage() {
         >
           Teklif Formuna Git
         </a>
+      </section>
+
+      {/* Rehberler */}
+      <section aria-labelledby="rehberler" className="space-y-4">
+        <h2 id="rehberler" className="text-2xl font-light">Fason üretim rehberleri</h2>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {rehberler.map((r) => (
+            <li key={r.href}>
+              <Link href={r.href} className="block rounded-2xl border border-foreground/10 bg-background p-5 transition-colors hover:border-accent-gold/50">
+                <span className="font-medium">{r.baslik}</span>
+                <span className="mt-1 block text-sm text-foreground/60">{r.aciklama}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* SSS */}
