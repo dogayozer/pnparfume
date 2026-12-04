@@ -1966,6 +1966,7 @@ export default function AdminDashboard() {
                                       >
                                         <Eye size={16} />
                                       </button>
+                                      <ParasutPdfButton order={o} adminFetch={adminFetch} showMsg={showMsg} compact />
                                       {o.cargoCompany?.trim().toLowerCase() === 'hepsijet' && o.trackingCode && (
                                         <button
                                           onClick={() => openHepsijetLabel(o)}

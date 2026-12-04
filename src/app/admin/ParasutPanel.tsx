@@ -28,10 +28,11 @@ async function downloadPdf(adminFetch: AdminFetch, url: string, filename: string
 }
 
 // Resmî fatura kesildiyse "PDF" düğmesi (admin).
-export function ParasutPdfButton({ order, adminFetch, showMsg }: {
+export function ParasutPdfButton({ order, adminFetch, showMsg, compact }: {
   order: ParasutOrderFields & { id: string; orderNumber?: string }
   adminFetch: AdminFetch
   showMsg: ShowMsg
+  compact?: boolean
 }) {
   const [busy, setBusy] = useState(false)
   if (!order.parasutIssuedAt) return null
@@ -49,9 +50,12 @@ export function ParasutPdfButton({ order, adminFetch, showMsg }: {
           setBusy(false)
         }
       }}
-      className="mt-2 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50"
+      title={compact ? `Fatura PDF${order.parasutInvoiceNo ? ` (${order.parasutInvoiceNo})` : ''}` : undefined}
+      className={compact
+        ? 'p-1.5 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors border border-emerald-200 disabled:opacity-50'
+        : 'mt-2 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50'}
     >
-      {busy ? 'İndiriliyor...' : `Fatura PDF${order.parasutInvoiceNo ? ` (${order.parasutInvoiceNo})` : ''}`}
+      {compact ? <FileText size={16} /> : busy ? 'İndiriliyor...' : `Fatura PDF${order.parasutInvoiceNo ? ` (${order.parasutInvoiceNo})` : ''}`}
     </button>
   )
 }
