@@ -20,25 +20,25 @@ export const maxDuration = 30
 // yanıtlar şimdilik Türkçe kalıyor çünkü orada dil algılayacak bir LLM çağrısı yok.
 const TEMPLATES: Record<string, { didYouMean: (sku: string) => string, notFound: string, results: (summary: string) => string, confirmed: string }> = {
   tr: {
-    didYouMean: (sku) => `Bahsettiğiniz koku PN ${sku} olabilir mi?`,
+    didYouMean: (sku) => `Bahsettiğiniz koku ${sku} olabilir mi?`,
     notFound: "Maalesef tarif ettiğiniz özelliklerde tam bir benzerlik bulamadım. Katalog sayfamızdan tüm ürünleri inceleyebilirsiniz.",
     results: (s) => `"${s}" arayanlar için kütüphanemizden önerdiklerimiz:`,
     confirmed: `Kütüphanemizdeki en yakın koku(lar):`
   },
   en: {
-    didYouMean: (sku) => `Could you mean PN ${sku}?`,
+    didYouMean: (sku) => `Could you mean ${sku}?`,
     notFound: "We couldn't find a close match for that. Feel free to browse our full catalog.",
     results: (s) => `Our picks from the library for "${s}":`,
     confirmed: `Our closest match(es) from the library:`
   },
   ru: {
-    didYouMean: (sku) => `Возможно, вы имеете в виду PN ${sku}?`,
+    didYouMean: (sku) => `Возможно, вы имеете в виду ${sku}?`,
     notFound: "К сожалению, точного совпадения не нашлось. Посмотрите весь каталог.",
     results: (s) => `Наши рекомендации из библиотеки для «${s}»:`,
     confirmed: `Наш самый близкий вариант из библиотеки:`
   },
   ar: {
-    didYouMean: (sku) => `هل تقصد PN ${sku}؟`,
+    didYouMean: (sku) => `هل تقصد ${sku}؟`,
     notFound: "للأسف لم نجد تطابقًا دقيقًا. يمكنك تصفح الكتالوج الكامل.",
     results: (s) => `توصياتنا من مكتبتنا لـ "${s}":`,
     confirmed: `أقرب توصياتنا من المكتبة:`
@@ -56,7 +56,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json()
-    const { messages, lang, confirmed } = body
+    const { messages, lang, confirmedSku } = body
 
     if (!messages || messages.length === 0) {
       return NextResponse.json({ text: "Mesaj bulunamadı." })
@@ -75,6 +75,10 @@ export async function POST(req: Request) {
         heart_notes: true,
         base_notes: true,
         mood_tag: true,
+        persona_tag: true,
+        season_tag: true,
+        time_of_day_tag: true,
+        occasion_tag: true,
         base_cost: true,
         marketplaceListings: { where: { platform: 'trendyol' }, select: { images: true, price: true } }
       }
@@ -165,6 +169,71 @@ export async function POST(req: Request) {
       return scored.map(x => x.product)
     }
 
+    // Aynı kokunun farklı serilerdeki ürünleri (PN, Pien, Pien Intense, Pien LUX) original_name
+    // ("MARKA MODEL") değerinin aynı olmasıyla gruplanır. original_name müşteriye ASLA dönmez.
+    const seriesRank = (sku: string) => /^pien intense/i.test(sku) ? 2 : /^pien lux/i.test(sku) ? 3 : /^pien\s/i.test(sku) ? 1 : sku.startsWith('CS-') ? 4 : 0
+    const byRank = (a: { sku: string }, b: { sku: string }) => seriesRank(a.sku) - seriesRank(b.sku)
+    const sameScent = (p: (typeof allProducts)[number]) => {
+      const key = p.original_name!.trim().toLowerCase()
+      // Aynı ad + aynı cinsiyet: erkek/kadın versiyonları ayrı kokulardır, karıştırılmaz.
+      return allProducts.filter(q => q.original_name && q.original_name.trim().toLowerCase() === key && q.gender === p.gender).sort(byRank)
+    }
+    // Kardeş adaylar: farklı koku (farklı original_name) olmalı, aynı kokunun seri karşılıkları değil.
+    const pickDistinctSiblings = (top: (typeof allProducts)[number], sibs: (typeof allProducts)[number][]) => {
+      const seen = new Set([top.original_name!.trim().toLowerCase()])
+      const out: (typeof allProducts)[number][] = []
+      for (const s of sibs) {
+        const k = s.original_name!.trim().toLowerCase()
+        if (seen.has(k)) continue
+        seen.add(k)
+        out.push(sameScent(s)[0])
+        if (out.length === 2) break
+      }
+      return out
+    }
+    // Müşteriye gösterilen kod: standart ürünler "PN M 12", Pien/Creative ürünler kendi adıyla.
+    const displayCode = (sku: string) => seriesRank(sku) === 0 ? `PN ${sku}` : sku
+    const seriesNote = (sku: string) => {
+      const r = seriesRank(sku)
+      if (r === 2) return 'Pien Intense serisi: aynı kokunun daha yoğun yorumu.'
+      if (r === 3) return 'Pien LUX serisi: esans oranı yüksek, lüks seri.'
+      if (r === 1) return 'Pien serisi: PN ile aynı koku, Pien şişe ve kutu tasarımıyla.'
+      if (r === 4) return 'Creative özel seri.'
+      return 'PN serisi: standart koleksiyon.'
+    }
+    const usable = (s: string | null | undefined) => (s && !/gizli/i.test(s) ? s : null)
+    const buildScentProfile = (group: (typeof allProducts)[number][]) => {
+      const main = group[0]
+      const lines: string[] = ['Bu koku için kütüphanemizdeki profil:']
+      const notes = [
+        usable(main.top_notes) && `Üst notalar: ${main.top_notes}`,
+        usable(main.heart_notes) && `Orta notalar: ${main.heart_notes}`,
+        usable(main.base_notes) && `Alt notalar: ${main.base_notes}`
+      ].filter(Boolean)
+      if (notes.length) lines.push(notes.join('\n'))
+      const mood = [usable(main.mood_tag), usable(main.persona_tag)].filter(Boolean).join(', ')
+      if (mood) lines.push(`Duygu / karakter: ${mood}`)
+      const use = [usable(main.season_tag), usable(main.time_of_day_tag), usable(main.occasion_tag)].filter(Boolean).join(' / ')
+      if (use) lines.push(`Kullanım ortamı: ${use}`)
+      lines.push('Bizdeki karşılıkları:\n' + group.map(p => `• ${displayCode(p.sku)} — ${seriesNote(p.sku)}`).join('\n'))
+      lines.push('Size bu ürünün bağlantısını paylaşmamı ister misiniz?')
+      return lines.join('\n\n')
+    }
+
+    // ONAY: istemci "Evet" ile ürünün SKU'sunu gönderir (marka/ad değil). Burada profil,
+    // aynı kokunun tüm seri karşılıkları ve bağlantı sorusu döner.
+    if (confirmedSku) {
+      const chosen = allProducts.find(p => p.sku === confirmedSku)
+      if (chosen && chosen.original_name) {
+        const group = sameScent(chosen)
+        return NextResponse.json({
+          type: 'scent_profile',
+          text: buildScentProfile(group),
+          products: group.map(toClientProduct)
+        })
+      }
+    }
+
     // FAST PATH: veritabanındaki original_name ile basit metin eşleşmesi (sıfır LLM/web maliyeti).
     // Not: bu birebir metin eşleşmesi — yazım hatalarını yakalamaz, onu LLM adımı yakalıyor.
     const userMsgLower = lastUserMessage.toLowerCase().trim()
@@ -179,37 +248,18 @@ export async function POST(req: Request) {
     }
 
     if (fastMatches.length > 0 && userMsgLower.length > 3) {
+      // Müşteri yazdığında önce onay isteriz (ad tesadüfen birebir denk gelmiş olabilir);
+      // onay SKU ile gelir (confirmedSku, yukarıda). Sunucudan istemciye original_name
+      // (marka adı) HİÇ gönderilmez — yalnız SKU.
       const exactMatch = fastMatches.find(p => p.original_name!.toLowerCase() === userMsgLower)
-
-      // Kullanıcı "Evet" deyip önerilen ismi (suggestion) geri gönderdiyse — bu,
-      // frontend'in `confirmed: true` ile işaretlediği bir RESUBMIT (bkz.
-      // ChatWidget.tsx handleWizardSelect). Bu durumda onay sormadan doğrudan
-      // sonucu ver. `confirmed` işaretlenmemişse (kullanıcının kendi yazdığı ilk
-      // mesaj, original_name'e TESADÜFEN birebir denk gelmiş olabilir — örn.
-      // "Armani you") direkt sonuca atlamıyoruz, aşağıdaki onay/kardeş-ürün
-      // akışına devam ediyoruz.
-      if (exactMatch && confirmed) {
-        // "Evet" onayı burada bir önceki (LLM'li) cevabın dilini `lang` ile geri
-        // taşıyor — aksi halde İngilizce/Rusça/Arapça bir onaydan sonra sonuç
-        // her zaman Türkçe dönerdi (LLM'siz bu adımda dil algılama yok).
-        const ordered = [exactMatch, ...fastMatches.filter(p => p.sku !== exactMatch.sku)]
-        return NextResponse.json({
-          text: getTemplate(lang).confirmed,
-          products: ordered.slice(0, 3).map(toClientProduct)
-        })
-      }
-
-      // İlk kez eşleşti — sonucu göstermeden önce onay iste. Ama önce, sorgudaki
-      // anlamlı bir kelimeyi paylaşan başka (farklı isimli) bir ürün var mı diye
-      // bak — varsa tek taraflı varsaymak yerine ikisini de seçenek olarak sun.
-      const top = exactMatch || fastMatches[0]
-      const siblings = findSiblingMatches(top.sku, tokenize(lastUserMessage)).slice(0, 2)
+      const top = sameScent(exactMatch || fastMatches[0])[0]
+      const siblings = pickDistinctSiblings(top, findSiblingMatches(top.sku, tokenize(lastUserMessage)))
 
       if (siblings.length > 0) {
         const candidates = [top, ...siblings]
         return NextResponse.json({
           type: 'did_you_mean_multi',
-          candidates: candidates.map(c => ({ sku: c.sku, suggestion: c.original_name, gender: c.gender })),
+          candidates: candidates.map(c => ({ sku: c.sku, gender: c.gender })),
           text: `Bahsettiğiniz koku bunlardan biri olabilir mi?`,
           products: []
         })
@@ -217,8 +267,8 @@ export async function POST(req: Request) {
 
       return NextResponse.json({
         type: 'did_you_mean',
-        suggestion: top.original_name,
-        text: `Bahsettiğiniz koku PN ${top.sku} olabilir mi?`,
+        sku: top.sku,
+        text: `Bahsettiğiniz koku ${displayCode(top.sku)} olabilir mi?`,
         products: []
       })
     }
@@ -248,14 +298,14 @@ export async function POST(req: Request) {
     if (intent.brand) {
       const brandMatches = findBrandMatches(intent.brand, true)
       if (brandMatches.length > 0) {
-        const top = brandMatches[0]
-        const siblings = findSiblingMatches(top.sku, tokenize(intent.brand)).slice(0, 2)
+        const top = sameScent(brandMatches[0])[0]
+        const siblings = pickDistinctSiblings(top, findSiblingMatches(top.sku, tokenize(intent.brand)))
 
         if (siblings.length > 0) {
           const candidates = [top, ...siblings]
           return NextResponse.json({
             type: 'did_you_mean_multi',
-            candidates: candidates.map(c => ({ sku: c.sku, suggestion: c.original_name, gender: c.gender })),
+            candidates: candidates.map(c => ({ sku: c.sku, gender: c.gender })),
             language: intent.language,
             text: `Bahsettiğiniz koku bunlardan biri olabilir mi?`,
             products: []
@@ -264,9 +314,9 @@ export async function POST(req: Request) {
 
         return NextResponse.json({
           type: 'did_you_mean',
-          suggestion: top.original_name,
+          sku: top.sku,
           language: intent.language,
-          text: t.didYouMean(top.sku),
+          text: t.didYouMean(displayCode(top.sku)),
           products: []
         })
       }
