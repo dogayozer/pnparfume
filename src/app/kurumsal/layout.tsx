@@ -17,6 +17,7 @@ export default function KurumsalLayout({ children }: { children: React.ReactNode
     { href: '/kurumsal/bayilik', label: 'Bayilik' },
     { href: '/kurumsal/bayilik/dijital', label: 'Dijital Bayilik' },
     { href: '/kurumsal/distributorluk', label: 'Distribütörlük' },
+    { href: '/kurumsal/bayi-katalogu', label: 'Bayi Kataloğu' },
     { href: '/kurumsal/kurumsal-kimlik', label: 'Kurumsal Kimlik' },
     { href: '/kurumsal/iletisim', label: 'İletişim' }
   ]

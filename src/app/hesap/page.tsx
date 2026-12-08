@@ -232,7 +232,7 @@ function AccountPageInner() {
               </div>
               
               <div className="flex justify-start">
-                <a href="#" className="text-xs underline text-foreground/60 hover:text-accent-rose transition-colors">{t("Şifreni mi unuttun?", "Forgot your password?", "هل نسيت كلمة المرور؟")}</a>
+                <a href="/hesap/sifre" className="text-xs underline text-foreground/60 hover:text-accent-rose transition-colors">{t("Şifreni mi unuttun?", "Forgot your password?", "هل نسيت كلمة المرور؟")}</a>
               </div>
               
               <div className="pt-6 mt-auto">

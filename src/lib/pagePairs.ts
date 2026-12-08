@@ -10,6 +10,8 @@ const PAIRS: [string, string, string][] = [
   ['/kurumsal/distributorluk', '/en/distributor', '/ar/distributor'],
   ['/kurumsal/kurumsal-kimlik', '/en/about', '/ar/about'],
   ['/kurumsal/iletisim', '/en/contact', '/ar/contact'],
+  // Arapça katalog yok: İngilizce sayfaya gider.
+  ['/kurumsal/bayi-katalogu', '/en/catalogue', '/en/catalogue'],
   ['/kendi-parfum-markani-yarat', '/en/private-label', '/ar/private-label'],
   ['/kurumsal/distributorluk', '/en/wholesale', '/ar/wholesale'],
 ]

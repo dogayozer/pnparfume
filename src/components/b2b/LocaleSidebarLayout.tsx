@@ -19,6 +19,7 @@ const COPY = {
       ['/en/dealership', 'Dealership'],
       ['/en/distributor', 'Distributor'],
       ['/en/wholesale', 'Wholesale'],
+      ['/en/catalogue', 'Catalogue'],
       ['/en/about', 'About'],
       ['/en/contact', 'Contact'],
     ],
