@@ -31,8 +31,8 @@ export const BRANDS = {
       {
         name: 'Pien Intense',
         tag: 'Yoğun • Günlük',
-        chips: ['%20 daha fazla esans', 'Özel tasarım kokular'],
-        text: '%20 daha fazla esans oranına sahip, özel tasarlanmış kokulardan oluşan; ekonomik ve günlük kullanım için tasarlanmış bir ürün serisi.',
+        chips: ['%25 1. kalite esans', 'Maserasyonu tamamlanmış', 'Özel tasarım kokular'],
+        text: '%25 oranında 1. kalite esansla harmanlanmış, maserasyonu tamamlanmış, özel tasarım kokulardan oluşan; ekonomik ve günlük kullanım için tasarlanmış bir ürün serisi.',
         alt: 'Siyah Pien Intense parfüm şişesi, yağmurlu gece şehir ışıklarında',
       },
       {
@@ -83,8 +83,8 @@ export const BRANDS = {
       {
         name: 'Pien Intense',
         tag: 'Intense • Everyday',
-        chips: ['20% more fragrance', 'Specially designed scents'],
-        text: 'An affordable everyday line made of specially designed scents with a 20% higher fragrance concentration.',
+        chips: ['25% first-grade essence', 'Fully macerated', 'Specially designed scents'],
+        text: 'An affordable everyday line of specially designed scents, blended with 25% first-grade essence and fully macerated.',
         alt: 'Black Pien Intense perfume bottle in the rain against night city lights',
       },
       {
@@ -135,8 +135,8 @@ export const BRANDS = {
       {
         name: 'Pien Intense',
         tag: 'مكثّف • يومي',
-        chips: ['تركيز عطري أعلى بنسبة 20%', 'عطور بتصميم خاص'],
-        text: 'سلسلة اقتصادية للاستخدام اليومي، تضم عطورًا مصممة خصيصًا بتركيز عطري أعلى بنسبة 20%.',
+        chips: ['25% زيت عطري من الدرجة الأولى', 'مكتمل التعتيق', 'عطور بتصميم خاص'],
+        text: 'سلسلة اقتصادية للاستخدام اليومي، تضم عطورًا مصممة خصيصًا، ممزوجة بنسبة 25% من الزيت العطري من الدرجة الأولى ومكتملة التعتيق.',
         alt: 'زجاجة Pien Intense سوداء تحت المطر وأضواء المدينة ليلًا',
       },
       {

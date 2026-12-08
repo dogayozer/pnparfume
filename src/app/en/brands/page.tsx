@@ -37,7 +37,7 @@ const faqs = [
   },
   {
     q: 'What is the difference between Pien Series and Pien Intense?',
-    a: 'Pien Series is an affordable everyday line with a 20% fragrance concentration. Pien Intense is also an affordable everyday line, made of specially designed scents with a 20% higher fragrance concentration.',
+    a: 'Pien Series is an affordable everyday line with a 20% fragrance concentration. Pien Intense is also an affordable everyday line of specially designed scents, blended with 25% first-grade essence and fully macerated.',
   },
   {
     q: 'What size is Pien Luxury and what makes it special?',

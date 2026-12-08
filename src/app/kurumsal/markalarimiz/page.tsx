@@ -32,7 +32,7 @@ const faqs = [
   },
   {
     q: 'Pien Serisi ile Pien Intense arasındaki fark nedir?',
-    a: 'Pien Serisi, günlük kullanım için tasarlanmış ekonomik ve %20 esans oranına sahip bir seridir. Pien Intense ise %20 daha fazla esans oranına sahip, özel tasarlanmış kokulardan oluşan, yine ekonomik ve günlük kullanıma yönelik bir seridir.',
+    a: 'Pien Serisi, günlük kullanım için tasarlanmış ekonomik ve %20 esans oranına sahip bir seridir. Pien Intense ise %25 oranında 1. kalite esansla harmanlanmış, maserasyonu tamamlanmış, özel tasarım kokulardan oluşan, yine ekonomik ve günlük kullanıma yönelik bir seridir.',
   },
   {
     q: 'Pien Luxury hangi hacimde ve nasıl bir seri?',
