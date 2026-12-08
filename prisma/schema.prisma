@@ -500,3 +500,22 @@ model ParasutAuth {
   lastError        String?
   updatedAt        DateTime  @updatedAt
 }
+
+// Fiyatlı katalog başvuruları. Müşteri hesabı ancak maildeki aktivasyon bağlantısıyla açılır.
+// Canlıya prisma/sql/2026-12-08-dealer-application.sql ile eklenir (db push KULLANILMAZ).
+model DealerApplication {
+  id          String    @id @default(cuid())
+  name        String
+  phone       String
+  email       String
+  address     String
+  country     String
+  sector      String
+  type        String // satis_noktasi | bayi | distributor
+  about       String
+  activatedAt DateTime?
+  customerId  String?
+  createdAt   DateTime  @default(now())
+
+  @@index([email, createdAt])
+}

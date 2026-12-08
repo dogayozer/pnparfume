@@ -30,9 +30,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'E-posta ve şifre zorunludur.' }, { status: 400 })
     }
 
+    // Katalog aktivasyonuyla açılan hesaplar küçük harfle kayıtlı: tam eşleşme yoksa harf büyüklüğüne bakılmaz.
     const user = await prisma.customer.findUnique({
       where: { email }
-    })
+    }) ?? (await prisma.customer.findMany({
+      where: { email: { equals: String(email).trim(), mode: 'insensitive' } }
+    })).find((c) => c.email.toLowerCase() === String(email).trim().toLowerCase())
 
     if (!user) {
       return NextResponse.json({ error: 'Bu e-posta adresiyle kayıtlı bir hesap bulunamadı.' }, { status: 404 })
