@@ -274,6 +274,8 @@ export default function ProfilePage() {
 
   const handleLogout = () => {
     localStorage.removeItem('user')
+    // Oturum anahtarı kalırsa bayi fiyatları çıkıştan sonra da görünür.
+    localStorage.removeItem('pn_session')
     window.location.href = '/'
   }
 
