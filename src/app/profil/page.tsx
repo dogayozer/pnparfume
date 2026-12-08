@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useT } from '@/lib/i18n'
+import DealerCatalogCard from '@/components/DealerCatalogCard'
 import Link from 'next/link'
 import { 
   ArrowLeft, Wallet, Gift, Users, Copy, Check, Package, Clock, 
@@ -383,6 +384,7 @@ export default function ProfilePage() {
             {/* ==================== HESAP OZETI ==================== */}
             {activeTab === 'ozet' && (
               <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                {user && <DealerCatalogCard />}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Cüzdan — pazarlama açısından öne çıkarılsın diye dönen çerçeve */}
                   <div className="rotating-frame rounded-3xl p-[2px]">
