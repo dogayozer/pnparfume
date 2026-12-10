@@ -42,6 +42,40 @@ test('n11: kadın kategorisi, PN markası, extrait, fiyat çarpanı ve eşleşme
   assert.equal(n11.row(product({ sku: 'Pien LUX 1' }), opts)['Ürün Özelliği'], 'Extrait De Parfum')
 })
 
+test('hepsiburada: satır şablonun sütun adlarıyla dolar, ad markayla başlar', () => {
+  const hb = MARKETPLACES.hepsiburada
+  const r = hb.row(product(), opts)
+  assert.deepEqual(Object.keys(r), hb.columns)
+  assert.equal(hb.columns.length, 40)
+  assert.equal(hb.sheetName, 'Parfüm')
+  assert.deepEqual(hb.genders, ['Erkek', 'Kadın', 'Unisex'])
+  assert.equal(r['Ürün Adı'], 'Pien M 1 Erkek Parfüm EDP 50 ml')
+  assert.equal(r['Marka'], 'Pien')
+  assert.equal(r['Barkod'], '2900000000018')
+  assert.equal(r['KDV'], 20)
+  assert.equal(r['Fiyat'], 599)
+  assert.equal(r['Görsel2'], 'https://x.test/b.jpg')
+  assert.equal(r['Parfüm Türü'], 'EDP')
+  assert.equal(r['Parfüm Mililitre'], '50 ml')
+  assert.equal(r['Koku Tipi'], 'Odunsu')
+  assert.equal(r['Menşei'], 'TR - Türkiye')
+})
+
+test('hepsiburada: PN markası ada eklenir, extrait, çift aile ve notadan koku tipi', () => {
+  const hb = MARKETPLACES.hepsiburada
+  const pn = hb.row(product({ sku: 'W3', gender: 'Kadın', fragrance_family: ['Oryantal', 'Odunsu'] }), opts)
+  assert.equal(pn['Ürün Adı'], 'PN Parfüm W3 Kadın Parfüm EDP 50 ml')
+  assert.equal(pn['Koku Tipi'], 'Oryantal Odunsu')
+  assert.equal(hb.row(product({ sku: 'Pien LUX 1' }), opts)['Parfüm Türü'], 'Parfüm Esansı')
+  assert.equal(hb.row(product({ fragrance_family: [], top_notes: 'Karabiber, Lavanta' }), opts)['Koku Tipi'], 'Lavanta')
+  assert.equal(hb.row(product({ fragrance_family: [], top_notes: 'Nar', base_notes: 'Misk' }), opts)['Koku Tipi'], '')
+})
+
+test('n11: liste fiyatı satış fiyatından düşükse satış fiyatı yazılır', () => {
+  const r = n11.row(product({ marketplaceListings: [{ ...row.marketplaceListings[0], price: 699, marketPrice: 599 }] }), opts)
+  assert.equal(r['Piyasa Satış Fiyatı (KDV Dahil)'], 699)
+})
+
 test('n11: piyasa fiyatı yoksa satış fiyatı yazılır; yalnız Erkek ve Kadın', () => {
   const r = n11.row(product({ marketplaceListings: [{ ...row.marketplaceListings[0], marketPrice: null as unknown as number }] }), opts)
   assert.equal(r['Piyasa Satış Fiyatı (KDV Dahil)'], 599)
