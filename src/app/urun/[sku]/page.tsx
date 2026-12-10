@@ -108,6 +108,7 @@ export default async function ProductPage({ params }: { params: Promise<{ sku: s
   if (!product) {
     notFound()
   }
+  product.seo_name = publicName(product.seo_name)
 
   // SEO: Google'ın arama sonuçlarında fiyat/stok/puan gösterebilmesi (rich result)
   // için schema.org Product yapılandırılmış verisi — önceden hiç yoktu, sayfa
