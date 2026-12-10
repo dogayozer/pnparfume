@@ -34,6 +34,7 @@ export default function ApiKeyPanel({ adminFetch, showMsg }: Props) {
   const [expires, setExpires] = useState('')
   const [newKey, setNewKey] = useState('')
   const [busy, setBusy] = useState(false)
+  const [password, setPassword] = useState('')
 
   const load = useCallback(async () => {
     const res = await adminFetch('/api/admin/api-keys')
@@ -65,6 +66,23 @@ export default function ApiKeyPanel({ adminFetch, showMsg }: Props) {
     if (!res.ok) return showMsg('error', 'İptal edilemedi')
     showMsg('success', 'Anahtar iptal edildi')
     load()
+  }
+
+  const downloadEnv = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const res = await adminFetch('/api/admin/env-export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password }),
+    })
+    if (!res.ok) return showMsg('error', (await res.json().catch(() => ({}))).error || 'İndirilemedi')
+    const url = URL.createObjectURL(await res.blob())
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'parasut.env'
+    a.click()
+    URL.revokeObjectURL(url)
+    setPassword('')
   }
 
   const copy = (text: string, done: string) => navigator.clipboard.writeText(text).then(() => showMsg('success', done))
@@ -102,6 +120,15 @@ export default function ApiKeyPanel({ adminFetch, showMsg }: Props) {
           <button type="button" onClick={() => copy(newKey, 'Anahtar kopyalandı')} className="border rounded-lg px-3 py-1.5 bg-white">Kopyala</button>
         </div>
       )}
+
+      <form onSubmit={downloadEnv} className="border rounded-lg p-4 space-y-2">
+        <p className="text-sm font-semibold">Paraşüt ve API bilgileri (.env)</p>
+        <p className="text-xs text-gray-500">Dosyada Paraşüt şifresi açık yazar. Paylaşmayın.</p>
+        <div className="flex flex-wrap gap-2">
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" placeholder="Admin şifreniz" className="border rounded-lg p-2.5 text-sm" />
+          <button type="submit" className="border rounded-lg px-4 py-2.5 text-sm hover:bg-gray-50">.env indir</button>
+        </div>
+      </form>
 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
