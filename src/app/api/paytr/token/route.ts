@@ -9,6 +9,7 @@ import { getTransferAccounts } from '@/lib/bankAccounts'
 import { sendTransferOrderMails } from '@/lib/transferMail'
 import { notifyOrderN8n } from '@/lib/orderN8n'
 import { cartDiscounts } from '@/lib/pricingConstants'
+import { orderViewCookie } from '@/lib/orderSummary'
 
 export async function POST(req: Request) {
   try {
@@ -225,7 +226,9 @@ export async function POST(req: Request) {
         customerNote,
         items: cart,
       })
-      return NextResponse.json({ transfer: true, orderNumber: merchant_oid, totalAmount, accounts })
+      const res = NextResponse.json({ transfer: true, orderNumber: merchant_oid, totalAmount, accounts })
+      res.cookies.set(orderViewCookie(newOrder.id))
+      return res
     }
 
     if (!merchant_id || !merchant_key || !merchant_salt) {
@@ -303,7 +306,9 @@ export async function POST(req: Request) {
           data: { paytrToken: result.token }
         })
         
-        return NextResponse.json({ token: result.token })
+        const res = NextResponse.json({ token: result.token })
+        res.cookies.set(orderViewCookie(newOrder.id))
+        return res
       } else {
         console.error("PayTR Token Error:", result.reason)
         await prisma.order.update({

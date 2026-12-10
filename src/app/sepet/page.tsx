@@ -18,7 +18,6 @@ export default function CartPage() {
   const money = useMoney()
   const lang = useLang()
   // Havale siparişi tamamlandığında (Türkiye veya yurt dışı) gösterilen banka hesabı bilgisi
-  const [transferInfo, setTransferInfo] = useState<{ orderNumber: string; totalAmount: number; accounts: any[]; intl: boolean } | null>(null)
   const [paymentMethod, setPaymentMethod] = useState<'card' | 'transfer'>('card')
   const [orderNote, setOrderNote] = useState('')
   const [foreignMode, setForeignMode] = useState(false)
@@ -210,9 +209,7 @@ export default function CartPage() {
         })
         const dataIntl = await resIntl.json()
         if (resIntl.ok && dataIntl.success) {
-          setTransferInfo({ orderNumber: dataIntl.orderNumber, totalAmount: Number(dataIntl.totalAmount) || total, accounts: dataIntl.accounts || [], intl: true })
-          setOrderNote('')
-          clearCart()
+          window.location.assign('/basarili')
         } else if (resIntl.status === 409) {
           if (dataIntl.code === 'PRICE_CHANGED' && dataIntl.prices) syncRetailPrices(dataIntl.prices)
           setIsCheckoutModalOpen(false)
@@ -248,9 +245,7 @@ export default function CartPage() {
 
       const data = await res.json()
       if (data.transfer) {
-        setTransferInfo({ orderNumber: data.orderNumber, totalAmount: Number(data.totalAmount) || total, accounts: data.accounts || [], intl: false })
-        setOrderNote('')
-        clearCart()
+        window.location.assign('/basarili')
       } else if (data.token) {
         setPaytrToken(data.token)
       } else if (res.status === 409) {
@@ -298,7 +293,7 @@ export default function CartPage() {
     }
   }
 
-  if (items.length === 0 && !transferInfo) {
+  if (items.length === 0) {
     return (
       <div className="min-h-screen bg-background pt-32 pb-20 px-6 text-center">
         <h1 className="text-3xl font-light mb-4 text-foreground">{t("Sepetiniz Boş", "Your Cart is Empty", "سلتك فارغة")}</h1>
@@ -550,7 +545,6 @@ export default function CartPage() {
                 onClick={() => {
                   setIsCheckoutModalOpen(false)
                   setPaytrToken(null)
-                  setTransferInfo(null)
                 }}
                 className="p-2 text-foreground/50 hover:text-foreground transition-colors"
               >
@@ -571,59 +565,6 @@ export default function CartPage() {
                   ></iframe>
                 </div>
               ) : (
-                transferInfo ? (
-                  <div className="py-8 px-2 sm:px-4 text-center space-y-4">
-                    <div className="mx-auto w-14 h-14 rounded-full bg-accent-gold/15 flex items-center justify-center"><Check size={28} className="text-accent-gold" /></div>
-                    <h3 className="text-2xl font-light">{t("Siparişiniz alındı", "Your order has been received", "تم استلام طلبك")}</h3>
-                    <p className="text-sm text-foreground/70">{t("Sipariş no:", "Order no:", "رقم الطلب:")} <strong>{transferInfo.orderNumber}</strong></p>
-                    <p className="text-sm text-foreground/70">
-                      {transferInfo.intl
-                        ? t("Ürün toplamı (kargo hariç):", "Products total (excluding shipping):", "إجمالي المنتجات (بدون الشحن):")
-                        : t("Ödenecek tutar:", "Amount due:", "المبلغ المطلوب:")}{' '}
-                      <strong>{transferInfo.intl ? money(transferInfo.totalAmount) : `${transferInfo.totalAmount} TL`}</strong>
-                    </p>
-                    <p className="text-sm text-foreground/70 max-w-md mx-auto leading-relaxed">
-                      {transferInfo.intl
-                        ? t("Ödeme havale ile yapılır. Yurt dışı gönderilerde kargo ücreti talebiniz üzerine belirlenir ve tarafınıza en kısa sürede e-posta gönderilir.", "Payment is made by bank transfer. For shipments abroad, the shipping cost is determined on request and we will email you as soon as possible.", "يتم الدفع بالتحويل البنكي. في الشحنات الدولية تُحدَّد تكلفة الشحن بناءً على طلبك وسنرسل لك بريدًا إلكترونيًا في أقرب وقت.")
-                        : t("Aşağıdaki hesaba havale/EFT yapın. Ödemeniz hesabımıza ulaşınca siparişiniz hazırlanır ve kargoya verilir.", "Please make a bank transfer to the account below. Your order is prepared and shipped once the payment reaches our account.", "يرجى التحويل إلى الحساب أدناه. يتم تجهيز طلبك وشحنه عند وصول الدفعة إلى حسابنا.")}
-                    </p>
-                    {transferInfo.accounts.length > 0 ? (
-                      <div className="space-y-3 text-left max-w-md mx-auto" dir="ltr">
-                        {transferInfo.accounts.map((a: any, idx: number) => (
-                          <div key={idx} className="border border-foreground/10 rounded-xl p-4 bg-foreground/[0.02] text-sm space-y-1">
-                            <div className="flex items-center justify-between">
-                              <span className="font-medium">{a.bankName}</span>
-                              <span className="text-xs bg-accent-gold/15 text-accent-gold px-2 py-0.5 rounded-full font-semibold">{a.currency}</span>
-                            </div>
-                            <div className="text-foreground/70"><span dir="auto">{t("Hesap sahibi", "Account holder", "اسم صاحب الحساب")}:</span> {a.accountHolder}</div>
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="font-mono text-[13px] break-all select-all">{String(a.iban).replace(/(.{4})/g, '$1 ').trim()}</span>
-                              <button
-                                type="button"
-                                onClick={() => { try { navigator.clipboard.writeText(String(a.iban)) } catch {} }}
-                                className="text-xs text-accent-gold hover:underline flex-shrink-0"
-                              >
-                                {t("Kopyala", "Copy", "نسخ")}
-                              </button>
-                            </div>
-                            {a.swift && <div className="text-foreground/70">SWIFT/BIC: {a.swift}</div>}
-                            {a.branch && <div className="text-foreground/70"><span dir="auto">{t("Şube", "Branch", "الفرع")}:</span> {a.branch}</div>}
-                            {a.note && <div className="text-xs text-foreground/60">{a.note}</div>}
-                          </div>
-                        ))}
-                        <p className="text-xs text-foreground/60 text-center">
-                          {t("Havale açıklamasına sipariş numaranızı yazmayı unutmayın:", "Please include your order number in the transfer description:", "يرجى كتابة رقم طلبك في وصف التحويل:")} <strong>{transferInfo.orderNumber}</strong>
-                        </p>
-                      </div>
-                    ) : (
-                      <p className="text-xs text-foreground/60 max-w-md mx-auto">
-                        {t("Banka hesap bilgileri e-posta ile size iletilecektir.", "Our bank account details will be sent to you by email.", "سنرسل لك بيانات الحساب البنكي عبر البريد الإلكتروني.")}
-                      </p>
-                    )}
-                    <p className="text-xs text-foreground/50">{t("Bu bilgiler e-posta adresinize de gönderildi.", "These details were also sent to your email address.", "تم إرسال هذه البيانات أيضًا إلى بريدك الإلكتروني.")}</p>
-                    <Link href="/katalog" onClick={() => { setIsCheckoutModalOpen(false); setTransferInfo(null) }} className="inline-block bg-foreground text-background px-6 py-3 rounded-lg text-sm hover:bg-accent-gold transition-colors">{t("Alışverişe devam et", "Continue shopping", "متابعة التسوق")}</Link>
-                  </div>
-                ) : (
                 <form onSubmit={handleCheckoutSubmit} className="space-y-4">
                   {/* Member Login Switch / Success Alert */}
                   {currentUser ? (
@@ -853,7 +794,6 @@ export default function CartPage() {
                     </button>
                   </div>
                 </form>
-                )
               )}
             </div>
           </div>

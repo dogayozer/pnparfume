@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import OrderSummaryView, { type OrderView } from './OrderSummaryView'
 import { useT } from '@/lib/i18n'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
@@ -15,6 +16,25 @@ export default function BasariliPage() {
     // Clear cart in local storage and state upon successful payment confirmation
     clearCart()
   }, [])
+
+  // undefined: yükleniyor; null: bu tarayıcıda sipariş yok → genel teşekkür ekranı.
+  const [order, setOrder] = useState<OrderView | null | undefined>(undefined)
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>
+    let tries = 0
+    const load = async () => {
+      const res = await fetch('/api/orders/summary', { cache: 'no-store' }).catch(() => null)
+      const data: OrderView | null = res?.ok ? await res.json() : null
+      setOrder(data)
+      // PayTR bildirimi yönlendirmeden sonra gelebilir: onaylanana kadar birkaç kez daha bak.
+      if (data?.status === 'pending' && ++tries < 5) timer = setTimeout(load, 3000)
+    }
+    load()
+    return () => clearTimeout(timer)
+  }, [])
+
+  if (order === undefined) return <main className="min-h-screen bg-background" />
+  if (order) return <OrderSummaryView order={order} />
 
   return (
     <main className="min-h-screen bg-background text-foreground pt-32 pb-20 px-4 sm:px-6 relative overflow-hidden flex items-center justify-center">

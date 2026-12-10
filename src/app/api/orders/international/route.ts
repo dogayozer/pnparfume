@@ -7,6 +7,7 @@ import { getTransferAccounts } from '@/lib/bankAccounts'
 import { sendTransferOrderMails } from '@/lib/transferMail'
 import { checkRateLimit, getClientIp } from '@/lib/rateLimit'
 import { notifyN8n } from '@/lib/n8n'
+import { orderViewCookie } from '@/lib/orderSummary'
 
 // Yurt dışı adresli siparişler: kart ödemesi (PayTR) yerine havale/EFT. Kargo ücreti
 // talep üzerine belirlenir ve müşteriye e-postayla bildirilir; bu yüzden toplam tutar
@@ -85,7 +86,7 @@ export async function POST(req: Request) {
     }))
     const orderNumber = 'PNI' + Date.now() + Math.floor(Math.random() * 1000)
 
-    await prisma.order.create({
+    const order = await prisma.order.create({
       data: {
         orderNumber,
         totalAmount,
@@ -131,7 +132,9 @@ export async function POST(req: Request) {
 
     await notifyN8n('international_order', { orderNumber, country: customer.country, email: customer.email, totalAmount, locale }, 'order')
 
-    return NextResponse.json({ success: true, orderNumber, totalAmount, accounts })
+    const res = NextResponse.json({ success: true, orderNumber, totalAmount, accounts })
+    res.cookies.set(orderViewCookie(order.id))
+    return res
   } catch (error) {
     console.error('Yurt dışı sipariş hatası:', error)
     return NextResponse.json({ error: 'Something went wrong. Please try again later.' }, { status: 500 })
