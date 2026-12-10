@@ -89,6 +89,17 @@ test('ürün yanıtı: marka, hacim ve tür koleksiyona göre', () => {
   assert.deepEqual(info('Pien LUX 1'), ['Pien Parfum', 100, 'EXTRAIT'])
 })
 
+test('ürün yanıtı: pazaryeri kategorisi cinsiyetten, koku ailesi ilk aileden; tanımsızsa null', () => {
+  const info = (gender: string, fragrance_family: string[] = ['Odunsu', 'Baharatlı']) => {
+    const p = toApiProduct({ ...product, gender, fragrance_family }, 'https://x.test')
+    return [p.gender, p.category, p.categorySlug, p.fragranceFamily]
+  }
+  assert.deepEqual(info('Erkek'), ['Erkek', 'Erkek Parfüm', 'erkek-parfum', 'Odunsu'])
+  assert.deepEqual(info('Kadın'), ['Kadın', 'Kadın Parfüm', 'kadin-parfum', 'Odunsu'])
+  assert.deepEqual(info('Unisex', []), ['Unisex', 'Unisex Parfüm', 'unisex-parfum', null])
+  assert.deepEqual(info(''), ['', null, null, 'Odunsu'])
+})
+
 test('sayfalama sınırlanır, geçersiz tarih hata verir', () => {
   assert.deepEqual(pageParams(new URLSearchParams('page=0&pageSize=9999')), { page: 1, pageSize: 100 })
   assert.deepEqual(pageParams(new URLSearchParams('')), { page: 1, pageSize: 50 })

@@ -74,6 +74,13 @@ function volumeAndType(sku: string): { volumeMl: number; type: 'EDP' | 'EXTRAIT'
   return { volumeMl: 50, type: 'EDP' }
 }
 
+// Pazaryeri kategorisi: tüm koleksiyonlar parfüm; cinsiyet tanımsızsa kategori uydurulmaz.
+const CATEGORIES: Record<string, { category: string; categorySlug: string }> = {
+  Erkek: { category: 'Erkek Parfüm', categorySlug: 'erkek-parfum' },
+  Kadın: { category: 'Kadın Parfüm', categorySlug: 'kadin-parfum' },
+  Unisex: { category: 'Unisex Parfüm', categorySlug: 'unisex-parfum' },
+}
+
 // Sitedeki ürün sayfasıyla aynı kaynak: Trendyol kaydı, yoksa taban fiyat.
 export function toApiProduct(p: ApiProductRow, origin: string) {
   const l = p.marketplaceListings[0]
@@ -84,7 +91,9 @@ export function toApiProduct(p: ApiProductRow, origin: string) {
     ...volumeAndType(p.sku),
     barcode: p.barcode,
     gender: p.gender,
+    ...(CATEGORIES[p.gender] ?? { category: null, categorySlug: null }),
     families: p.fragrance_family,
+    fragranceFamily: p.fragrance_family[0] ?? null,
     notes: { top: p.top_notes, heart: p.heart_notes, base: p.base_notes },
     description: l?.description || null,
     price: l?.price || p.base_cost || null,
