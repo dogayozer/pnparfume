@@ -1,5 +1,6 @@
 // /api/v1 yanıt biçimleri (saf). Marka güvenliği: ürün adı her zaman PN kodudur, original_name verilmez.
 import { productLabel } from './collections'
+import { toSecureImageUrl } from './bottleOptions'
 
 type Line = { sku?: unknown; quantity?: unknown; price?: unknown; size?: unknown }
 
@@ -51,8 +52,40 @@ export function toApiOrder(o: ApiOrderRow) {
   }
 }
 
-export function toApiProduct(p: { sku: string; barcode: string | null; gender: string; publish_status: string; updatedAt: Date }) {
-  return { sku: p.sku, name: productLabel(p.sku), barcode: p.barcode, gender: p.gender, status: p.publish_status, updatedAt: p.updatedAt }
+export type ApiProductRow = {
+  sku: string
+  barcode: string | null
+  gender: string
+  publish_status: string
+  updatedAt: Date
+  base_cost: number
+  top_notes: string
+  heart_notes: string
+  base_notes: string
+  fragrance_family: string[]
+  marketplaceListings: { price: number; marketPrice: number | null; stock: number; images: string[]; description: string | null }[]
+}
+
+// Sitedeki ürün sayfasıyla aynı kaynak: Trendyol kaydı, yoksa taban fiyat.
+export function toApiProduct(p: ApiProductRow, origin: string) {
+  const l = p.marketplaceListings[0]
+  return {
+    sku: p.sku,
+    name: productLabel(p.sku),
+    barcode: p.barcode,
+    gender: p.gender,
+    families: p.fragrance_family,
+    notes: { top: p.top_notes, heart: p.heart_notes, base: p.base_notes },
+    description: l?.description || null,
+    price: l?.price || p.base_cost || null,
+    listPrice: l?.marketPrice ?? null,
+    currency: 'TRY',
+    stock: l?.stock ?? null,
+    inStock: p.publish_status !== 'OUT_OF_STOCK',
+    images: (l?.images ?? []).map((url) => new URL(toSecureImageUrl(url), origin).href),
+    status: p.publish_status,
+    updatedAt: p.updatedAt,
+  }
 }
 
 export function pageParams(q: URLSearchParams) {

@@ -10,7 +10,7 @@ type Row = { id: string; name: string; prefix: string; scopes: string; expiresAt
 
 const SCOPES = [
   { id: 'orders:read', label: 'Siparişleri okuma (müşteri bilgileri dahil)' },
-  { id: 'products:read', label: 'Ürün kodlarını okuma' },
+  { id: 'products:read', label: 'Ürünleri okuma (fiyat, stok, görsel)' },
 ]
 
 const date = (v: string | null) => (v ? new Date(v).toLocaleString('tr-TR') : '—')

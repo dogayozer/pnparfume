@@ -40,9 +40,41 @@ test('orderItems yoksa items alanı kullanılır', () => {
   assert.equal(o.shippingCost, 0)
 })
 
-test('ürün yanıtı orijinal parfüm adını içermez', () => {
-  const p = toApiProduct({ sku: 'M12', barcode: '869', gender: 'Erkek', publish_status: 'ACTIVE', updatedAt: new Date(0), original_name: 'GIZLI' } as never)
-  assert.deepEqual(p, { sku: 'M12', name: 'PN M12', barcode: '869', gender: 'Erkek', status: 'ACTIVE', updatedAt: new Date(0) })
+const product = {
+  sku: 'M12', barcode: '869', gender: 'Erkek', publish_status: 'ACTIVE', updatedAt: new Date(0), base_cost: 300,
+  top_notes: 'Limon', heart_notes: 'Lavanta', base_notes: 'Misk', fragrance_family: ['Odunsu'],
+  marketplaceListings: [{ price: 450, marketPrice: 600, stock: 7, images: ['http://parfumtasarla.com/a.jpg', '/b.jpg', 'https://cdn.dsmcdn.com/c.jpg'], description: 'Açıklama' }],
+  original_name: 'GIZLI', seo_name: 'GIZLI',
+}
+
+test('ürün yanıtı: sitedeki fiyat, stok, mutlak görsel adresleri; orijinal ad yok', () => {
+  const p = toApiProduct(product, 'https://x.test')
+  assert.equal(p.name, 'PN M12')
+  assert.equal(p.price, 450)
+  assert.equal(p.listPrice, 600)
+  assert.equal(p.currency, 'TRY')
+  assert.equal(p.stock, 7)
+  assert.equal(p.inStock, true)
+  assert.deepEqual(p.images, [
+    'https://x.test/api/media-proxy?url=http%3A%2F%2Fparfumtasarla.com%2Fa.jpg',
+    'https://x.test/b.jpg',
+    'https://cdn.dsmcdn.com/c.jpg',
+  ])
+  assert.equal(p.description, 'Açıklama')
+  assert.deepEqual(p.notes, { top: 'Limon', heart: 'Lavanta', base: 'Misk' })
+  assert.deepEqual(p.families, ['Odunsu'])
+  assert.ok(!JSON.stringify(p).includes('GIZLI'))
+})
+
+test('pazaryeri kaydı olmayan ürün: site gibi taban fiyat, görsel ve stok yok', () => {
+  const p = toApiProduct({ ...product, marketplaceListings: [], publish_status: 'OUT_OF_STOCK' }, 'https://x.test')
+  assert.equal(p.price, 300)
+  assert.equal(p.listPrice, null)
+  assert.equal(p.stock, null)
+  assert.equal(p.inStock, false)
+  assert.deepEqual(p.images, [])
+  assert.equal(p.description, null)
+  assert.equal(toApiProduct({ ...product, marketplaceListings: [], base_cost: 0 }, 'https://x.test').price, null)
 })
 
 test('sayfalama sınırlanır, geçersiz tarih hata verir', () => {
