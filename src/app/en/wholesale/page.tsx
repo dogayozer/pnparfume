@@ -4,7 +4,7 @@ import DealerFilm from '@/components/b2b/DealerFilm'
 import { MapPin, Package, ShieldCheck, ChevronDown } from 'lucide-react'
 
 export const metadata = {
-  title: 'Wholesale Perfume Supplier from Turkey | PN Parfüm',
+  title: 'Wholesale Perfume Supplier from Turkey | PN&Pien Parfume',
   description: 'PN Parfüm is a Turkish perfume manufacturer offering wholesale distribution of designer-alternative fragrances. 338+ fragrance catalog.',
   keywords: [
     'wholesale perfume supplier Turkey', 'perfume distributor Turkey', 'buy perfume wholesale',
@@ -15,10 +15,10 @@ export const metadata = {
     languages: { 'en': 'https://pnparfume.com/en/wholesale', 'ar': 'https://pnparfume.com/ar/wholesale' }
   },
   openGraph: {
-    title: 'Wholesale Perfume Supplier from Turkey | PN Parfüm',
+    title: 'Wholesale Perfume Supplier from Turkey | PN&Pien Parfume',
     description: 'Turkish perfume manufacturer offering wholesale distribution of designer-alternative fragrances.',
     url: 'https://pnparfume.com/en/wholesale',
-    siteName: 'PN Parfüm',
+    siteName: 'PN&Pien Parfume',
     locale: 'en_US',
     type: 'website'
   }

@@ -4,8 +4,9 @@ import { articles } from '@/data/articles'
 import { ArrowRight } from 'lucide-react'
 
 export const metadata = {
-  title: 'Koku Rehberi & Keşfet | PN Parfüm',
+  title: 'Koku Rehberi & Keşfet | PN&Pien Parfume',
   description: 'yapay zeka analiz, koku psikolojisi ve doğru parfüm seçimi hakkında uzman makaleleri.',
+  alternates: { canonical: 'https://pnparfume.com/kesfet' },
 }
 
 export default function KesfetPage() {

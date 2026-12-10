@@ -102,7 +102,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/kendi-parfum-markani-yarat',
     '/mix/b2b',
     '/mix/discovery-set',
-    '/profil',
     '/quiz',
     '/en/wholesale',
     '/en/private-label',

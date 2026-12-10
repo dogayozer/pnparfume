@@ -50,8 +50,8 @@ const organizationJsonLd = {
 const websiteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  name: 'PN Parfüm',
-  alternateName: 'Pien Parfum',
+  name: 'PN&Pien Parfume',
+  alternateName: ['PN Parfüm', 'Pien Parfum'],
   url: 'https://pnparfume.com',
   inLanguage: ['tr', 'en', 'ar'],
   publisher: { '@type': 'Organization', name: 'PN Parfüm', url: 'https://pnparfume.com' }
@@ -70,7 +70,7 @@ const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://pnparfume.com'),
-  title: 'PN Parfüm | Özel ve Niş Koku Deneyimi',
+  title: 'PN&Pien Parfume | Özel ve Niş Koku Deneyimi',
   description: 'Yapay zeka analiz ilkeleriyle teninize en uygun imza kokuyu keşfedin. Açık parfümde lüks ve kalıcılığın yeni adresi PN Parfüm.',
   keywords: [
     'açık parfüm', 'niş parfüm', 'kişiye özel parfüm', 'kalıcı parfüm',
@@ -94,10 +94,10 @@ export const metadata: Metadata = {
     'hediyelik kolonya', 'şişe kolonya', 'limon kolonyası', 'düğün kolonyası', 'nikah kolonyası'
   ],
   openGraph: {
-    title: 'PN Parfüm | Özel ve Niş Koku Deneyimi',
+    title: 'PN&Pien Parfume | Özel ve Niş Koku Deneyimi',
     description: 'Yapay zeka analiz ilkeleriyle teninize en uygun imza kokuyu keşfedin.',
     url: 'https://pnparfume.com',
-    siteName: 'PN Parfüm',
+    siteName: 'PN&Pien Parfume',
     locale: 'tr_TR',
     type: 'website',
     // Sitede hiçbir sayfada og:image tanımlı değildi — WhatsApp/sosyal medyada
@@ -106,12 +106,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'PN Parfüm | Özel ve Niş Koku Deneyimi',
+    title: 'PN&Pien Parfume | Özel ve Niş Koku Deneyimi',
     description: 'Yapay zeka analiz ilkeleriyle teninize en uygun imza kokuyu keşfedin.',
     images: ['/icon.png'],
-  },
-  alternates: {
-    canonical: 'https://pnparfume.com',
   },
 }
 

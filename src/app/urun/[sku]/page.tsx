@@ -1,3 +1,4 @@
+import { publicName } from '@/lib/publicName'
 import { prisma } from '@/lib/prisma'
 import { notFound } from 'next/navigation'
 import { Sparkles, ArrowLeft, ShoppingBag, SunMoon, Compass, CalendarRange, Sun, MoonStar, Snowflake, Leaf, Briefcase, Coffee, Wine, Zap, Layers, Plane } from 'lucide-react'
@@ -25,10 +26,11 @@ export async function generateMetadata({ params }: { params: Promise<{ sku: stri
     select: { sku: true, seo_name: true, gender: true, fragrance_family: true, mood_tag: true, top_notes: true }
   })
   if (!product) return {}
+  product.seo_name = publicName(product.seo_name)
 
   const displayTitle = product.seo_name || productLabel(product.sku)
   const familyText = product.fragrance_family?.[0] || ''
-  const title = `${displayTitle} | ${product.gender} ${familyText} Parfüm | PN Parfüm`
+  const title = `${displayTitle} | ${product.gender} ${familyText} Parfüm | PN&Pien Parfume`
   const description = `${displayTitle} — ${product.mood_tag || 'karakterli bir koku'}. Üst notalar: ${product.top_notes}. Kalıcı, ${familyText.toLowerCase()} bir ${product.gender?.toLowerCase()} parfümü.`.slice(0, 160)
 
   // 🔴 SKU'larda boşluk var ("M 17" gibi) — encodeURIComponent olmadan canonical/OG URL'i
@@ -41,7 +43,7 @@ export async function generateMetadata({ params }: { params: Promise<{ sku: stri
     title,
     description,
     alternates: { canonical: canonicalUrl },
-    openGraph: { title, description, url: canonicalUrl, siteName: 'PN Parfüm', locale: 'tr_TR', type: 'website' }
+    openGraph: { title, description, url: canonicalUrl, siteName: 'PN&Pien Parfume', locale: 'tr_TR', type: 'website' }
   }
 }
 

@@ -2,7 +2,7 @@ import Link from 'next/link'
 import DealershipContent, { dealershipJsonLd } from '@/components/b2b/DealershipContent'
 
 export const metadata = {
-  "title": "Become a Perfume Dealer: PN Parfüm Dealership Application | PN Parfüm (Pien Parfum)",
+  "title": "Become a Perfume Dealer: PN Parfüm Dealership Application | PN&Pien Parfume",
   "description": "Producing since 2002. Apply to sell PN Parfüm perfumes in your store or online: watch the promo film, fill in the form and our team will get in touch.",
   "keywords": [
     "perfume dealership",
@@ -24,7 +24,7 @@ export const metadata = {
     "title": "Become a PN Parfüm Dealer",
     "description": "Watch the dealership film and apply to become a PN Parfüm dealer.",
     "url": "https://pnparfume.com/en/dealership",
-    "siteName": "PN Parfüm",
+    "siteName": "PN&Pien Parfume",
     "locale": "en_US",
     "type": "website"
   }

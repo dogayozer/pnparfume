@@ -4,15 +4,15 @@ const SLUG = 'maliyet'
 const BASLIK = 'Parfüm Üretim Maliyeti Neye Göre Değişir?'
 
 export const metadata = {
-  title: 'Parfüm Üretim Maliyeti Neye Göre Değişir? | PN Parfüm',
+  title: 'Parfüm Üretim Maliyeti Neye Göre Değişir? | PN&Pien Parfume',
   description:
     'Kendi markanızla parfüm üretmenin maliyetini belirleyen kalemler: esans, alkol, şişe, kutu, etiket, testler ve adet. Teklif için üreticiye vermeniz gereken bilgiler.',
   alternates: { canonical: `${SITE}${PILLAR}/${SLUG}` },
   openGraph: {
-    title: `${BASLIK} | PN Parfüm`,
+    title: `${BASLIK} | PN&Pien Parfume`,
     description: 'Maliyeti belirleyen kalemler, maliyeti düşürme yolları ve teklif için hazırlanacak bilgiler.',
     url: `${SITE}${PILLAR}/${SLUG}`,
-    siteName: 'PN Parfüm',
+    siteName: 'PN&Pien Parfume',
     locale: 'tr_TR',
     type: 'article',
   },

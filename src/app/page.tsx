@@ -1,3 +1,4 @@
+import { publicName } from '@/lib/publicName'
 import { prisma } from '@/lib/prisma'
 import { unstable_cache } from 'next/cache'
 import { T } from '@/lib/i18n'
@@ -45,6 +46,8 @@ const TAGLINE_I18N: Record<string, { en: string; ar: string }> = {
   'pien-intense': { en: 'Pien scents with intense essence', ar: 'عطور Pien ذات التركيز العالي' },
   'pien-luxury': { en: 'Extrait de Parfum, up to 30% essence', ar: 'Extrait de Parfum بتركيز يصل إلى 30%' },
 }
+
+export const metadata = { alternates: { canonical: 'https://pnparfume.com' } }
 
 export default async function Home({
   searchParams,
@@ -169,7 +172,7 @@ export default async function Home({
                   originalPrice: product.trendyolListing?.marketPrice,
                   longevity: String(product.longevity_score),
                   imageUrl: product.finalImageUrl,
-                  seoName: product.seo_name,
+                  seoName: publicName(product.seo_name),
                   publishStatus: product.publish_status
                 }}
               />

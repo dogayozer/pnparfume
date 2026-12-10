@@ -4,15 +4,15 @@ const SLUG = 'imalat-sartlari'
 const BASLIK = 'Parfüm İmalatı İçin Gerekli Şartlar'
 
 export const metadata = {
-  title: 'Parfüm İmalatı İçin Gerekli Şartlar | PN Parfüm',
+  title: 'Parfüm İmalatı İçin Gerekli Şartlar | PN&Pien Parfume',
   description:
     'Parfüm imalatında tesis (GMP), etil alkol, hammadde, ambalaj ve sorumlu teknik eleman şartları. Kendi tesisiniz olmadan fason üretimle nasıl ilerlenir?',
   alternates: { canonical: `${SITE}${PILLAR}/${SLUG}` },
   openGraph: {
-    title: `${BASLIK} | PN Parfüm`,
+    title: `${BASLIK} | PN&Pien Parfume`,
     description: 'Tesis, alkol, hammadde, ambalaj ve sorumlu teknik eleman şartlarına genel bakış.',
     url: `${SITE}${PILLAR}/${SLUG}`,
-    siteName: 'PN Parfüm',
+    siteName: 'PN&Pien Parfume',
     locale: 'tr_TR',
     type: 'article',
   },

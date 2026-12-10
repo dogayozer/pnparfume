@@ -9,6 +9,8 @@ export default function KurumsalLayout({ children }: { children: React.ReactNode
   const pathname = usePathname()
   // Mobilde menü "Kurumsal" başlığına dokununca açılır; masaüstünde her zaman açık.
   const [open, setOpen] = useState(false)
+  // Bu bölümdeki sayfaların kendi H1 başlığı var; kenar çubuğu ikinci bir H1 olmasın.
+  const Heading = pathname.startsWith('/kurumsal/fason-parfum-uretimi') ? 'div' : 'h1'
 
   const links = [
     { href: '/kurumsal/markalarimiz', label: 'Markalarımız' },
@@ -28,7 +30,7 @@ export default function KurumsalLayout({ children }: { children: React.ReactNode
         {/* Sidebar: başlık menüyle aynı sütunda, içerik sağda en üstten başlar */}
         <aside className="w-full md:w-64 flex-shrink-0">
           <div className="mb-4 md:mb-6">
-            <h1 className="text-3xl md:text-4xl font-light mb-1.5">
+            <Heading className="text-3xl md:text-4xl font-light mb-1.5">
               <button
                 type="button"
                 onClick={() => setOpen((o) => !o)}
@@ -42,7 +44,7 @@ export default function KurumsalLayout({ children }: { children: React.ReactNode
                   <ChevronDown className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
                 </span>
               </button>
-            </h1>
+            </Heading>
             <p className="text-sm text-foreground/50">PN Parfüm dünyasının iş ve marka dinamikleri hakkında detaylı bilgiler.</p>
           </div>
           <nav id="kurumsal-menu" className={`${open ? 'flex' : 'hidden'} md:flex flex-col space-y-1`}>

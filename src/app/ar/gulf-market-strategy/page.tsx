@@ -6,7 +6,7 @@ import {
 } from 'lucide-react'
 
 export const metadata = {
-  title: 'استراتيجية دخول سوق الخليج للعطور الفاخرة | PN Parfüm',
+  title: 'استراتيجية دخول سوق الخليج للعطور الفاخرة | PN&Pien Parfume',
   description: 'ديناميكيات سوق دول مجلس التعاون الخليجي للعطور — طقوس التطييب بالطبقات، اتجاهات العود الحديث، متطلبات SFDA وGSO وCITES، والتسعير الأمثل. كيف يدعم مصنعنا في إسطنبول علامتكم في هذا السوق.',
   keywords: [
     'استراتيجية سوق الخليج للعطور', 'تصنيع عطور خليجي', 'متطلبات SFDA للعطور',
@@ -15,10 +15,10 @@ export const metadata = {
   ],
   alternates: { canonical: 'https://pnparfume.com/ar/gulf-market-strategy' },
   openGraph: {
-    title: 'استراتيجية دخول سوق الخليج للعطور الفاخرة | PN Parfüm',
+    title: 'استراتيجية دخول سوق الخليج للعطور الفاخرة | PN&Pien Parfume',
     description: 'ديناميكيات سوق الخليج للعطور، متطلبات SFDA وCITES، والتسعير الأمثل لعلامتكم الفاخرة.',
     url: 'https://pnparfume.com/ar/gulf-market-strategy',
-    siteName: 'PN Parfüm',
+    siteName: 'PN&Pien Parfume',
     locale: 'ar',
     type: 'website'
   }

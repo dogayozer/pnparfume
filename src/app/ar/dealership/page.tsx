@@ -2,7 +2,7 @@ import Link from 'next/link'
 import DealershipContent, { dealershipJsonLd } from '@/components/b2b/DealershipContent'
 
 export const metadata = {
-  "title": "طلب وكالة عطور: كن وكيل PN Parfüm | PN Parfüm (Pien Parfum)",
+  "title": "طلب وكالة عطور: كن وكيل PN Parfüm | PN&Pien Parfume",
   "description": "ننتج منذ عام 2002. قدّم طلب وكالة لبيع عطور PN Parfüm في متجرك أو عبر الإنترنت: شاهد الفيلم الترويجي واملأ النموذج وسيتواصل معك فريقنا.",
   "keywords": [
     "وكالة عطور",
@@ -24,7 +24,7 @@ export const metadata = {
     "title": "كن وكيل PN Parfüm",
     "description": "شاهد فيلم الوكالة وقدّم طلبك لتصبح وكيل PN Parfüm.",
     "url": "https://pnparfume.com/ar/dealership",
-    "siteName": "PN Parfüm",
+    "siteName": "PN&Pien Parfume",
     "locale": "ar",
     "type": "website"
   }

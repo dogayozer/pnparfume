@@ -4,15 +4,15 @@ const SLUG = 'gerekli-belgeler'
 const BASLIK = 'Parfüm Üretimi İçin Gerekli Belgeler'
 
 export const metadata = {
-  title: 'Parfüm Üretimi İçin Gerekli Belgeler | PN Parfüm',
+  title: 'Parfüm Üretimi İçin Gerekli Belgeler | PN&Pien Parfume',
   description:
     'Parfüm üretip kendi markanızla satmak için hangi belgeler gerekir? ÜTS kaydı, sorumlu teknik eleman, ürün bildirimi ve fason üreticiden isteyeceğiniz teknik evraklar.',
   alternates: { canonical: `${SITE}${PILLAR}/${SLUG}` },
   openGraph: {
-    title: `${BASLIK} | PN Parfüm`,
+    title: `${BASLIK} | PN&Pien Parfume`,
     description: 'Marka sahibi ve fason üretici tarafında gereken kayıtlar ile teknik evrakların kontrol listesi.',
     url: `${SITE}${PILLAR}/${SLUG}`,
-    siteName: 'PN Parfüm',
+    siteName: 'PN&Pien Parfume',
     locale: 'tr_TR',
     type: 'article',
   },

@@ -5,7 +5,7 @@ import BrandHero from '@/components/b2b/BrandHero'
 import { Lightbulb, TestTube, Factory, PackageCheck, Truck, ChevronDown } from 'lucide-react'
 
 export const metadata = {
-  title: 'تصنيع عطور خاص (Private Label) في تركيا | أنشئ علامتك | PN Parfüm',
+  title: 'تصنيع عطور خاص (Private Label) في تركيا | أنشئ علامتك | PN&Pien Parfume',
   description: 'ننتج منذ عام 2002. أنشئ علامتك التجارية الخاصة للعطور مع PN Parfüm: 400 خيار عطري، إرشاد في تسجيل العلامة التجارية، وتصميم الشعار والزجاجة والعلبة والملصق، والتصنيع الخاص (Private Label) في تركيا.',
   keywords: [
     'تصميم شعار عطور', 'تصميم ملصق عطور', 'تصميم علبة عطور', 'تسجيل علامة عطور تجارية',
@@ -22,10 +22,10 @@ export const metadata = {
     }
   },
   openGraph: {
-    title: 'تصنيع عطور خاص (Private Label) في تركيا | PN Parfüm',
+    title: 'تصنيع عطور خاص (Private Label) في تركيا | PN&Pien Parfume',
     description: 'أنشئ علامتك التجارية الخاصة للعطور — مُصنّع تركي للتصنيع الخاص والتصنيع بالعقد.',
     url: 'https://pnparfume.com/ar/private-label',
-    siteName: 'PN Parfüm',
+    siteName: 'PN&Pien Parfume',
     locale: 'ar',
     type: 'website'
   }

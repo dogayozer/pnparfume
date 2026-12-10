@@ -2,7 +2,7 @@ import BrandsShowcase, { BRANDS } from '@/components/brands/BrandsShowcase'
 import UmbrellaSeries from '@/components/brands/UmbrellaSeries'
 
 export const metadata = {
-  title: 'Markalarımız ve Ürün Serilerimiz: Pien, Pien Intense, Aşık, Pien Luxury, PN, PN Özel Seri | PN Parfüm',
+  title: 'Markalarımız ve Ürün Serilerimiz: Pien, Pien Intense, Aşık, Pien Luxury, PN, PN Özel Seri | PN&Pien Parfume',
   description:
     '2002’den beri üretimdeyiz. Pien Serisi, Pien Intense, Aşık Parfüm, Pien Luxury, PN ve PN Özel Seri: günlük kullanımdan davet ve lüks koleksiyonlara kadar parfüm markalarımız ve ürün serilerimiz.',
   alternates: {
@@ -15,11 +15,11 @@ export const metadata = {
     },
   },
   openGraph: {
-    title: 'Markalarımız ve Ürün Serilerimiz | PN Parfüm',
+    title: 'Markalarımız ve Ürün Serilerimiz | PN&Pien Parfume',
     description:
       'Pien Serisi, Pien Intense, Aşık Parfüm, Pien Luxury, PN ve PN Özel Seri: her ihtiyaca göre tasarlanmış altı parfüm markası ve serisi.',
     url: 'https://pnparfume.com/kurumsal/markalarimiz',
-    siteName: 'PN Parfüm',
+    siteName: 'PN&Pien Parfume',
     locale: 'tr_TR',
     type: 'website',
   },

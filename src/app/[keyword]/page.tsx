@@ -1,3 +1,4 @@
+import { publicName } from '@/lib/publicName'
 import { prisma } from '@/lib/prisma'
 import { T } from '@/lib/i18n'
 import { notFound } from 'next/navigation'
@@ -44,7 +45,7 @@ export async function generateMetadata({
       title: page.title,
       description: page.metaDescription,
       url: canonical,
-      siteName: 'PN Parfüm',
+      siteName: 'PN&Pien Parfume',
       locale: 'tr_TR',
       type: 'website'
     }
@@ -136,7 +137,7 @@ export default async function SeoKeywordPage({
               originalPrice: product.trendyolListing?.marketPrice,
               longevity: String(product.longevity_score),
               imageUrl: product.finalImageUrl,
-              seoName: product.seo_name,
+              seoName: publicName(product.seo_name),
               publishStatus: product.publish_status
             }}
           />

@@ -1,7 +1,7 @@
 import CatalogContent from '@/components/b2b/CatalogContent'
 
 export const metadata = {
-  title: 'Perfume Catalogue for Dealers and Distributors | PN Parfüm (Pien Parfum)',
+  title: 'Perfume Catalogue for Dealers and Distributors | PN&Pien Parfume',
   description: 'Download the PN Parfüm product catalogue and request the price catalogue for points of sale, dealers and distributors.',
   alternates: {
     canonical: 'https://pnparfume.com/en/catalogue',

@@ -1,3 +1,4 @@
+import { publicName } from '@/lib/publicName'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { unstable_cache } from 'next/cache'
@@ -28,14 +29,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const collection = getCollection(slug)
   if (!collection) return {}
   return {
-    title: `${collection.name} Parfüm Koleksiyonu | Erkek, Kadın, Unisex | PN Parfüm`,
+    title: `${collection.name} Parfüm Koleksiyonu | Erkek, Kadın, Unisex | PN&Pien Parfume`,
     description: collection.description,
     alternates: { canonical: `https://pnparfume.com/koleksiyonlar/${collection.slug}` },
     openGraph: {
-      title: `${collection.name} Parfüm Koleksiyonu | PN Parfüm`,
+      title: `${collection.name} Parfüm Koleksiyonu | PN&Pien Parfume`,
       description: collection.description,
       url: `https://pnparfume.com/koleksiyonlar/${collection.slug}`,
-      siteName: 'PN Parfüm',
+      siteName: 'PN&Pien Parfume',
       locale: 'tr_TR',
       type: 'website',
     },
@@ -95,7 +96,7 @@ export default async function CollectionPage({
       description: collection.description,
       url: pageUrl,
       inLanguage: 'tr',
-      isPartOf: { '@type': 'WebSite', name: 'PN Parfüm', url: 'https://pnparfume.com' },
+      isPartOf: { '@type': 'WebSite', name: 'PN&Pien Parfume', url: 'https://pnparfume.com' },
     },
     {
       '@context': 'https://schema.org',
@@ -116,7 +117,7 @@ export default async function CollectionPage({
             '@type': 'ListItem',
             position: i + 1,
             url: `https://pnparfume.com/urun/${encodeURIComponent(p.sku)}`,
-            name: p.seo_name || p.sku,
+            name: publicName(p.seo_name) || p.sku,
           })),
         }]
       : []),
@@ -156,7 +157,7 @@ export default async function CollectionPage({
                   originalPrice: product.listing?.marketPrice,
                   longevity: String(product.longevity_score),
                   imageUrl: product.imageUrl,
-                  seoName: product.seo_name,
+                  seoName: publicName(product.seo_name),
                   publishStatus: product.publish_status,
                 }}
               />

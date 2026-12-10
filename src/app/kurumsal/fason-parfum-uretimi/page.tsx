@@ -8,15 +8,15 @@ const PATH = '/kurumsal/fason-parfum-uretimi'
 const URL = `https://pnparfume.com${PATH}`
 
 export const metadata = {
-  title: 'Fason Parfüm Üretimi | Kendi Markanla Üretim | PN Parfüm',
+  title: 'Fason Parfüm Üretimi | Kendi Markanla Üretim | PN&Pien Parfume',
   description:
     '2002\'den beri üretimdeyiz. Kendi markanız için fason parfüm üretimi: koku seçimi, numune, şişe-kutu-etiket ve üretim tek elden. Teklif için formu doldurun.',
   alternates: { canonical: URL },
   openGraph: {
-    title: 'Fason Parfüm Üretimi | PN Parfüm',
+    title: 'Fason Parfüm Üretimi | PN&Pien Parfume',
     description: 'Kendi parfüm markanız için koku, numune, ambalaj ve üretim tek çatı altında.',
     url: URL,
-    siteName: 'PN Parfüm',
+    siteName: 'PN&Pien Parfume',
     locale: 'tr_TR',
     type: 'website',
   },

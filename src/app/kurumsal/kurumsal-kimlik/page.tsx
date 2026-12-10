@@ -1,5 +1,5 @@
 export const metadata = {
-  title: 'Kurumsal Kimlik | PN Parfüm',
+  title: 'Kurumsal Kimlik | PN&Pien Parfume',
   description: 'PN Parfüm marka vizyonu, misyonu ve kurumsal varlıkları.',
   alternates: {
     canonical: 'https://pnparfume.com/kurumsal/kurumsal-kimlik',

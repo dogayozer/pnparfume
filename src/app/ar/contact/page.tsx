@@ -2,7 +2,7 @@ import Link from 'next/link'
 import ContactContent from '@/components/b2b/ContactContent'
 
 export const metadata = {
-  "title": "اتصل بـ PN Parfüm: العنوان والهاتف والبريد | PN Parfüm (Pien Parfum)",
+  "title": "اتصل بـ PN Parfüm: العنوان والهاتف والبريد | PN&Pien Parfume",
   "description": "تواصل مع PN Parfüm في سيليفري بإسطنبول: الهاتف (+90) 212 736 09 90 والبريد info@pnparfume.com وساعات العمل ونموذج اتصال للطلبات والتوزيع والعلامة الخاصة.",
   "keywords": [
     "اتصل بـ PN Parfüm",
@@ -22,7 +22,7 @@ export const metadata = {
     "title": "اتصل بـ PN Parfüm",
     "description": "عنوان وهاتف وبريد ونموذج اتصال PN Parfüm في سيليفري بإسطنبول.",
     "url": "https://pnparfume.com/ar/contact",
-    "siteName": "PN Parfüm",
+    "siteName": "PN&Pien Parfume",
     "locale": "ar",
     "type": "website"
   }

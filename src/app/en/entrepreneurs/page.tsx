@@ -2,7 +2,7 @@ import Link from 'next/link'
 import EntrepreneursContent, { entrepreneursJsonLd } from '@/components/b2b/EntrepreneursContent'
 
 export const metadata = {
-  "title": "Build Your Own Perfume Brand: Guide for Entrepreneurs | PN Parfüm (Pien Parfum)",
+  "title": "Build Your Own Perfume Brand: Guide for Entrepreneurs | PN&Pien Parfume",
   "description": "Producing since 2002. Entrepreneurs can build a perfume brand with PN Parfüm: 400 fragrances, trademark guidance, logo, bottle, box and label design, regulation support and contract manufacturing.",
   "keywords": [
     "start a perfume brand",
@@ -23,7 +23,7 @@ export const metadata = {
     "title": "Build Your Own Perfume Brand",
     "description": "A guide for entrepreneurs: fragrance, trademark, logo, bottle, box, label and regulation support.",
     "url": "https://pnparfume.com/en/entrepreneurs",
-    "siteName": "PN Parfüm",
+    "siteName": "PN&Pien Parfume",
     "locale": "en_US",
     "type": "website"
   }

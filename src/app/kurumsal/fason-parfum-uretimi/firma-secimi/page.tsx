@@ -4,15 +4,15 @@ const SLUG = 'firma-secimi'
 const BASLIK = 'Fason Parfüm Üreticisi Nasıl Seçilir?'
 
 export const metadata = {
-  title: 'Fason Parfüm Üreticisi Nasıl Seçilir? | PN Parfüm',
+  title: 'Fason Parfüm Üreticisi Nasıl Seçilir? | PN&Pien Parfume',
   description:
     'Fason parfüm üretimi yapan firmaları karşılaştırırken bakılacak kriterler: GMP, Ar-Ge, minimum adet, teknik evrak ve sözleşme. Görüşmede sorulacak sorular.',
   alternates: { canonical: `${SITE}${PILLAR}/${SLUG}` },
   openGraph: {
-    title: `${BASLIK} | PN Parfüm`,
+    title: `${BASLIK} | PN&Pien Parfume`,
     description: 'Fason üretici seçerken kontrol listesi ve görüşmede sorulacak sorular.',
     url: `${SITE}${PILLAR}/${SLUG}`,
-    siteName: 'PN Parfüm',
+    siteName: 'PN&Pien Parfume',
     locale: 'tr_TR',
     type: 'article',
   },

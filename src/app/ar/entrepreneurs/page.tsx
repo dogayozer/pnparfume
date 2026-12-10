@@ -2,7 +2,7 @@ import Link from 'next/link'
 import EntrepreneursContent, { entrepreneursJsonLd } from '@/components/b2b/EntrepreneursContent'
 
 export const metadata = {
-  "title": "أنشئ علامة عطورك الخاصة: دليل لرواد الأعمال | PN Parfüm (Pien Parfum)",
+  "title": "أنشئ علامة عطورك الخاصة: دليل لرواد الأعمال | PN&Pien Parfume",
   "description": "ننتج منذ عام 2002. يمكن لرواد الأعمال بناء علامة عطور مع PN Parfüm: 400 عطر وإرشاد تسجيل العلامة وتصميم الشعار والزجاجة والعلبة والملصق ودعم اللوائح والتصنيع بالعقد.",
   "keywords": [
     "إنشاء علامة عطور",
@@ -23,7 +23,7 @@ export const metadata = {
     "title": "أنشئ علامة عطورك الخاصة",
     "description": "دليل لرواد الأعمال: العطر وتسجيل العلامة والشعار والزجاجة والعلبة والملصق ودعم اللوائح.",
     "url": "https://pnparfume.com/ar/entrepreneurs",
-    "siteName": "PN Parfüm",
+    "siteName": "PN&Pien Parfume",
     "locale": "ar",
     "type": "website"
   }

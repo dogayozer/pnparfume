@@ -3,7 +3,7 @@ import BrandsShowcase, { BRANDS } from '@/components/brands/BrandsShowcase'
 import UmbrellaSeries from '@/components/brands/UmbrellaSeries'
 
 export const metadata = {
-  title: 'علاماتنا العطرية: Pien وPien Intense وAşık وPien Luxury وPN | PN Parfüm',
+  title: 'علاماتنا العطرية: Pien وPien Intense وAşık وPien Luxury وPN | PN&Pien Parfume',
   description:
     'ننتج منذ عام 2002. Pien Series وPien Intense وAşık Parfüm وPien Luxury وPN وPN Special Series: علامات عطور وسلاسل منتجات من الاستخدام اليومي إلى المناسبات الخاصة والمجموعات الفاخرة.',
   keywords: [
@@ -19,11 +19,11 @@ export const metadata = {
     },
   },
   openGraph: {
-    title: 'علاماتنا العطرية وسلاسل منتجاتنا | PN Parfüm',
+    title: 'علاماتنا العطرية وسلاسل منتجاتنا | PN&Pien Parfume',
     description:
       'ست علامات وسلاسل عطور مصممة لكل احتياج: Pien Series وPien Intense وAşık Parfüm وPien Luxury وPN وPN Special Series.',
     url: 'https://pnparfume.com/ar/brands',
-    siteName: 'PN Parfüm',
+    siteName: 'PN&Pien Parfume',
     locale: 'ar',
     type: 'website',
   },

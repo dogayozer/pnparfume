@@ -2,7 +2,7 @@ import Link from 'next/link'
 import AboutContent from '@/components/b2b/AboutContent'
 
 export const metadata = {
-  "title": "About PN Parfüm: Turkish Perfume Manufacturer Since 2002 | PN Parfüm (Pien Parfum)",
+  "title": "About PN Parfüm: Turkish Perfume Manufacturer Since 2002 | PN&Pien Parfume",
   "description": "PN Parfüm (Pien Parfum) has produced perfume in Silivri, İstanbul since 2002. Discover our philosophy, IFRA and EU-compliant production, 400 fragrance options and global dealer network.",
   "keywords": [
     "about PN Parfüm",
@@ -23,7 +23,7 @@ export const metadata = {
     "title": "About PN Parfüm",
     "description": "Turkish perfume manufacturer producing since 2002 in Silivri, İstanbul.",
     "url": "https://pnparfume.com/en/about",
-    "siteName": "PN Parfüm",
+    "siteName": "PN&Pien Parfume",
     "locale": "en_US",
     "type": "website"
   }

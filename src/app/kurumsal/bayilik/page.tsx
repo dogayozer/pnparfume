@@ -1,7 +1,7 @@
 import DealershipContent, { dealershipJsonLd } from '@/components/b2b/DealershipContent'
 
 export const metadata = {
-  "title": "Bayilik Başvurusu: PN Parfüm Bayisi Olun | PN Parfüm (Pien Parfum)",
+  "title": "Bayilik Başvurusu: PN Parfüm Bayisi Olun | PN&Pien Parfume",
   "description": "2002’den beri üretimdeyiz. Kendi mağazanızda veya online kanalınızda PN Parfüm ürünlerini satmak için bayilik başvurusu yapın: tanıtım filmini izleyin, formu doldurun, ekibimiz sizinle iletişime geçsin.",
   "keywords": [
     "parfüm bayiliği",
@@ -20,10 +20,10 @@ export const metadata = {
     }
   },
   "openGraph": {
-    "title": "Bayilik Başvurusu | PN Parfüm",
+    "title": "Bayilik Başvurusu | PN&Pien Parfume",
     "description": "PN Parfüm bayisi olun: tanıtım filmini izleyin ve bayilik başvuru formunu doldurun.",
     "url": "https://pnparfume.com/kurumsal/bayilik",
-    "siteName": "PN Parfüm",
+    "siteName": "PN&Pien Parfume",
     "locale": "tr_TR",
     "type": "website"
   }

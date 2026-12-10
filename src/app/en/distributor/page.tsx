@@ -2,7 +2,7 @@ import Link from 'next/link'
 import DistributorContent, { distributorJsonLd } from '@/components/b2b/DistributorContent'
 
 export const metadata = {
-  title: 'Become a Perfume Distributor: PN Parfüm Distributor Application | PN Parfüm (Pien Parfum)',
+  title: 'Become a Perfume Distributor: PN Parfüm Distributor Application | PN&Pien Parfume',
   description:
     'Producing since 2002. Apply to distribute PN Parfüm perfumes in your country or city: share your region, sub-dealer network and industry experience and our team will get in touch.',
   keywords: [
@@ -22,7 +22,7 @@ export const metadata = {
     title: 'Become a PN Parfüm Distributor',
     description: 'Apply to distribute PN Parfüm in your region: share your country, city, sub-dealer network and experience.',
     url: 'https://pnparfume.com/en/distributor',
-    siteName: 'PN Parfüm',
+    siteName: 'PN&Pien Parfume',
     locale: 'en_US',
     type: 'website',
   },

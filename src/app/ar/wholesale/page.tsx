@@ -4,7 +4,7 @@ import DealerFilm from '@/components/b2b/DealerFilm'
 import { MapPin, Package, ShieldCheck, ChevronDown } from 'lucide-react'
 
 export const metadata = {
-  title: 'موزع عطور بالجملة من تركيا | PN Parfüm',
+  title: 'موزع عطور بالجملة من تركيا | PN&Pien Parfume',
   description: 'PN Parfüm مُصنّع تركي للعطور يقدم توزيعًا بالجملة لعطور فاخرة بديلة. أكثر من 338 عطرًا جاهزًا.',
   keywords: [
     'موزع عطور تركيا', 'توزيع عطور بالجملة', 'مصنع عطور تركي', 'عطور بالجملة',
@@ -15,10 +15,10 @@ export const metadata = {
     languages: { 'en': 'https://pnparfume.com/en/wholesale', 'ar': 'https://pnparfume.com/ar/wholesale' }
   },
   openGraph: {
-    title: 'موزع عطور بالجملة من تركيا | PN Parfüm',
+    title: 'موزع عطور بالجملة من تركيا | PN&Pien Parfume',
     description: 'مُصنّع تركي للعطور يقدم توزيعًا بالجملة لعطور فاخرة بديلة.',
     url: 'https://pnparfume.com/ar/wholesale',
-    siteName: 'PN Parfüm',
+    siteName: 'PN&Pien Parfume',
     locale: 'ar',
     type: 'website'
   }

@@ -2,7 +2,7 @@ import Link from 'next/link'
 import DistributorContent, { distributorJsonLd } from '@/components/b2b/DistributorContent'
 
 export const metadata = {
-  title: 'كن موزّع عطور: طلب توزيع PN Parfüm | PN Parfüm (Pien Parfum)',
+  title: 'كن موزّع عطور: طلب توزيع PN Parfüm | PN&Pien Parfume',
   description:
     'ننتج منذ عام 2002. قدّم طلب توزيع عطور PN Parfüm في بلدك أو مدينتك: شاركنا منطقتك وشبكة وكلائك الفرعيين وخبرتك في القطاع وسيتواصل معك فريقنا.',
   keywords: ['موزع عطور', 'توزيع عطور من تركيا', 'وكيل عطور', 'توزيع عطور بالجملة', 'PN Parfüm موزع'],
@@ -19,7 +19,7 @@ export const metadata = {
     title: 'كن موزّع PN Parfüm',
     description: 'قدّم طلب توزيع PN Parfüm في منطقتك: شاركنا بلدك ومدينتك وشبكة وكلائك الفرعيين وخبرتك.',
     url: 'https://pnparfume.com/ar/distributor',
-    siteName: 'PN Parfüm',
+    siteName: 'PN&Pien Parfume',
     locale: 'ar',
     type: 'website',
   },

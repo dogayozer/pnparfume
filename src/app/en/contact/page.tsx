@@ -2,7 +2,7 @@ import Link from 'next/link'
 import ContactContent from '@/components/b2b/ContactContent'
 
 export const metadata = {
-  "title": "Contact PN Parfüm: Address, Phone, Email | PN Parfüm (Pien Parfum)",
+  "title": "Contact PN Parfüm: Address, Phone, Email | PN&Pien Parfume",
   "description": "Contact PN Parfüm in Silivri, İstanbul: phone (+90) 212 736 09 90, info@pnparfume.com, working hours and a contact form for orders, distribution and private label.",
   "keywords": [
     "contact PN Parfüm",
@@ -22,7 +22,7 @@ export const metadata = {
     "title": "Contact PN Parfüm",
     "description": "Address, phone, email and contact form of PN Parfüm in Silivri, İstanbul.",
     "url": "https://pnparfume.com/en/contact",
-    "siteName": "PN Parfüm",
+    "siteName": "PN&Pien Parfume",
     "locale": "en_US",
     "type": "website"
   }

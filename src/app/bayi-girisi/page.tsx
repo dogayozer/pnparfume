@@ -2,7 +2,7 @@ import DealerLoginForm from './DealerLoginForm'
 import { T } from '@/lib/i18n'
 
 export const metadata = {
-  title: 'Bayi Girişi | PN Parfüm',
+  title: 'Bayi Girişi | PN&Pien Parfume',
   robots: { index: false, follow: false }
 }
 

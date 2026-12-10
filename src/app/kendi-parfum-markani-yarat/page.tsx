@@ -6,7 +6,7 @@ import {
 } from 'lucide-react'
 
 export const metadata = {
-  title: 'Kendi Parfüm Markanı Yarat | Private Label Üretici | PN Parfüm',
+  title: 'Kendi Parfüm Markanı Yarat | Private Label Üretici | PN&Pien Parfume',
   description: 'Kendi parfüm markanızı kurmak mı istiyorsunuz? PN Parfüm, Silivri/İstanbul tesisinde koku briefinden numuneye, üretimden paketlemeye kadar tüm süreci sizin için yönetir.',
   keywords: [
     'kendi parfüm markanı yarat', 'kendi markanı yarat', 'parfüm markası kurma',
@@ -25,10 +25,10 @@ export const metadata = {
     },
   },
   openGraph: {
-    title: 'Kendi Parfüm Markanı Yarat | PN Parfüm Private Label',
+    title: 'Kendi Parfüm Markanı Yarat | PN&Pien Parfume',
     description: 'Koku briefinden sevkiyata kadar kendi parfüm markanızı PN Parfüm ile hayata geçirin.',
     url: 'https://pnparfume.com/kendi-parfum-markani-yarat',
-    siteName: 'PN Parfüm',
+    siteName: 'PN&Pien Parfume',
     locale: 'tr_TR',
     type: 'website'
   }

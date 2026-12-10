@@ -5,7 +5,7 @@ import BrandHero from '@/components/b2b/BrandHero'
 import { Lightbulb, TestTube, Factory, PackageCheck, Truck, ChevronDown } from 'lucide-react'
 
 export const metadata = {
-  title: 'Private Label Perfume Manufacturer Turkey | PN Parfüm (Pien Parfum)',
+  title: 'Private Label Perfume Manufacturer Turkey | PN&Pien Parfume',
   description: 'Producing since 2002. Create your own perfume brand with PN Parfüm: 400 fragrance options, trademark registration guidance, logo, bottle, box and label design, and private label manufacturing in Turkey.',
   keywords: [
     'private label perfume manufacturer', 'contract manufacturing perfume', 'create your own perfume brand',
@@ -22,10 +22,10 @@ export const metadata = {
     }
   },
   openGraph: {
-    title: 'Private Label Perfume Manufacturer Turkey | PN Parfüm',
+    title: 'Private Label Perfume Manufacturer Turkey | PN&Pien Parfume',
     description: 'Create your own perfume brand: fragrance, trademark guidance, logo, bottle, box and label design, produced in Turkey since 2002.',
     url: 'https://pnparfume.com/en/private-label',
-    siteName: 'PN Parfüm',
+    siteName: 'PN&Pien Parfume',
     locale: 'en_US',
     type: 'website'
   }

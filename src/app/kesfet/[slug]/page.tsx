@@ -17,8 +17,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!article) return { title: 'Makale Bulunamadı' }
   
   return {
-    title: `${article.title} | PN Parfüm`,
+    title: `${article.title} | PN&Pien Parfume`,
     description: article.excerpt,
+    alternates: { canonical: `https://pnparfume.com/kesfet/${article.slug}` },
   }
 }
 

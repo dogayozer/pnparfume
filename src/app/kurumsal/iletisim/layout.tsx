@@ -1,6 +1,6 @@
 // iletisim/page.tsx bir 'use client' bileşeni olduğu için metadata burada (sunucu layout'ta) tanımlanır.
 export const metadata = {
-  title: 'İletişim | PN Parfüm (Pien Parfum)',
+  title: 'İletişim | PN&Pien Parfume',
   description:
     'PN Parfüm Silivri/İstanbul merkez ofis ve laboratuvar: telefon (+90) 212 736 09 90, info@pnparfume.com, çalışma saatleri ve iletişim formu.',
   alternates: {
@@ -13,10 +13,10 @@ export const metadata = {
     },
   },
   openGraph: {
-    title: 'İletişim | PN Parfüm',
+    title: 'İletişim | PN&Pien Parfume',
     description: 'Adres, telefon, e-posta ve iletişim formu.',
     url: 'https://pnparfume.com/kurumsal/iletisim',
-    siteName: 'PN Parfüm',
+    siteName: 'PN&Pien Parfume',
     locale: 'tr_TR',
     type: 'website',
   },

@@ -1,3 +1,4 @@
+import { publicName } from '@/lib/publicName'
 import { prisma } from '@/lib/prisma'
 import { unstable_cache } from 'next/cache'
 import ProductCard from '@/components/ProductCard'
@@ -47,14 +48,14 @@ export async function generateMetadata({
 
   if (!gender && !family) {
     return {
-      title: 'Tüm Parfümler | Erkek, Kadın ve Unisex Koleksiyon | PN Parfüm',
+      title: 'Tüm Parfümler | Erkek, Kadın ve Unisex Koleksiyon | PN&Pien Parfume',
       description: 'Yapay zeka destekli koku analiziyle sana en uygun parfümü bul. Erkek, kadın ve unisex parfüm koleksiyonunun tamamı tek sayfada.',
       alternates: { canonical }
     }
   }
   const parts = [family, gender].filter(Boolean).join(' ')
   return {
-    title: `${parts} Parfüm Koleksiyonu | Filtrelenmiş Katalog | PN Parfüm`,
+    title: `${parts} Parfüm Koleksiyonu | Filtrelenmiş Katalog | PN&Pien Parfume`,
     description: `${parts} parfüm seçeneklerini incele, teninize uygun olanı filtrele. PN Parfüm koleksiyonundan ${parts.toLowerCase()} kokular.`,
     alternates: { canonical }
   }
@@ -158,7 +159,7 @@ export default async function KatalogPage({
                   originalPrice: product.trendyolListing?.marketPrice,
                   longevity: String(product.longevity_score),
                   imageUrl: product.finalImageUrl,
-                  seoName: product.seo_name,
+                  seoName: publicName(product.seo_name),
                   publishStatus: product.publish_status
                 }} 
               />

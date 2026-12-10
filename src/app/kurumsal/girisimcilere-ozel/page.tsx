@@ -1,5 +1,5 @@
 export const metadata = {
-  title: 'Kendi Parfüm Markanı Kur: Fason Üretim, Logo, Etiket | PN Parfüm (Pien Parfum)',
+  title: 'Kendi Parfüm Markanı Kur: Fason Üretim, Logo, Etiket | PN&Pien Parfume',
   description:
     '2002’den beri üretimdeyiz. Kendi parfüm markanızı kurun: 400 koku seçeneği, marka tescili yönlendirmesi, logo, şişe, kutu ve etiket tasarımı ile fason üretim ve mevzuat rehberi.',
   alternates: {
@@ -12,11 +12,11 @@ export const metadata = {
     },
   },
   openGraph: {
-    title: 'Kendi Parfüm Markanı Kur | PN Parfüm',
+    title: 'Kendi Parfüm Markanı Kur | PN&Pien Parfume',
     description:
       'Koku, marka tescili yönlendirmesi, logo, şişe, kutu ve etiket tasarımı: kendi parfüm markanızı birlikte kuruyoruz.',
     url: 'https://pnparfume.com/kurumsal/girisimcilere-ozel',
-    siteName: 'PN Parfüm',
+    siteName: 'PN&Pien Parfume',
     locale: 'tr_TR',
     type: 'website',
   },
