@@ -519,3 +519,16 @@ model DealerApplication {
 
   @@index([email, createdAt])
 }
+
+// Dış uygulamalar için salt okuma API anahtarları (/api/v1). Anahtarın kendisi saklanmaz.
+model ApiKey {
+  id         String    @id @default(cuid())
+  name       String
+  prefix     String
+  keyHash    String    @unique
+  scopes     String
+  expiresAt  DateTime?
+  lastUsedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+}

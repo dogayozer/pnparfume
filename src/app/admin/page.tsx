@@ -17,6 +17,7 @@ import DealerPricesTab from './DealerPricesTab'
 import BankAccountsTab from './BankAccountsTab'
 import ParasutPanel, { ParasutInvoiceControl, ParasutPdfButton, parasutBadge } from './ParasutPanel'
 import TrendyolOrdersTab from './TrendyolOrdersTab'
+import ApiKeyPanel from './ApiKeyPanel'
 
 type ScenarioRule = { id: string; rule_key: string; rule_value: number; description: string; is_active: boolean }
 type AiConfig = { id: string; system_prompt: string; active_campaign: string | null; can_give_discount: boolean; discount_limit: number }
@@ -3065,6 +3066,8 @@ export default function AdminDashboard() {
               {/* ===================== PAZARYERI & BAYI API ===================== */}
               {activeTab === 'api' && (
                 <div className="space-y-8">
+                  <ApiKeyPanel adminFetch={adminFetch} showMsg={showMsg} />
+
                   <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
                     <h3 className="font-semibold text-gray-900 mb-4">Yeni Bayi / Pazaryeri Ekle</h3>
                     <form onSubmit={handleAddStore} className="grid grid-cols-1 md:grid-cols-2 gap-4">

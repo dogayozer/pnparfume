@@ -1,0 +1,74 @@
+// /api/v1 yanıt biçimleri (saf). Marka güvenliği: ürün adı her zaman PN kodudur, original_name verilmez.
+import { productLabel } from './collections'
+
+type Line = { sku?: unknown; quantity?: unknown; price?: unknown; size?: unknown }
+
+export type ApiOrderRow = {
+  orderNumber: string
+  status: string
+  paymentMethod: string | null
+  totalAmount: number
+  discountApplied: number
+  customerName: string | null
+  customerEmail: string | null
+  customerPhone: string | null
+  customerAddress: string | null
+  items: unknown
+  orderItems: Line[]
+  cargoCompany: string | null
+  trackingCode: string | null
+  parasutStatus: string | null
+  parasutInvoiceNo: string | null
+  createdAt: Date
+  updatedAt: Date
+}
+
+const round2 = (n: number) => Math.round(n * 100) / 100
+
+export function toApiOrder(o: ApiOrderRow) {
+  const raw: Line[] = o.orderItems.length ? o.orderItems : Array.isArray(o.items) ? (o.items as Line[]) : []
+  const items = raw.map((l) => {
+    const sku = String(l.sku ?? '')
+    return { sku, name: productLabel(sku), quantity: Number(l.quantity) || 0, unitPrice: Number(l.price) || 0, size: l.size ? String(l.size) : null }
+  })
+  const gross = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0)
+  return {
+    orderNumber: o.orderNumber,
+    status: o.status,
+    paymentMethod: o.paymentMethod,
+    currency: 'TRY',
+    vatIncluded: true,
+    totalAmount: o.totalAmount,
+    discountApplied: o.discountApplied,
+    shippingCost: Math.max(0, round2(o.totalAmount - (gross - o.discountApplied))),
+    customer: { name: o.customerName, email: o.customerEmail, phone: o.customerPhone, address: o.customerAddress },
+    items,
+    cargo: { company: o.cargoCompany, trackingCode: o.trackingCode },
+    // Çift faturayı önlemek için: sitenin Paraşüt'e gönderdiği siparişler burada görünür.
+    parasut: { status: o.parasutStatus, invoiceNo: o.parasutInvoiceNo },
+    createdAt: o.createdAt,
+    updatedAt: o.updatedAt,
+  }
+}
+
+export function toApiProduct(p: { sku: string; barcode: string | null; gender: string; publish_status: string; updatedAt: Date }) {
+  return { sku: p.sku, name: productLabel(p.sku), barcode: p.barcode, gender: p.gender, status: p.publish_status, updatedAt: p.updatedAt }
+}
+
+export function pageParams(q: URLSearchParams) {
+  const int = (v: string | null, fallback: number) => Math.max(1, Math.trunc(Number(v)) || fallback)
+  return { page: int(q.get('page'), 1), pageSize: Math.min(100, int(q.get('pageSize'), 50)) }
+}
+
+export function orderWhere(q: URLSearchParams): { error: string } | { where: { status?: string; updatedAt?: { gte: Date } } } {
+  const where: { status?: string; updatedAt?: { gte: Date } } = {}
+  const status = q.get('status')
+  if (status) where.status = status
+  const since = q.get('updatedSince')
+  if (since) {
+    const date = new Date(since)
+    if (Number.isNaN(date.getTime())) return { error: 'updatedSince ISO tarih olmalı' }
+    where.updatedAt = { gte: date }
+  }
+  return { where }
+}
