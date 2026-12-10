@@ -77,6 +77,18 @@ test('pazaryeri kaydı olmayan ürün: site gibi taban fiyat, görsel ve stok yo
   assert.equal(toApiProduct({ ...product, marketplaceListings: [], base_cost: 0 }, 'https://x.test').price, null)
 })
 
+test('ürün yanıtı: marka, hacim ve tür koleksiyona göre', () => {
+  const info = (sku: string) => {
+    const { brand, volumeMl, type } = toApiProduct({ ...product, sku }, 'https://x.test')
+    return [brand, volumeMl, type]
+  }
+  assert.deepEqual(info('M12'), ['PN Parfüm', 50, 'EDP'])
+  assert.deepEqual(info('Pien M 1'), ['Pien Parfum', 50, 'EDP'])
+  assert.deepEqual(info('CS-E-ARO-01'), ['Pien Parfum', 50, 'EDP'])
+  assert.deepEqual(info('Pien Intense 558'), ['Pien Parfum', 60, 'EDP'])
+  assert.deepEqual(info('Pien LUX 1'), ['Pien Parfum', 100, 'EXTRAIT'])
+})
+
 test('sayfalama sınırlanır, geçersiz tarih hata verir', () => {
   assert.deepEqual(pageParams(new URLSearchParams('page=0&pageSize=9999')), { page: 1, pageSize: 100 })
   assert.deepEqual(pageParams(new URLSearchParams('')), { page: 1, pageSize: 50 })

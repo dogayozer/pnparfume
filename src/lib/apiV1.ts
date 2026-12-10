@@ -1,5 +1,5 @@
 // /api/v1 yanıt biçimleri (saf). Marka güvenliği: ürün adı her zaman PN kodudur, original_name verilmez.
-import { productLabel } from './collections'
+import { getCollectionBySku, productBrand, productLabel } from './collections'
 import { toSecureImageUrl } from './bottleOptions'
 
 type Line = { sku?: unknown; quantity?: unknown; price?: unknown; size?: unknown }
@@ -66,12 +66,22 @@ export type ApiProductRow = {
   marketplaceListings: { price: number; marketPrice: number | null; stock: number; images: string[]; description: string | null }[]
 }
 
+// Pazaryeri ilanı için hacim/tür. Intense ve Luxury sabit; PN, Pien ve Creative 50 ml EDP (sahip kararı).
+function volumeAndType(sku: string): { volumeMl: number; type: 'EDP' | 'EXTRAIT' } {
+  const slug = getCollectionBySku(sku)?.slug
+  if (slug === 'pien-intense') return { volumeMl: 60, type: 'EDP' }
+  if (slug === 'pien-luxury') return { volumeMl: 100, type: 'EXTRAIT' }
+  return { volumeMl: 50, type: 'EDP' }
+}
+
 // Sitedeki ürün sayfasıyla aynı kaynak: Trendyol kaydı, yoksa taban fiyat.
 export function toApiProduct(p: ApiProductRow, origin: string) {
   const l = p.marketplaceListings[0]
   return {
     sku: p.sku,
     name: productLabel(p.sku),
+    brand: productBrand(p.sku),
+    ...volumeAndType(p.sku),
     barcode: p.barcode,
     gender: p.gender,
     families: p.fragrance_family,
