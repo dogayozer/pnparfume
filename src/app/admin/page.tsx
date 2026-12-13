@@ -10,13 +10,14 @@ import {
   EyeOff, Search, Filter, MapPin, User, Phone, Mail, Calendar, ChevronRight, 
   X, Package, Check, Copy, ArrowRight, ShoppingCart, Award, Gift, 
   CreditCard, Tag, Edit3, ShieldCheck, Key, Lock, History, Info, 
-  CheckSquare, Square, Bell, Send, MessageSquare, Calculator, Star, Trash2, Menu, Landmark, ShoppingBag, Printer
+  CheckSquare, Square, Bell, Send, MessageSquare, Calculator, Star, Trash2, Menu, Landmark, ShoppingBag,
+  Printer, FileText, Download
 } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import DealerPricesTab from './DealerPricesTab'
 import BankAccountsTab from './BankAccountsTab'
 import ParasutPanel, { ParasutInvoiceControl, ParasutPdfButton, parasutBadge } from './ParasutPanel'
-import TrendyolOrdersTab from './TrendyolOrdersTab'
+import TrendyolOrdersTab, { printTrendyolLabel, type TOrder } from './TrendyolOrdersTab'
 import ApiKeyPanel from './ApiKeyPanel'
 import BrandAdvisorTab from './BrandAdvisorTab'
 
@@ -320,6 +321,10 @@ export default function AdminDashboard() {
 
   // Order Management States
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
+  const [trendyolAllOrders, setTrendyolAllOrders] = useState<TOrder[]>([])
+  const [trendyolBusyId, setTrendyolBusyId] = useState<string | null>(null)
+  const [syncingTrendyolOrders, setSyncingTrendyolOrders] = useState(false)
+  const [selectedTrendyolOrder, setSelectedTrendyolOrder] = useState<TOrder | null>(null)
   const [orderSearch, setOrderSearch] = useState('')
   const [orderStatusFilter, setOrderStatusFilter] = useState('all')
   const [shippingModalOrder, setShippingModalOrder] = useState<Order | null>(null)
@@ -515,11 +520,86 @@ export default function AdminDashboard() {
     window.history.replaceState(null, '', window.location.pathname)
   }, [])
 
+  const fetchTrendyolAllOrders = useCallback(async () => {
+    try {
+      const res = await adminFetch('/api/admin/trendyol/orders?date=all')
+      if (res.ok) {
+        const json = await res.json()
+        if (Array.isArray(json.orders)) setTrendyolAllOrders(json.orders)
+      }
+    } catch {
+      // Sessiz: web siparişleri listelenmeye devam eder
+    }
+  }, [adminFetch])
+
+  const handleSyncTrendyolFromOrders = async () => {
+    setSyncingTrendyolOrders(true)
+    try {
+      const res = await adminFetch('/api/admin/trendyol/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ days: 7 }),
+      })
+      const json = await res.json()
+      if (!res.ok) {
+        showMsg('error', json.error || 'Trendyol eşitleme başarısız')
+        return
+      }
+      const fail = (json.failures ?? []) as { store: string; message: string }[]
+      if (fail.length) showMsg('error', `${fail[0].store}: ${fail[0].message}`)
+      else showMsg('success', `Trendyol eşitlendi: ${json.fetched} paket (${json.created} yeni, ${json.updated} güncellendi)`)
+      await fetchTrendyolAllOrders()
+    } catch {
+      showMsg('error', 'Bağlantı hatası oluştu')
+    } finally {
+      setSyncingTrendyolOrders(false)
+    }
+  }
+
+  const handleTrendyolInvoice = async (o: TOrder) => {
+    setTrendyolBusyId(o.id)
+    try {
+      const res = await adminFetch(`/api/admin/trendyol/orders/${o.id}/invoice`, { method: 'POST' })
+      const json = await res.json()
+      if (json.order) {
+        setTrendyolAllOrders(prev => prev.map(it => (it.id === o.id ? { ...it, ...json.order } : it)))
+        setSelectedTrendyolOrder(prev => (prev && prev.id === o.id ? { ...prev, ...json.order } : prev))
+      }
+      if (res.ok && json.status === 'created') showMsg('success', "Paraşüt'te taslak fatura açıldı.")
+      else showMsg('error', json.order?.parasutError || json.reason || json.error || 'Taslak fatura açılamadı')
+    } catch {
+      showMsg('error', 'Bağlantı hatası oluştu')
+    } finally {
+      setTrendyolBusyId(null)
+    }
+  }
+
+  const handleTrendyolPdf = async (o: TOrder) => {
+    setTrendyolBusyId(o.id)
+    try {
+      const res = await adminFetch(`/api/admin/trendyol/orders/${o.id}/invoice`)
+      if (!res.ok) { showMsg('error', "Fatura PDF'i alınamadı"); return }
+      const blobUrl = URL.createObjectURL(await res.blob())
+      const a = document.createElement('a')
+      a.href = blobUrl
+      a.download = `fatura-trendyol-${o.orderNumber || o.id}.pdf`
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 10_000)
+    } catch {
+      showMsg('error', 'Bağlantı hatası oluştu')
+    } finally {
+      setTrendyolBusyId(null)
+    }
+  }
+
   useEffect(() => {
     if (!isAuthenticated) return;
     if (activeTab === 'scenarios' || activeTab === 'growth-sim') fetchData('/api/admin/scenarios', setRules)
     else if (activeTab === 'ai') fetchData('/api/admin/ai', setAiConfig)
-    else if (activeTab === 'orders') fetchData('/api/admin/orders', setOrders)
+    else if (activeTab === 'orders') {
+      fetchData('/api/admin/orders', setOrders)
+      fetchTrendyolAllOrders()
+    }
     else if (activeTab === 'customers') fetchData('/api/admin/customers', setCustomers)
     else if (activeTab === 'notifications') fetchData('/api/admin/notifications', setNotifications)
     else if (activeTab === 'products') fetchData('/api/admin/products', setProducts)
@@ -1239,39 +1319,78 @@ export default function AdminDashboard() {
     })
   }, [products, productGenderFilter, productStatusFilter, productSearch])
 
-  // Filtered Orders Calculation
+  const mapTrendyolStatus = (s: string): string => {
+    if (s === 'Shipped') return 'shipped'
+    if (s === 'Delivered') return 'delivered'
+    if (s === 'Cancelled' || s === 'UnSupplied' || s === 'Returned') return 'cancelled'
+    return 'paid' // Created, Picking, Invoiced
+  }
+
+  type UnifiedOrder =
+    | { channel: 'web'; sortDate: number; statusKey: string; web: Order }
+    | { channel: 'trendyol'; sortDate: number; statusKey: string; tr: TOrder }
+
+  const unifiedOrders = useMemo<UnifiedOrder[]>(() => {
+    const webList: UnifiedOrder[] = orders.map(o => ({
+      channel: 'web',
+      sortDate: new Date(o.createdAt).getTime(),
+      statusKey: o.status,
+      web: o,
+    }))
+    const trList: UnifiedOrder[] = trendyolAllOrders.map(t => ({
+      channel: 'trendyol',
+      sortDate: t.orderDate ? new Date(t.orderDate).getTime() : 0,
+      statusKey: mapTrendyolStatus(t.status),
+      tr: t,
+    }))
+    return [...webList, ...trList].sort((a, b) => b.sortDate - a.sortDate)
+  }, [orders, trendyolAllOrders])
+
+  // Filtered Orders Calculation (Web + Trendyol birleşik)
   const filteredOrders = useMemo(() => {
-    return orders.filter(o => {
-      if (orderStatusFilter !== 'all' && o.status !== orderStatusFilter) {
+    return unifiedOrders.filter(u => {
+      if (orderStatusFilter === 'trendyol') {
+        if (u.channel !== 'trendyol') return false
+      } else if (orderStatusFilter !== 'all' && u.statusKey !== orderStatusFilter) {
         return false
       }
       if (orderSearch.trim()) {
         const q = orderSearch.toLowerCase()
-        const matchOrderNo = o.orderNumber?.toLowerCase().includes(q)
-        const matchName = (o.customerName || o.customer?.name || '').toLowerCase().includes(q)
-        const matchPhone = (o.customerPhone || o.customer?.phone || '').toLowerCase().includes(q)
-        const matchEmail = (o.customerEmail || o.customer?.email || '').toLowerCase().includes(q)
-        const matchTracking = (o.trackingCode || '').toLowerCase().includes(q)
-        if (!matchOrderNo && !matchName && !matchPhone && !matchEmail && !matchTracking) {
-          return false
+        if (u.channel === 'web') {
+          const o = u.web
+          const matchOrderNo = o.orderNumber?.toLowerCase().includes(q)
+          const matchName = (o.customerName || o.customer?.name || '').toLowerCase().includes(q)
+          const matchPhone = (o.customerPhone || o.customer?.phone || '').toLowerCase().includes(q)
+          const matchEmail = (o.customerEmail || o.customer?.email || '').toLowerCase().includes(q)
+          const matchTracking = (o.trackingCode || '').toLowerCase().includes(q)
+          if (!matchOrderNo && !matchName && !matchPhone && !matchEmail && !matchTracking) return false
+        } else {
+          const t = u.tr
+          const matchOrderNo = (t.orderNumber || t.trendyolOrderId || '').toLowerCase().includes(q)
+          const matchName = (t.customerName || '').toLowerCase().includes(q)
+          const matchPhone = (t.customerPhone || '').toLowerCase().includes(q)
+          const matchCity = (t.customerCity || '').toLowerCase().includes(q)
+          const matchTracking = (t.shipmentTrackingNo || '').toLowerCase().includes(q)
+          if (!matchOrderNo && !matchName && !matchPhone && !matchCity && !matchTracking) return false
         }
       }
       return true
     })
-  }, [orders, orderStatusFilter, orderSearch])
+  }, [unifiedOrders, orderStatusFilter, orderSearch])
 
   // Order Counts by Status
   const orderCounts = useMemo(() => {
     return {
-      all: orders.length,
-      pending: orders.filter(o => o.status === 'pending').length,
-      awaiting_transfer: orders.filter(o => o.status === 'awaiting_transfer').length,
-      paid: orders.filter(o => o.status === 'paid').length,
-      shipped: orders.filter(o => o.status === 'shipped').length,
-      delivered: orders.filter(o => o.status === 'delivered').length,
-      cancelled: orders.filter(o => o.status === 'cancelled').length,
+      all: unifiedOrders.length,
+      trendyol: trendyolAllOrders.length,
+      pending: unifiedOrders.filter(u => u.statusKey === 'pending').length,
+      awaiting_transfer: unifiedOrders.filter(u => u.statusKey === 'awaiting_transfer').length,
+      paid: unifiedOrders.filter(u => u.statusKey === 'paid').length,
+      shipped: unifiedOrders.filter(u => u.statusKey === 'shipped').length,
+      delivered: unifiedOrders.filter(u => u.statusKey === 'delivered').length,
+      cancelled: unifiedOrders.filter(u => u.statusKey === 'cancelled').length,
     }
-  }, [orders])
+  }, [unifiedOrders, trendyolAllOrders])
 
   // Filtered Customers Calculation
   const filteredCustomers = useMemo(() => {
@@ -1612,9 +1731,14 @@ export default function AdminDashboard() {
 
             <button
               onClick={() => setActiveTab('trendyol')}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'trendyol' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'trendyol' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
             >
-              <ShoppingBag size={18} /> Trendyol Siparişleri
+              <div className="flex items-center gap-3">
+                <ShoppingBag size={18} /> Pazaryeri
+              </div>
+              {orderCounts.trendyol > 0 && (
+                <span className="bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{orderCounts.trendyol}</span>
+              )}
             </button>
 
             <button
@@ -1724,7 +1848,7 @@ export default function AdminDashboard() {
               {activeTab === 'coupons' && 'Kupon Yönetimi'}
               {activeTab === 'integrations' && 'SMS & E-posta Entegrasyonları'}
               {activeTab === 'bank-accounts' && 'Banka Hesapları (Havale / EFT)'}
-              {activeTab === 'trendyol' && 'Trendyol Siparişleri'}
+              {activeTab === 'trendyol' && 'Pazaryeri Siparişleri'}
               {activeTab === 'products' && 'Toplu Fiyat & Excel Ürün Yönetimi'}
               {activeTab === 'reviews' && 'Müşteri Yorumları & UGC Değerlendirmeleri'}
               {activeTab === 'ai' && 'Nöropazarlama & Yapay Zeka'}
@@ -1754,7 +1878,10 @@ export default function AdminDashboard() {
 
             <button 
               onClick={() => {
-                if (activeTab === 'orders') fetchData('/api/admin/orders', setOrders)
+                if (activeTab === 'orders') {
+                  fetchData('/api/admin/orders', setOrders)
+                  fetchTrendyolAllOrders()
+                }
                 else if (activeTab === 'customers') fetchData('/api/admin/customers', setCustomers)
                 else if (activeTab === 'scenarios' || activeTab === 'growth-sim') fetchData('/api/admin/scenarios', setRules)
                 else if (activeTab === 'reports') fetchData('/api/admin/reports', setReports)
@@ -1807,7 +1934,16 @@ export default function AdminDashboard() {
                         )}
                       </div>
 
-                      <div className="flex items-center gap-3 text-xs text-gray-500">
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500">
+                        <button
+                          onClick={handleSyncTrendyolFromOrders}
+                          disabled={syncingTrendyolOrders}
+                          className="px-3 py-1.5 rounded-lg border border-orange-200 bg-orange-50 text-orange-700 font-semibold hover:bg-orange-100 disabled:opacity-50 inline-flex items-center gap-1.5"
+                          title="Son 7 günün Trendyol siparişlerini API'den çek"
+                        >
+                          <RefreshCw size={13} className={syncingTrendyolOrders ? 'animate-spin' : ''} />
+                          {syncingTrendyolOrders ? 'Trendyol Çekiliyor...' : "Trendyol'dan Çek"}
+                        </button>
                         <a href={PAYTR_URL} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 font-semibold hover:bg-blue-100">PayTR Mağaza Paneli ↗</a>
                         <span>Toplam <span className="font-semibold text-gray-900">{filteredOrders.length}</span> sipariş listeleniyor</span>
                       </div>
@@ -1817,6 +1953,7 @@ export default function AdminDashboard() {
                     <div className="flex flex-wrap gap-2 pt-2 border-t border-gray-100">
                       {[
                         { key: 'all', label: 'Tüm Siparişler', count: orderCounts.all },
+                        { key: 'trendyol', label: 'Pazaryeri', count: orderCounts.trendyol, color: 'text-orange-700 bg-orange-50 border-orange-200' },
                         { key: 'paid', label: 'Hazırlanıyor / İşlemde', count: orderCounts.paid, color: 'text-blue-700 bg-blue-50 border-blue-200' },
                         { key: 'shipped', label: 'Kargoda', count: orderCounts.shipped, color: 'text-purple-700 bg-purple-50 border-purple-200' },
                         { key: 'awaiting_transfer', label: 'Havale Bekliyor', count: orderCounts.awaiting_transfer, color: 'text-orange-700 bg-orange-50 border-orange-200' },
@@ -1867,7 +2004,108 @@ export default function AdminDashboard() {
                               </td>
                             </tr>
                           ) : (
-                            filteredOrders.map(o => {
+                            filteredOrders.map(u => {
+                              if (u.channel === 'trendyol') {
+                                const t = u.tr
+                                const lines = Array.isArray(t.lines) ? (t.lines as { productName?: string; barcode?: string; quantity?: number }[]) : []
+                                const itemCount = lines.reduce((sum, it) => sum + (it.quantity || 1), 0)
+                                const tInvoiceBadge = (() => {
+                                  let label: string, cls: string
+                                  if (t.parasutIssuedAt) { label = `Kesildi${t.parasutInvoiceNo ? ` · ${t.parasutInvoiceNo}` : ''}`; cls = 'bg-emerald-100 text-emerald-800 border-emerald-300' }
+                                  else if (t.parasutStatus === 'draft') { label = 'Taslak'; cls = 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+                                  else if (t.parasutStatus === 'error') { label = 'Hata'; cls = 'bg-red-50 text-red-700 border-red-200' }
+                                  else if (t.parasutStatus === 'creating') { label = 'Açılıyor'; cls = 'bg-amber-50 text-amber-700 border-amber-200' }
+                                  else { label = 'Yok'; cls = 'bg-gray-100 text-gray-600 border-gray-200' }
+                                  return <span title={t.parasutError || undefined} className={`inline-flex items-center border px-2 py-0.5 rounded-full text-[10px] font-semibold ${cls}`}>Fatura: {label}</span>
+                                })()
+                                return (
+                                  <tr key={`tr_${t.id}`} className="hover:bg-orange-50/30 transition-colors bg-orange-50/10">
+                                    <td className="px-6 py-4">
+                                      <div className="flex items-center gap-1.5 flex-wrap">
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800 border border-orange-200">
+                                          Trendyol
+                                        </span>
+                                        <span className="text-[10px] text-gray-500 font-medium">{t.store?.name}</span>
+                                      </div>
+                                      <div className="font-mono font-semibold text-gray-900 text-xs mt-1">{t.orderNumber || t.trendyolOrderId}</div>
+                                    </td>
+                                    <td className="px-6 py-4">
+                                      <div className="font-medium text-gray-900">{t.customerName || '-'}</div>
+                                      <div className="text-xs text-gray-500">
+                                        {t.customerCity || '-'}{t.customerPhone ? ` · ${t.customerPhone}` : ''}{t.isCommercial ? ' · Kurumsal' : ''}
+                                      </div>
+                                    </td>
+                                    <td className="px-6 py-4">
+                                      <div className="text-xs font-medium text-gray-800">
+                                        {itemCount > 0 ? `${itemCount} Ürün` : 'Paket'}
+                                      </div>
+                                      <div className="text-[11px] text-gray-400 truncate max-w-[180px]" title={lines.map(l => `${l.quantity ?? 1}x ${l.productName || l.barcode || ''}`).join(', ')}>
+                                        {lines.map(l => `${l.quantity ?? 1}x ${l.productName || l.barcode || ''}`).join(', ') || '-'}
+                                      </div>
+                                    </td>
+                                    <td className="px-6 py-4">
+                                      <span className="font-semibold text-gray-900">{t.totalPrice.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL</span>
+                                    </td>
+                                    <td className="px-6 py-4">
+                                      {getStatusBadge(u.statusKey)}
+                                      <div className="mt-1 text-[10px] text-gray-500 font-medium">Trendyol: {t.status}</div>
+                                      <div className="mt-1.5">{tInvoiceBadge}</div>
+                                    </td>
+                                    <td className="px-6 py-4 text-xs min-w-[220px] whitespace-nowrap">
+                                      {t.cargoProviderName ? (
+                                        <div>
+                                          <span className="font-medium text-gray-800">{t.cargoProviderName}</span>
+                                          <div className="font-mono text-[11px] text-gray-500 select-all" title="Takip kodunu seçmek için tıklayın">{t.shipmentTrackingNo || 'Takip No Yok'}</div>
+                                        </div>
+                                      ) : (
+                                        <span className="text-gray-400">-</span>
+                                      )}
+                                    </td>
+                                    <td className="px-6 py-4 text-xs text-gray-500 whitespace-nowrap">
+                                      {t.orderDate ? new Date(t.orderDate).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-'}
+                                    </td>
+                                    <td className="px-6 py-4 text-right whitespace-nowrap sticky right-0 bg-white shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)]">
+                                      <div className="flex items-center justify-end gap-1.5">
+                                        {t.parasutIssuedAt ? (
+                                          <button
+                                            disabled={trendyolBusyId === t.id}
+                                            onClick={() => handleTrendyolPdf(t)}
+                                            className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50"
+                                            title="Fatura PDF İndir"
+                                          >
+                                            <Download size={12} /> PDF
+                                          </button>
+                                        ) : t.parasutStatus === 'draft' ? null : (
+                                          <button
+                                            disabled={trendyolBusyId === t.id || t.parasutStatus === 'creating' || t.status === 'Cancelled'}
+                                            onClick={() => handleTrendyolInvoice(t)}
+                                            className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50"
+                                            title="Paraşüt Muhasebe Entegrasyonuna Taslak Fatura Gönder"
+                                          >
+                                            <FileText size={12} /> {t.parasutStatus === 'error' ? 'Yeniden dene' : "Paraşüt'e fatura"}
+                                          </button>
+                                        )}
+                                        <button
+                                          onClick={() => printTrendyolLabel(t)}
+                                          className="p-1.5 bg-gray-800 hover:bg-gray-900 text-white rounded-lg transition-colors"
+                                          title="Termal Kargo Etiketi Bas (10x15 cm)"
+                                        >
+                                          <Printer size={15} />
+                                        </button>
+                                        <button
+                                          onClick={() => setSelectedTrendyolOrder(t)}
+                                          className="p-1.5 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors border border-gray-200"
+                                          title="Trendyol Sipariş Detayı"
+                                        >
+                                          <Eye size={16} />
+                                        </button>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                )
+                              }
+
+                              const o = u.web
                               const customerDisplayName = o.customerName || o.customer?.name || 'Misafir Müşteri'
                               const customerPhone = o.customerPhone || o.customer?.phone || ''
                               const itemsList = Array.isArray(o.items) ? o.items : []
@@ -3884,6 +4122,94 @@ export default function AdminDashboard() {
                   </ul>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ===================== TRENDYOL SIPARIS DETAY MODALI ===================== */}
+      {selectedTrendyolOrder && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
+            <div className="px-7 py-5 border-b border-gray-100 flex items-center justify-between bg-orange-50/40">
+              <div>
+                <div className="flex items-center gap-2.5">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 text-orange-800 border border-orange-200">Trendyol</span>
+                  <h2 className="text-lg font-bold text-gray-900">#{selectedTrendyolOrder.orderNumber || selectedTrendyolOrder.trendyolOrderId}</h2>
+                  <span className="text-xs text-gray-500">{selectedTrendyolOrder.store?.name}</span>
+                </div>
+                <p className="text-xs text-gray-500 mt-1">
+                  Sipariş Tarihi: {selectedTrendyolOrder.orderDate ? new Date(selectedTrendyolOrder.orderDate).toLocaleString('tr-TR') : '-'} · Durum: {selectedTrendyolOrder.status}
+                </p>
+              </div>
+              <button onClick={() => setSelectedTrendyolOrder(null)} className="p-2 text-gray-400 hover:text-gray-700 rounded-xl hover:bg-white">
+                <X size={20} />
+              </button>
+            </div>
+            <div className="p-7 overflow-y-auto space-y-4 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-gray-50 rounded-2xl p-4">
+                <div>
+                  <div className="text-xs font-semibold text-gray-500 uppercase">Müşteri</div>
+                  <div className="font-semibold text-gray-900 mt-1">{selectedTrendyolOrder.customerName || '-'}</div>
+                  <div className="text-xs text-gray-600">{selectedTrendyolOrder.customerPhone || '-'}</div>
+                  <div className="text-xs text-gray-600">{selectedTrendyolOrder.customerCity || '-'}{selectedTrendyolOrder.isCommercial ? ' · Kurumsal' : ''}</div>
+                </div>
+                <div>
+                  <div className="text-xs font-semibold text-gray-500 uppercase">Kargo & Tutar</div>
+                  <div className="font-semibold text-gray-900 mt-1">{selectedTrendyolOrder.cargoProviderName || '-'}</div>
+                  <div className="font-mono text-xs text-gray-600 select-all">{selectedTrendyolOrder.shipmentTrackingNo || 'Takip No Yok'}</div>
+                  <div className="font-bold text-gray-900 mt-1">{selectedTrendyolOrder.totalPrice.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TL</div>
+                </div>
+              </div>
+              <div className="bg-gray-50 rounded-2xl p-4">
+                <div className="text-xs font-semibold text-gray-500 uppercase mb-1.5">Teslimat Adresi</div>
+                <div className="text-xs text-gray-700">
+                  {(() => {
+                    const a = (selectedTrendyolOrder.shipmentAddress ?? {}) as { fullAddress?: string; district?: string; city?: string; postalCode?: string }
+                    return [a.fullAddress, [a.district, a.city].filter(Boolean).join(' / '), a.postalCode].filter(Boolean).join(' — ') || '-'
+                  })()}
+                </div>
+              </div>
+              <div>
+                <div className="text-xs font-semibold text-gray-500 uppercase mb-2">Paket İçeriği</div>
+                <div className="divide-y divide-gray-100 border border-gray-200 rounded-2xl overflow-hidden">
+                  {(Array.isArray(selectedTrendyolOrder.lines) ? (selectedTrendyolOrder.lines as { productName?: string; barcode?: string; quantity?: number; amount?: number }[]) : []).map((l, idx) => (
+                    <div key={idx} className="px-4 py-2.5 flex items-center justify-between text-xs">
+                      <div>
+                        <span className="font-semibold text-gray-900">{l.quantity ?? 1}× </span>
+                        <span>{l.productName || l.barcode || '-'}</span>
+                        {l.barcode && <span className="ml-2 font-mono text-[10px] text-gray-400">({l.barcode})</span>}
+                      </div>
+                      {typeof l.amount === 'number' && <span className="font-medium text-gray-700">{l.amount.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TL</span>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-gray-100">
+                <button
+                  onClick={() => printTrendyolLabel(selectedTrendyolOrder)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-800 hover:bg-gray-900 text-white rounded-xl text-xs font-semibold"
+                >
+                  <Printer size={14} /> Etiket Bas
+                </button>
+                {selectedTrendyolOrder.parasutIssuedAt ? (
+                  <button
+                    disabled={trendyolBusyId === selectedTrendyolOrder.id}
+                    onClick={() => handleTrendyolPdf(selectedTrendyolOrder)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold disabled:opacity-50"
+                  >
+                    <Download size={14} /> Fatura PDF İndir
+                  </button>
+                ) : selectedTrendyolOrder.parasutStatus !== 'draft' && (
+                  <button
+                    disabled={trendyolBusyId === selectedTrendyolOrder.id || selectedTrendyolOrder.parasutStatus === 'creating' || selectedTrendyolOrder.status === 'Cancelled'}
+                    onClick={() => handleTrendyolInvoice(selectedTrendyolOrder)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold disabled:opacity-50"
+                  >
+                    <FileText size={14} /> {selectedTrendyolOrder.parasutStatus === 'error' ? 'Faturayı Yeniden Dene' : "Paraşüt'e Taslak Fatura Gönder"}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>

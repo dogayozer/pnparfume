@@ -1,13 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { RefreshCw, FileText, Printer, Download } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { RefreshCw, FileText, Printer, Download, Search, X } from 'lucide-react'
 import { buildLabelHtml } from '@/lib/trendyolLabel'
 
 type AdminFetch = (url: string, options?: RequestInit) => Promise<Response>
 type ShowMsg = (type: 'success' | 'error', text: string) => void
 
-type TOrder = {
+export type TOrder = {
   id: string
   trendyolOrderId: string
   orderNumber: string | null
@@ -26,14 +26,19 @@ type TOrder = {
   parasutError: string | null
   parasutInvoiceNo: string | null
   parasutIssuedAt: string | null
-  store: { name: string }
+  store: { name: string; platform?: string }
 }
 type Summary = { count: number; activeCount: number; total: number }
 type Loaded = { key: string; orders: TOrder[]; summary: Summary }
 
 const todayIstanbul = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date())
 const money = (n: number) => n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL'
-const timeOf = (iso: string | null) => (iso ? new Date(iso).toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' }) : '-')
+const timeOf = (iso: string | null, showDate = false) => {
+  if (!iso) return '-'
+  const d = new Date(iso)
+  if (showDate) return d.toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+  return d.toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' })
+}
 
 function itemsText(lines: unknown): string {
   if (!Array.isArray(lines)) return '-'
@@ -51,7 +56,7 @@ function invoiceBadge(o: TOrder) {
 }
 
 // Etiketi gizli bir iframe'de açıp yazdırır (termal yazıcı: 10x15 cm sayfa boyutu etiket HTML'inde tanımlı).
-function printLabel(o: TOrder) {
+export function printTrendyolLabel(o: TOrder) {
   const iframe = document.createElement('iframe')
   iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'
   document.body.appendChild(iframe)
@@ -67,12 +72,14 @@ function printLabel(o: TOrder) {
 }
 
 export default function TrendyolOrdersTab({ adminFetch, showMsg }: { adminFetch: AdminFetch; showMsg: ShowMsg }) {
-  const [date, setDate] = useState(todayIstanbul())
+  const [date, setDate] = useState<string>('all')
   const [reloadKey, setReloadKey] = useState(0)
   const [data, setData] = useState<Loaded | null>(null)
   const [syncing, setSyncing] = useState(false)
   const [days, setDays] = useState(7)
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [platformFilter, setPlatformFilter] = useState<string>('all')
+  const [search, setSearch] = useState('')
 
   const key = `${date}|${reloadKey}`
   const loading = !data || data.key !== key
@@ -148,14 +155,74 @@ export default function TrendyolOrdersTab({ adminFetch, showMsg }: { adminFetch:
   const orders = data?.orders ?? []
   const summary = data?.summary
 
+  const platforms = useMemo(() => {
+    const set = new Set<string>()
+    for (const o of orders) set.add((o.store?.platform || 'trendyol').toLowerCase())
+    return Array.from(set)
+  }, [orders])
+
+  const filteredOrders = useMemo(() => {
+    return orders.filter((o) => {
+      const p = (o.store?.platform || 'trendyol').toLowerCase()
+      if (platformFilter !== 'all' && p !== platformFilter) return false
+      if (search.trim()) {
+        const q = search.toLowerCase()
+        const hit =
+          (o.orderNumber || o.trendyolOrderId || '').toLowerCase().includes(q) ||
+          (o.customerName || '').toLowerCase().includes(q) ||
+          (o.customerCity || '').toLowerCase().includes(q) ||
+          (o.shipmentTrackingNo || '').toLowerCase().includes(q)
+        if (!hit) return false
+      }
+      return true
+    })
+  }, [orders, platformFilter, search])
+
+  const platformBadge = (platform?: string) => {
+    const p = (platform || 'trendyol').toLowerCase()
+    const styles: Record<string, string> = {
+      trendyol: 'bg-orange-100 text-orange-800 border-orange-200',
+      hepsiburada: 'bg-amber-100 text-amber-800 border-amber-200',
+      ikas: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+      amazon: 'bg-slate-100 text-slate-800 border-slate-200',
+    }
+    const labels: Record<string, string> = {
+      trendyol: 'Trendyol',
+      hepsiburada: 'Hepsiburada',
+      ikas: 'ikas',
+      amazon: 'Amazon',
+    }
+    return (
+      <span className={`inline-flex items-center border px-1.5 py-0.5 rounded text-[10px] font-bold ${styles[p] || 'bg-gray-100 text-gray-700 border-gray-200'}`}>
+        {labels[p] || p}
+      </span>
+    )
+  }
+
   return (
     <div className="space-y-6">
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 flex flex-wrap items-end gap-4">
         <div>
           <label className="block text-xs font-semibold text-gray-700 mb-1">Gün</label>
           <div className="flex items-center gap-2">
-            <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm" />
-            <button onClick={() => setDate(todayIstanbul())} className="text-xs font-semibold text-indigo-600 hover:underline">Bugün</button>
+            <input
+              type="date"
+              value={date === 'all' ? '' : date}
+              onChange={(e) => e.target.value && setDate(e.target.value)}
+              className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm"
+            />
+            <button
+              onClick={() => setDate(todayIstanbul())}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${date !== 'all' && date === todayIstanbul() ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-indigo-600 border-indigo-200 hover:bg-indigo-50'}`}
+            >
+              Bugün
+            </button>
+            <button
+              onClick={() => setDate('all')}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${date === 'all' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'}`}
+            >
+              Tümü (Son 200)
+            </button>
           </div>
         </div>
         <div>
@@ -165,9 +232,44 @@ export default function TrendyolOrdersTab({ adminFetch, showMsg }: { adminFetch:
           </select>
         </div>
         <button onClick={sync} disabled={syncing} className="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 rounded-xl font-medium text-sm disabled:opacity-50 flex items-center gap-2">
-          <RefreshCw size={16} className={syncing ? 'animate-spin' : ''} /> {syncing ? 'Eşitleniyor...' : "Trendyol'dan Eşitle"}
+          <RefreshCw size={16} className={syncing ? 'animate-spin' : ''} /> {syncing ? 'Eşitleniyor...' : "Pazaryerinden Eşitle"}
         </button>
-        <p className="text-xs text-gray-500 max-w-md">Eşitle, Trendyol&apos;daki siparişleri çeker ve muhasebenin Paraşüt&apos;te kestiği resmî faturaları da işler. Otomatik değildir.</p>
+        <p className="text-xs text-gray-500 max-w-md">Trendyol ve bağlı pazaryeri siparişlerini çeker, Paraşüt&apos;te kesilen resmî faturaları da işler.</p>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="relative flex-1 min-w-[220px] max-w-sm">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Sipariş no, müşteri, şehir, takip no ara..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full pl-9 pr-8 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          {search && (
+            <button onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+              <X size={14} />
+            </button>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            onClick={() => setPlatformFilter('all')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${platformFilter === 'all' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'}`}
+          >
+            Tüm Platformlar ({orders.length})
+          </button>
+          {platforms.map((p) => (
+            <button
+              key={p}
+              onClick={() => setPlatformFilter(p)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border capitalize transition-colors ${platformFilter === p ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'}`}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -187,7 +289,7 @@ export default function TrendyolOrdersTab({ adminFetch, showMsg }: { adminFetch:
         <table className="w-full text-sm">
           <thead className="bg-gray-50 text-gray-600 text-xs uppercase">
             <tr>
-              <th className="px-4 py-3 text-left">Saat</th>
+              <th className="px-4 py-3 text-left">{date === 'all' ? 'Tarih / Saat' : 'Saat'}</th>
               <th className="px-4 py-3 text-left">Sipariş</th>
               <th className="px-4 py-3 text-left">Müşteri</th>
               <th className="px-4 py-3 text-left">Ürünler</th>
@@ -201,12 +303,15 @@ export default function TrendyolOrdersTab({ adminFetch, showMsg }: { adminFetch:
           <tbody className="divide-y divide-gray-100">
             {loading ? (
               <tr><td colSpan={9} className="px-4 py-10 text-center text-gray-400">Yükleniyor...</td></tr>
-            ) : orders.length === 0 ? (
-              <tr><td colSpan={9} className="px-4 py-10 text-center text-gray-400">Bu gün için Trendyol kaydı yok. Mağaza bilgilerini girdiyseniz &quot;Trendyol&apos;dan Eşitle&quot;ye basın.</td></tr>
-            ) : orders.map((o) => (
+            ) : filteredOrders.length === 0 ? (
+              <tr><td colSpan={9} className="px-4 py-10 text-center text-gray-400">Bu filtreye uygun pazaryeri siparişi yok. &quot;Pazaryeri &amp; Bayi API&quot; sekmesinden mağaza bilgilerini girdiyseniz &quot;Pazaryerinden Eşitle&quot;ye basın.</td></tr>
+            ) : filteredOrders.map((o) => (
               <tr key={o.id} className="hover:bg-gray-50/60 align-top">
-                <td className="px-4 py-3 whitespace-nowrap text-gray-600">{timeOf(o.orderDate)}</td>
-                <td className="px-4 py-3"><div className="font-mono text-xs">{o.orderNumber || o.trendyolOrderId}</div><div className="text-[10px] text-gray-400">{o.store.name}</div></td>
+                <td className="px-4 py-3 whitespace-nowrap text-gray-600">{timeOf(o.orderDate, date === 'all')}</td>
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-1.5 mb-0.5">{platformBadge(o.store?.platform)}<span className="text-[10px] text-gray-400">{o.store.name}</span></div>
+                  <div className="font-mono text-xs">{o.orderNumber || o.trendyolOrderId}</div>
+                </td>
                 <td className="px-4 py-3"><div>{o.customerName || '-'}</div><div className="text-[11px] text-gray-400">{o.customerCity || ''}{o.isCommercial ? ' · Kurumsal' : ''}</div></td>
                 <td className="px-4 py-3 text-xs text-gray-700 max-w-[260px]">{itemsText(o.lines)}</td>
                 <td className="px-4 py-3 text-right whitespace-nowrap font-medium">{money(o.totalPrice)}</td>
@@ -219,7 +324,7 @@ export default function TrendyolOrdersTab({ adminFetch, showMsg }: { adminFetch:
                   ) : o.parasutStatus === 'draft' ? null : (
                     <button disabled={busyId === o.id || o.parasutStatus === 'creating' || o.status === 'Cancelled'} onClick={() => createInvoice(o)} className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50"><FileText size={12} /> {o.parasutStatus === 'error' ? 'Yeniden dene' : "Paraşüt'e fatura"}</button>
                   )}
-                  <button onClick={() => printLabel(o)} className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-gray-800 hover:bg-gray-900 text-white rounded-lg text-xs font-semibold"><Printer size={12} /> Etiket</button>
+                  <button onClick={() => printTrendyolLabel(o)} className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-gray-800 hover:bg-gray-900 text-white rounded-lg text-xs font-semibold"><Printer size={12} /> Etiket</button>
                 </td>
               </tr>
             ))}
