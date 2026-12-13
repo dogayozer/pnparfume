@@ -9,9 +9,9 @@ const order: LabelOrder = {
   lines: [{ productName: 'PN M 1', quantity: 2 }, { productName: 'Kutu', quantity: 1 }],
 }
 
-test('etiket: 10x15 cm sayfa, alıcı, adres, telefon, sipariş no, kargo, takip no ve barkod', () => {
+test('etiket: 10x10 cm sayfa, alıcı, adres, telefon, sipariş no, kargo, takip no ve barkod', () => {
   const html = buildLabelHtml(order)
-  assert.ok(html.includes('size: 100mm 150mm'))
+  assert.ok(html.includes('size: 100mm 100mm'))
   for (const t of ['Ayşe Yılmaz', 'Atatürk Mah. 1. Sk. No:3', 'Silivri', 'İstanbul', '5551112233', '10101010', 'MNG Kargo Marketplace', '7770001112223']) {
     assert.ok(html.includes(t), `eksik: ${t}`)
   }
