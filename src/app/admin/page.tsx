@@ -325,6 +325,8 @@ export default function AdminDashboard() {
   const [trendyolBusyId, setTrendyolBusyId] = useState<string | null>(null)
   const [syncingTrendyolOrders, setSyncingTrendyolOrders] = useState(false)
   const [selectedTrendyolOrder, setSelectedTrendyolOrder] = useState<TOrder | null>(null)
+  const [showMarketplaceInOrders, setShowMarketplaceInOrders] = useState(true)
+  const [marketplaceShippingFilter, setMarketplaceShippingFilter] = useState<'unshipped' | 'shipped' | 'all'>('unshipped')
   const [orderSearch, setOrderSearch] = useState('')
   const [orderStatusFilter, setOrderStatusFilter] = useState('all')
   const [shippingModalOrder, setShippingModalOrder] = useState<Order | null>(null)
@@ -553,6 +555,27 @@ export default function AdminDashboard() {
       showMsg('error', 'Bağlantı hatası oluştu')
     } finally {
       setSyncingTrendyolOrders(false)
+    }
+  }
+
+  const handleTrendyolProcess = async (o: TOrder) => {
+    setTrendyolBusyId(o.id)
+    try {
+      const res = await adminFetch(`/api/admin/trendyol/orders/${o.id}/status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'Picking' }),
+      })
+      const json = await res.json()
+      if (!res.ok) { showMsg('error', json.error || 'İşleme alınamadı'); return }
+      const nextStatus = json.order?.status || 'Picking'
+      setTrendyolAllOrders(prev => prev.map(it => (it.id === o.id ? { ...it, status: nextStatus } : it)))
+      setSelectedTrendyolOrder(prev => (prev && prev.id === o.id ? { ...prev, status: nextStatus } : prev))
+      showMsg('success', `#${o.orderNumber || o.trendyolOrderId} işleme alındı (Onaylandı).`)
+    } catch {
+      showMsg('error', 'Bağlantı hatası oluştu')
+    } finally {
+      setTrendyolBusyId(null)
     }
   }
 
@@ -1330,6 +1353,17 @@ export default function AdminDashboard() {
     | { channel: 'web'; sortDate: number; statusKey: string; web: Order }
     | { channel: 'trendyol'; sortDate: number; statusKey: string; tr: TOrder }
 
+  const visibleMarketplaceOrders = useMemo(() => {
+    if (!showMarketplaceInOrders) return []
+    return trendyolAllOrders.filter(t => {
+      const isShipped = t.status === 'Shipped' || t.status === 'Delivered'
+      const isCancelled = t.status === 'Cancelled' || t.status === 'UnSupplied' || t.status === 'Returned'
+      if (marketplaceShippingFilter === 'unshipped') return !isShipped && !isCancelled
+      if (marketplaceShippingFilter === 'shipped') return isShipped
+      return true
+    })
+  }, [trendyolAllOrders, showMarketplaceInOrders, marketplaceShippingFilter])
+
   const unifiedOrders = useMemo<UnifiedOrder[]>(() => {
     const webList: UnifiedOrder[] = orders.map(o => ({
       channel: 'web',
@@ -1337,14 +1371,14 @@ export default function AdminDashboard() {
       statusKey: o.status,
       web: o,
     }))
-    const trList: UnifiedOrder[] = trendyolAllOrders.map(t => ({
+    const trList: UnifiedOrder[] = visibleMarketplaceOrders.map(t => ({
       channel: 'trendyol',
       sortDate: t.orderDate ? new Date(t.orderDate).getTime() : 0,
       statusKey: mapTrendyolStatus(t.status),
       tr: t,
     }))
     return [...webList, ...trList].sort((a, b) => b.sortDate - a.sortDate)
-  }, [orders, trendyolAllOrders])
+  }, [orders, visibleMarketplaceOrders])
 
   // Filtered Orders Calculation (Web + Trendyol birleşik)
   const filteredOrders = useMemo(() => {
@@ -1382,7 +1416,7 @@ export default function AdminDashboard() {
   const orderCounts = useMemo(() => {
     return {
       all: unifiedOrders.length,
-      trendyol: trendyolAllOrders.length,
+      trendyol: visibleMarketplaceOrders.length,
       pending: unifiedOrders.filter(u => u.statusKey === 'pending').length,
       awaiting_transfer: unifiedOrders.filter(u => u.statusKey === 'awaiting_transfer').length,
       paid: unifiedOrders.filter(u => u.statusKey === 'paid').length,
@@ -1390,7 +1424,7 @@ export default function AdminDashboard() {
       delivered: unifiedOrders.filter(u => u.statusKey === 'delivered').length,
       cancelled: unifiedOrders.filter(u => u.statusKey === 'cancelled').length,
     }
-  }, [unifiedOrders, trendyolAllOrders])
+  }, [unifiedOrders, visibleMarketplaceOrders])
 
   // Filtered Customers Calculation
   const filteredCustomers = useMemo(() => {
@@ -1934,7 +1968,32 @@ export default function AdminDashboard() {
                         )}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
+                        <button
+                          onClick={() => setShowMarketplaceInOrders(v => !v)}
+                          className={`px-3 py-1.5 rounded-lg border font-semibold transition-colors inline-flex items-center gap-1.5 ${showMarketplaceInOrders ? 'border-orange-300 bg-orange-50 text-orange-800' : 'border-gray-200 bg-gray-100 text-gray-600'}`}
+                          title="Ana sipariş listesinde pazaryeri siparişlerini göster veya gizle"
+                        >
+                          <ShoppingBag size={13} />
+                          Pazaryeri: {showMarketplaceInOrders ? 'Göster' : 'Gizli'}
+                        </button>
+                        {showMarketplaceInOrders && (
+                          <div className="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-0.5">
+                            {[
+                              { k: 'unshipped' as const, l: 'Kargolanmayanlar' },
+                              { k: 'shipped' as const, l: 'Kargolananlar' },
+                              { k: 'all' as const, l: 'Tümü' },
+                            ].map(opt => (
+                              <button
+                                key={opt.k}
+                                onClick={() => setMarketplaceShippingFilter(opt.k)}
+                                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${marketplaceShippingFilter === opt.k ? 'bg-gray-900 text-white' : 'text-gray-600 hover:text-gray-900'}`}
+                              >
+                                {opt.l}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                         <button
                           onClick={handleSyncTrendyolFromOrders}
                           disabled={syncingTrendyolOrders}
@@ -2066,6 +2125,16 @@ export default function AdminDashboard() {
                                     </td>
                                     <td className="px-6 py-4 text-right whitespace-nowrap sticky right-0 bg-white shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)]">
                                       <div className="flex items-center justify-end gap-1.5">
+                                        {t.status === 'Created' && (
+                                          <button
+                                            disabled={trendyolBusyId === t.id}
+                                            onClick={() => handleTrendyolProcess(t)}
+                                            className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50"
+                                            title="Trendyol'da siparişi işleme al (Picking)"
+                                          >
+                                            <Check size={12} /> İşleme Al
+                                          </button>
+                                        )}
                                         {t.parasutIssuedAt ? (
                                           <button
                                             disabled={trendyolBusyId === t.id}

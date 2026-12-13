@@ -150,3 +150,45 @@ export function packageToOrderData(p: TrendyolPackage): OrderUpsertData {
     isCommercial: !!p.commercial,
   }
 }
+
+// Trendyol paket durumunu günceller (örn. Created → Picking / "İşleme Al").
+export async function updateTrendyolPackageStatus(
+  store: TrendyolStoreCreds,
+  packageId: string,
+  lines: unknown,
+  status: 'Picking' | 'Invoiced',
+  deps?: Partial<TrendyolDeps>,
+): Promise<void> {
+  const f = deps?.fetch ?? fetch
+  const auth = 'Basic ' + Buffer.from(`${store.apiKey}:${store.apiSecret}`).toString('base64')
+  const pkgLines = Array.isArray(lines)
+    ? (lines as { lineId?: number | string; quantity?: number }[])
+        .filter((l) => l.lineId !== undefined && l.lineId !== null)
+        .map((l) => ({ lineId: Number(l.lineId) || l.lineId, quantity: Number(l.quantity) || 1 }))
+    : []
+
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), 20_000)
+  try {
+    const res = await f(
+      `${BASE}/integration/order/sellers/${encodeURIComponent(store.sellerId)}/shipment-packages/${encodeURIComponent(packageId)}`,
+      {
+        method: 'PUT',
+        headers: {
+          Authorization: auth,
+          'User-Agent': `${store.sellerId} - SelfIntegration`,
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({ lines: pkgLines, params: {}, status }),
+        signal: ctrl.signal,
+      },
+    )
+    if (!res.ok) throw new TrendyolError(`Trendyol durum güncelleme başarısız (${res.status})`)
+  } catch (e) {
+    if (e instanceof TrendyolError) throw e
+    throw new TrendyolError("Trendyol'a ulaşılamadı")
+  } finally {
+    clearTimeout(timer)
+  }
+}

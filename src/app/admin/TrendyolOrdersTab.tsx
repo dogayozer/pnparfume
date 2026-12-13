@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { RefreshCw, FileText, Printer, Download, Search, X } from 'lucide-react'
+import { RefreshCw, FileText, Printer, Download, Search, X, Check } from 'lucide-react'
 import { buildLabelHtml } from '@/lib/trendyolLabel'
 
 type AdminFetch = (url: string, options?: RequestInit) => Promise<Response>
@@ -79,6 +79,7 @@ export default function TrendyolOrdersTab({ adminFetch, showMsg }: { adminFetch:
   const [days, setDays] = useState(7)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [platformFilter, setPlatformFilter] = useState<string>('all')
+  const [statusFilter, setStatusFilter] = useState<'all' | 'new' | 'approved' | 'shipped'>('all')
   const [search, setSearch] = useState('')
 
   const key = `${date}|${reloadKey}`
@@ -152,8 +153,34 @@ export default function TrendyolOrdersTab({ adminFetch, showMsg }: { adminFetch:
     }
   }
 
+  const markProcessing = async (o: TOrder) => {
+    setBusyId(o.id)
+    try {
+      const res = await adminFetch(`/api/admin/trendyol/orders/${o.id}/status`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'Picking' }),
+      })
+      const json = await res.json()
+      if (!res.ok) { showMsg('error', json.error || 'İşleme alınamadı'); return }
+      patchOrder(o.id, { status: json.order?.status || 'Picking' })
+      showMsg('success', `#${o.orderNumber || o.trendyolOrderId} işleme alındı (Onaylandı).`)
+    } catch {
+      showMsg('error', 'Bağlantı hatası oluştu')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
   const orders = data?.orders ?? []
   const summary = data?.summary
+
+  const statusCounts = useMemo(() => ({
+    all: orders.length,
+    new: orders.filter((o) => o.status === 'Created').length,
+    approved: orders.filter((o) => o.status === 'Picking' || o.status === 'Invoiced').length,
+    shipped: orders.filter((o) => o.status === 'Shipped' || o.status === 'Delivered').length,
+  }), [orders])
 
   const platforms = useMemo(() => {
     const set = new Set<string>()
@@ -163,6 +190,9 @@ export default function TrendyolOrdersTab({ adminFetch, showMsg }: { adminFetch:
 
   const filteredOrders = useMemo(() => {
     return orders.filter((o) => {
+      if (statusFilter === 'new' && o.status !== 'Created') return false
+      if (statusFilter === 'approved' && o.status !== 'Picking' && o.status !== 'Invoiced') return false
+      if (statusFilter === 'shipped' && o.status !== 'Shipped' && o.status !== 'Delivered') return false
       const p = (o.store?.platform || 'trendyol').toLowerCase()
       if (platformFilter !== 'all' && p !== platformFilter) return false
       if (search.trim()) {
@@ -176,7 +206,7 @@ export default function TrendyolOrdersTab({ adminFetch, showMsg }: { adminFetch:
       }
       return true
     })
-  }, [orders, platformFilter, search])
+  }, [orders, statusFilter, platformFilter, search])
 
   const platformBadge = (platform?: string) => {
     const p = (platform || 'trendyol').toLowerCase()
@@ -272,17 +302,46 @@ export default function TrendyolOrdersTab({ adminFetch, showMsg }: { adminFetch:
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {[
-          { t: 'Paket adedi', v: summary ? String(summary.count) : '-' },
-          { t: 'Aktif (iptal hariç)', v: summary ? String(summary.activeCount) : '-' },
-          { t: 'Ciro (iptal hariç)', v: summary ? money(summary.total) : '-' },
-        ].map((c) => (
-          <div key={c.t} className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-            <p className="text-xs uppercase tracking-wider text-gray-500">{c.t}</p>
-            <p className="text-2xl font-bold text-gray-900 mt-1">{c.v}</p>
-          </div>
-        ))}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <button
+          type="button"
+          onClick={() => setStatusFilter('new')}
+          className={`text-left rounded-2xl border p-5 transition-all shadow-sm ${statusFilter === 'new' ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-300' : 'bg-white border-gray-200 hover:border-amber-300'}`}
+        >
+          <p className="text-xs uppercase tracking-wider font-semibold text-amber-700">Yeni Siparişler</p>
+          <p className="text-2xl font-bold text-gray-900 mt-1">{statusCounts.new}</p>
+          <p className="text-[11px] text-gray-500 mt-0.5">Tıkla: İşleme alınacakları gör</p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setStatusFilter('approved')}
+          className={`text-left rounded-2xl border p-5 transition-all shadow-sm ${statusFilter === 'approved' ? 'bg-blue-50 border-blue-400 ring-2 ring-blue-300' : 'bg-white border-gray-200 hover:border-blue-300'}`}
+        >
+          <p className="text-xs uppercase tracking-wider font-semibold text-blue-700">Onaylananlar</p>
+          <p className="text-2xl font-bold text-gray-900 mt-1">{statusCounts.approved}</p>
+          <p className="text-[11px] text-gray-500 mt-0.5">Tıkla: İşlemde / Hazırlananlar</p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setStatusFilter('shipped')}
+          className={`text-left rounded-2xl border p-5 transition-all shadow-sm ${statusFilter === 'shipped' ? 'bg-emerald-50 border-emerald-400 ring-2 ring-emerald-300' : 'bg-white border-gray-200 hover:border-emerald-300'}`}
+        >
+          <p className="text-xs uppercase tracking-wider font-semibold text-emerald-700">Kargoda / Teslim</p>
+          <p className="text-2xl font-bold text-gray-900 mt-1">{statusCounts.shipped}</p>
+          <p className="text-[11px] text-gray-500 mt-0.5">Tıkla: Kargolanan paketler</p>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setStatusFilter('all')}
+          className={`text-left rounded-2xl border p-5 transition-all shadow-sm ${statusFilter === 'all' ? 'bg-gray-900 text-white border-gray-900' : 'bg-white border-gray-200 hover:border-gray-300'}`}
+        >
+          <p className={`text-xs uppercase tracking-wider font-semibold ${statusFilter === 'all' ? 'text-gray-300' : 'text-gray-500'}`}>Tümü · Ciro (iptal hariç)</p>
+          <p className={`text-2xl font-bold mt-1 ${statusFilter === 'all' ? 'text-white' : 'text-gray-900'}`}>{summary ? money(summary.total) : '-'}</p>
+          <p className={`text-[11px] mt-0.5 ${statusFilter === 'all' ? 'text-gray-300' : 'text-gray-500'}`}>Toplam {statusCounts.all} paket</p>
+        </button>
       </div>
 
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-x-auto">
@@ -319,6 +378,16 @@ export default function TrendyolOrdersTab({ adminFetch, showMsg }: { adminFetch:
                 <td className="px-4 py-3 text-xs"><div>{o.cargoProviderName || '-'}</div><div className="font-mono text-[11px] text-gray-500">{o.shipmentTrackingNo || ''}</div></td>
                 <td className="px-4 py-3">{invoiceBadge(o)}</td>
                 <td className="px-4 py-3 text-right whitespace-nowrap space-x-1">
+                  {o.status === 'Created' && (
+                    <button
+                      disabled={busyId === o.id}
+                      onClick={() => markProcessing(o)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50"
+                      title="Trendyol'da siparişi işleme al (Picking)"
+                    >
+                      <Check size={12} /> İşleme Al
+                    </button>
+                  )}
                   {o.parasutIssuedAt ? (
                     <button disabled={busyId === o.id} onClick={() => downloadPdf(o)} className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50"><Download size={12} /> PDF</button>
                   ) : o.parasutStatus === 'draft' ? null : (
