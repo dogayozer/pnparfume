@@ -17,7 +17,8 @@ import * as XLSX from 'xlsx'
 import DealerPricesTab from './DealerPricesTab'
 import BankAccountsTab from './BankAccountsTab'
 import ParasutPanel, { ParasutInvoiceControl, ParasutPdfButton, parasutBadge } from './ParasutPanel'
-import TrendyolOrdersTab, { printTrendyolLabel, type TOrder } from './TrendyolOrdersTab'
+import TrendyolOrdersTab, { printTrendyolLabel, toMarketplaceLabelOrder, type TOrder } from './TrendyolOrdersTab'
+import type { LabelOrder } from '@/lib/trendyolLabel'
 import ApiKeyPanel from './ApiKeyPanel'
 import BrandAdvisorTab from './BrandAdvisorTab'
 
@@ -327,6 +328,28 @@ export default function AdminDashboard() {
   const [selectedTrendyolOrder, setSelectedTrendyolOrder] = useState<TOrder | null>(null)
   const [showMarketplaceInOrders, setShowMarketplaceInOrders] = useState(true)
   const [marketplaceShippingFilter, setMarketplaceShippingFilter] = useState<'unshipped' | 'shipped' | 'all'>('unshipped')
+  const [labelPickerTarget, setLabelPickerTarget] = useState<{ order: LabelOrder; title: string } | null>(null)
+
+  const openWebLabelPicker = (o: Order) => {
+    const itemsList = Array.isArray(o.items) ? o.items : []
+    setLabelPickerTarget({
+      title: o.orderNumber,
+      order: {
+        orderNumber: o.orderNumber,
+        cargoProviderName: o.cargoCompany || 'Kargo',
+        shipmentTrackingNo: o.trackingCode || null,
+        customerName: o.customerName || o.customer?.name || 'Müşteri',
+        customerPhone: o.customerPhone || o.customer?.phone || null,
+        shipmentAddress: { fullAddress: o.customerAddress || '' },
+        lines: itemsList.map((it: any) => ({
+          productName: productLabel(it.sku),
+          quantity: it.quantity || 1,
+        })),
+        platform: null,
+        storeName: null,
+      },
+    })
+  }
   const [orderSearch, setOrderSearch] = useState('')
   const [orderStatusFilter, setOrderStatusFilter] = useState('all')
   const [shippingModalOrder, setShippingModalOrder] = useState<Order | null>(null)
@@ -2155,9 +2178,9 @@ export default function AdminDashboard() {
                                           </button>
                                         )}
                                         <button
-                                          onClick={() => printTrendyolLabel(t)}
+                                          onClick={() => setLabelPickerTarget({ title: t.orderNumber || t.trendyolOrderId, order: toMarketplaceLabelOrder(t) })}
                                           className="p-1.5 bg-gray-800 hover:bg-gray-900 text-white rounded-lg transition-colors"
-                                          title="Termal Kargo Etiketi Bas (10x15 cm)"
+                                          title="10x10 cm Etiket Tasarımı Seç & Bas"
                                         >
                                           <Printer size={15} />
                                         </button>
@@ -2282,6 +2305,13 @@ export default function AdminDashboard() {
                                         title="Sipariş Detayı"
                                       >
                                         <Eye size={16} />
+                                      </button>
+                                      <button
+                                        onClick={() => openWebLabelPicker(o)}
+                                        className="p-1.5 bg-gray-800 hover:bg-gray-900 text-white rounded-lg transition-colors"
+                                        title="10x10 cm Etiket Tasarımı Seç & Bas"
+                                      >
+                                        <Printer size={15} />
                                       </button>
                                       <ParasutPdfButton order={o} adminFetch={adminFetch} showMsg={showMsg} compact />
                                       {o.cargoCompany?.trim().toLowerCase() === 'hepsijet' && o.trackingCode && (
@@ -4196,6 +4226,45 @@ export default function AdminDashboard() {
         </div>
       )}
 
+      {/* ===================== ETIKET TASARIM SECIM MODALI (10x10 CM) ===================== */}
+      {labelPickerTarget && (
+        <div className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-bold text-gray-900">Etiket Tasarımı Seçin (10×10 cm)</h3>
+                <p className="text-xs text-gray-500 mt-0.5">Sipariş #{labelPickerTarget.title}</p>
+              </div>
+              <button onClick={() => setLabelPickerTarget(null)} className="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg hover:bg-gray-100">
+                <X size={18} />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 gap-2.5">
+              <button
+                onClick={() => {
+                  printTrendyolLabel(labelPickerTarget.order, true)
+                  setLabelPickerTarget(null)
+                }}
+                className="w-full text-left p-4 rounded-xl border-2 border-indigo-200 bg-indigo-50/60 hover:bg-indigo-100/70 transition-colors"
+              >
+                <div className="font-bold text-sm text-indigo-900 flex items-center gap-2"><Printer size={15} /> Sipariş Açıklaması Var</div>
+                <div className="text-xs text-indigo-700 mt-0.5">Ürün/paket içeriği kutusu etikette görünür (10×10 cm).</div>
+              </button>
+              <button
+                onClick={() => {
+                  printTrendyolLabel(labelPickerTarget.order, false)
+                  setLabelPickerTarget(null)
+                }}
+                className="w-full text-left p-4 rounded-xl border-2 border-gray-200 bg-gray-50 hover:bg-gray-100 transition-colors"
+              >
+                <div className="font-bold text-sm text-gray-900 flex items-center gap-2"><Printer size={15} /> Sipariş Açıklaması Yok</div>
+                <div className="text-xs text-gray-600 mt-0.5">Ürün içeriği gizlenir; yalnızca alıcı, adres ve barkod basılır (10×10 cm).</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ===================== TRENDYOL SIPARIS DETAY MODALI ===================== */}
       {selectedTrendyolOrder && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
@@ -4256,7 +4325,9 @@ export default function AdminDashboard() {
               </div>
               <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-gray-100">
                 <button
-                  onClick={() => printTrendyolLabel(selectedTrendyolOrder)}
+                  onClick={() => {
+                    setLabelPickerTarget({ title: selectedTrendyolOrder.orderNumber || selectedTrendyolOrder.trendyolOrderId, order: toMarketplaceLabelOrder(selectedTrendyolOrder) })
+                  }}
                   className="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-800 hover:bg-gray-900 text-white rounded-xl text-xs font-semibold"
                 >
                   <Printer size={14} /> Etiket Bas

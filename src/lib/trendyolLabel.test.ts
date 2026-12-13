@@ -41,3 +41,18 @@ test('etiket: eksik alanlar çökmez', () => {
   const html = buildLabelHtml({ orderNumber: null, cargoProviderName: null, shipmentTrackingNo: null, customerName: null, customerPhone: null, shipmentAddress: null, lines: null })
   assert.ok(html.includes('<html'))
 })
+
+test('etiket: pazaryeri siparişinde solda pazaryeri logosu görünür, PN Parfüm gizlenir', () => {
+  const html = buildLabelHtml({ ...order, platform: 'trendyol', storeName: 'PN Merkez' })
+  assert.ok(html.includes('mk-mp-badge'))
+  assert.ok(html.includes('trendyol'))
+  assert.ok(html.includes('PN Merkez'))
+  assert.ok(!html.includes('PN Parfüm'))
+})
+
+test('etiket: showItems=false iken ürün içeriği kutusu gizlenir', () => {
+  const html = buildLabelHtml(order, { showItems: false })
+  assert.ok(!html.includes('Paket İçeriği'))
+  assert.ok(!html.includes('PN M 1'))
+  assert.ok(html.includes('Ayşe Yılmaz'))
+})

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { RefreshCw, FileText, Printer, Download, Search, X, Check } from 'lucide-react'
-import { buildLabelHtml } from '@/lib/trendyolLabel'
+import { buildLabelHtml, type LabelOrder } from '@/lib/trendyolLabel'
 
 type AdminFetch = (url: string, options?: RequestInit) => Promise<Response>
 type ShowMsg = (type: 'success' | 'error', text: string) => void
@@ -55,20 +55,34 @@ function invoiceBadge(o: TOrder) {
   return <span title={o.parasutError || undefined} className={`inline-flex items-center border px-2 py-0.5 rounded-full text-[10px] font-semibold ${cls}`}>Fatura: {label}</span>
 }
 
-// Etiketi gizli bir iframe'de açıp yazdırır (termal yazıcı: 10x15 cm sayfa boyutu etiket HTML'inde tanımlı).
-export function printTrendyolLabel(o: TOrder) {
+// Etiketi gizli bir iframe'de açıp yazdırır (termal yazıcı: 10x10 cm sayfa boyutu etiket HTML'inde tanımlı).
+export function printTrendyolLabel(o: LabelOrder, showItems = true) {
   const iframe = document.createElement('iframe')
   iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'
   document.body.appendChild(iframe)
   const doc = iframe.contentWindow!.document
   doc.open()
-  doc.write(buildLabelHtml(o))
+  doc.write(buildLabelHtml(o, { showItems }))
   doc.close()
   setTimeout(() => {
     iframe.contentWindow!.focus()
     iframe.contentWindow!.print()
     setTimeout(() => iframe.remove(), 60_000)
   }, 300)
+}
+
+export function toMarketplaceLabelOrder(o: TOrder): LabelOrder {
+  return {
+    orderNumber: o.orderNumber || o.trendyolOrderId,
+    cargoProviderName: o.cargoProviderName,
+    shipmentTrackingNo: o.shipmentTrackingNo,
+    customerName: o.customerName,
+    customerPhone: o.customerPhone,
+    shipmentAddress: o.shipmentAddress,
+    lines: o.lines,
+    platform: o.store?.platform || 'trendyol',
+    storeName: o.store?.name || null,
+  }
 }
 
 export default function TrendyolOrdersTab({ adminFetch, showMsg }: { adminFetch: AdminFetch; showMsg: ShowMsg }) {
@@ -81,6 +95,7 @@ export default function TrendyolOrdersTab({ adminFetch, showMsg }: { adminFetch:
   const [platformFilter, setPlatformFilter] = useState<string>('all')
   const [statusFilter, setStatusFilter] = useState<'all' | 'new' | 'approved' | 'shipped'>('all')
   const [search, setSearch] = useState('')
+  const [labelPickerOrder, setLabelPickerOrder] = useState<TOrder | null>(null)
 
   const key = `${date}|${reloadKey}`
   const loading = !data || data.key !== key
@@ -393,13 +408,51 @@ export default function TrendyolOrdersTab({ adminFetch, showMsg }: { adminFetch:
                   ) : o.parasutStatus === 'draft' ? null : (
                     <button disabled={busyId === o.id || o.parasutStatus === 'creating' || o.status === 'Cancelled'} onClick={() => createInvoice(o)} className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50"><FileText size={12} /> {o.parasutStatus === 'error' ? 'Yeniden dene' : "Paraşüt'e fatura"}</button>
                   )}
-                  <button onClick={() => printTrendyolLabel(o)} className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-gray-800 hover:bg-gray-900 text-white rounded-lg text-xs font-semibold"><Printer size={12} /> Etiket</button>
+                  <button onClick={() => setLabelPickerOrder(o)} className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-gray-800 hover:bg-gray-900 text-white rounded-lg text-xs font-semibold"><Printer size={12} /> Etiket</button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      {labelPickerOrder && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-bold text-gray-900">Etiket Tasarımı Seçin (10×10 cm)</h3>
+                <p className="text-xs text-gray-500 mt-0.5">Sipariş #{labelPickerOrder.orderNumber || labelPickerOrder.trendyolOrderId}</p>
+              </div>
+              <button onClick={() => setLabelPickerOrder(null)} className="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg hover:bg-gray-100">
+                <X size={18} />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 gap-2.5">
+              <button
+                onClick={() => {
+                  printTrendyolLabel(toMarketplaceLabelOrder(labelPickerOrder), true)
+                  setLabelPickerOrder(null)
+                }}
+                className="w-full text-left p-4 rounded-xl border-2 border-indigo-200 bg-indigo-50/60 hover:bg-indigo-100/70 transition-colors"
+              >
+                <div className="font-bold text-sm text-indigo-900 flex items-center gap-2"><Printer size={15} /> Sipariş Açıklaması Var</div>
+                <div className="text-xs text-indigo-700 mt-0.5">Ürün/paket içeriği kutusu etikette görünür (10×10 cm).</div>
+              </button>
+              <button
+                onClick={() => {
+                  printTrendyolLabel(toMarketplaceLabelOrder(labelPickerOrder), false)
+                  setLabelPickerOrder(null)
+                }}
+                className="w-full text-left p-4 rounded-xl border-2 border-gray-200 bg-gray-50 hover:bg-gray-100 transition-colors"
+              >
+                <div className="font-bold text-sm text-gray-900 flex items-center gap-2"><Printer size={15} /> Sipariş Açıklaması Yok</div>
+                <div className="text-xs text-gray-600 mt-0.5">Ürün içeriği gizlenir; yalnızca alıcı, adres ve barkod basılır (10×10 cm).</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
