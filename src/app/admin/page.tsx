@@ -18,6 +18,7 @@ import BankAccountsTab from './BankAccountsTab'
 import ParasutPanel, { ParasutInvoiceControl, ParasutPdfButton, parasutBadge } from './ParasutPanel'
 import TrendyolOrdersTab from './TrendyolOrdersTab'
 import ApiKeyPanel from './ApiKeyPanel'
+import BrandAdvisorTab from './BrandAdvisorTab'
 
 type ScenarioRule = { id: string; rule_key: string; rule_value: number; description: string; is_active: boolean }
 type AiConfig = { id: string; system_prompt: string; active_campaign: string | null; can_give_discount: boolean; discount_limit: number }
@@ -266,7 +267,7 @@ const CHANGELOG = [
 ]
 
 export default function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState<'scenarios' | 'ai' | 'orders' | 'customers' | 'notifications' | 'reports' | 'api' | 'products' | 'growth-sim' | 'coupons' | 'integrations' | 'reviews' | 'bank-accounts' | 'trendyol'>('orders')
+  const [activeTab, setActiveTab] = useState<'scenarios' | 'ai' | 'orders' | 'customers' | 'notifications' | 'reports' | 'api' | 'products' | 'growth-sim' | 'coupons' | 'integrations' | 'reviews' | 'bank-accounts' | 'trendyol' | 'brand-advisor'>('orders')
   const [loading, setLoading] = useState(false)
   const [savingId, setSavingId] = useState<string | null>(null)
   const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null)
@@ -1671,6 +1672,13 @@ export default function AdminDashboard() {
             >
               <Server size={18} /> Pazaryeri & Bayi API
             </button>
+
+            <button 
+              onClick={() => setActiveTab('brand-advisor')} 
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'brand-advisor' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+            >
+              <ShieldCheck size={18} /> Marka Danışmanı
+            </button>
           </nav>
         </div>
 
@@ -1722,6 +1730,7 @@ export default function AdminDashboard() {
               {activeTab === 'ai' && 'Nöropazarlama & Yapay Zeka'}
               {activeTab === 'reports' && 'Performans Raporları'}
               {activeTab === 'api' && 'Pazaryeri & Bayi Entegrasyonları'}
+              {activeTab === 'brand-advisor' && 'Marka Danışmanı (Bilimsel & Mevzuat)'}
             </h1>
 
             {/* Versiyon Rozeti */}
@@ -3495,6 +3504,11 @@ export default function AdminDashboard() {
                     </div>
                   )}
                 </div>
+              )}
+
+              {/* ===================== MARKA DANIŞMANI (BİLİMSEL & MEVZUAT) ===================== */}
+              {activeTab === 'brand-advisor' && (
+                <BrandAdvisorTab adminFetch={adminFetch} showMsg={showMsg} products={products} />
               )}
 
               {/* ===================== YORUMLAR & UGC YÖNETİMİ ===================== */}
