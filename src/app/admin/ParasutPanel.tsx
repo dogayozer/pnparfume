@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { FileText } from 'lucide-react'
+import { parseEnv } from '@/lib/envExport'
 
 type AdminFetch = (url: string, options?: RequestInit) => Promise<Response>
 type ShowMsg = (type: 'success' | 'error', text: string) => void
@@ -116,6 +117,64 @@ export function ParasutInvoiceControl({ order, adminFetch, showMsg, onResult }: 
   )
 }
 
+// Paraşüt API bilgilerini ekranda gösterir. Admin şifresi yeniden istenir; secret/şifre alanları varsayılan gizlidir.
+function ParasutCredentials({ adminFetch, showMsg }: { adminFetch: AdminFetch; showMsg: ShowMsg }) {
+  const [password, setPassword] = useState('')
+  const [rows, setRows] = useState<[string, string][] | null>(null)
+  const [visible, setVisible] = useState<string[]>([])
+
+  const load = async (e: React.FormEvent) => {
+    e.preventDefault()
+    try {
+      const res = await adminFetch('/api/admin/env-export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      })
+      if (!res.ok) return showMsg('error', (await res.json().catch(() => ({}))).error || 'Bilgiler alınamadı')
+      setRows(parseEnv(await res.text()))
+      setPassword('')
+    } catch {
+      showMsg('error', 'Bağlantı hatası oluştu')
+    }
+  }
+
+  if (!rows) {
+    return (
+      <form onSubmit={load} className="mt-4 border-t pt-4 flex flex-wrap gap-2">
+        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" placeholder="Admin şifreniz" className="border rounded-lg p-2.5 text-sm" />
+        <button type="submit" className="border rounded-lg px-4 py-2.5 text-sm hover:bg-gray-50">API bilgilerini göster</button>
+      </form>
+    )
+  }
+
+  return (
+    <div className="mt-4 border-t pt-4 space-y-2">
+      {rows.map(([key, value]) => {
+        const secret = /SECRET|PASSWORD/.test(key)
+        const shown = !secret || visible.includes(key)
+        return (
+          <div key={key} className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="w-48 font-semibold text-gray-600">{key}</span>
+            <code className="flex-1 min-w-0 break-all">{value ? (shown ? value : '••••••••') : '(tanımlı değil)'}</code>
+            {value && secret && (
+              <button type="button" onClick={() => setVisible(shown ? visible.filter((k) => k !== key) : [...visible, key])} className="border rounded-lg px-2 py-1 hover:bg-gray-50">
+                {shown ? 'Gizle' : 'Göster'}
+              </button>
+            )}
+            {value && (
+              <button type="button" onClick={() => navigator.clipboard.writeText(value).then(() => showMsg('success', `${key} kopyalandı`))} className="border rounded-lg px-2 py-1 hover:bg-gray-50">
+                Kopyala
+              </button>
+            )}
+          </div>
+        )
+      })}
+      <button type="button" onClick={() => { setRows(null); setVisible([]) }} className="text-xs underline text-gray-500">Bilgileri kapat</button>
+    </div>
+  )
+}
+
 // Entegrasyonlar sekmesindeki "Paraşüt" kartı: bağlantı durumu ve "Bağlan / Yeniden bağlan".
 export default function ParasutPanel({ adminFetch, showMsg }: { adminFetch: AdminFetch; showMsg: ShowMsg }) {
   const [status, setStatus] = useState<{ connected: boolean; connectedAt: string | null; lastError: string | null } | null>(null)
@@ -155,6 +214,7 @@ export default function ParasutPanel({ adminFetch, showMsg }: { adminFetch: Admi
       <button onClick={connect} disabled={busy} className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-medium text-sm disabled:opacity-50">
         {busy ? 'Yönlendiriliyor...' : status?.connected ? 'Yeniden bağlan' : "Paraşüt'e bağlan"}
       </button>
+      <ParasutCredentials adminFetch={adminFetch} showMsg={showMsg} />
     </div>
   )
 }

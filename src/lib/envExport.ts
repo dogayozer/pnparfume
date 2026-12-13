@@ -15,3 +15,12 @@ export function buildAppEnv(env: Record<string, string | undefined>, baseUrl: st
     '',
   ].join('\n')
 }
+
+// buildAppEnv çıktısını ekranda göstermek için [ad, değer] listesine çevirir (boş PN_API_KEY satırı atlanır).
+export function parseEnv(text: string): [string, string][] {
+  return text
+    .split('\n')
+    .map((line) => line.match(/^([A-Z_]+)=(.*)$/))
+    .filter((m): m is RegExpMatchArray => !!m && m[1] !== 'PN_API_KEY')
+    .map((m) => [m[1], m[2].replace(/^(['"])(.*)\1$/, '$2')])
+}
