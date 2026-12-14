@@ -234,7 +234,29 @@ export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch:
 
   const updateActive = (patch: Partial<CostCollection>) => {
     if (!active) return
-    setCollections((prev) => prev.map((c) => (c.id === active.id ? { ...c, ...patch } : c)))
+    setCollections((prev) =>
+      prev.map((c) => {
+        if (c.id !== active.id) return c
+        const next: CostCollection = { ...c, ...patch }
+        // Soldaki E-Ticaret alanları değiştiğinde sağdaki "Perakende Satış (E-Ticaret)" kanalını da senkronize et
+        if (
+          ('satisFiyati' in patch || 'komisyonOrani' in patch || 'kargoGideri' in patch) &&
+          Array.isArray(next.channels)
+        ) {
+          next.channels = next.channels.map((ch) =>
+            ch.id === 'perakende'
+              ? {
+                  ...ch,
+                  priceTL: next.satisFiyati,
+                  commissionPct: next.komisyonOrani,
+                  shippingTL: next.kargoGideri,
+                }
+              : ch,
+          )
+        }
+        return next
+      }),
+    )
   }
 
   const updateItem = (itemId: string, patch: Partial<CostCustomItem>) => {
@@ -294,9 +316,14 @@ export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch:
 
   const updateChannel = (id: string, patch: Partial<MarketingChannel>) => {
     if (!active) return
-    updateActive({
-      channels: activeChannels.map((ch) => (ch.id === id ? { ...ch, ...patch } : ch)),
-    })
+    const nextChannels = activeChannels.map((ch) => (ch.id === id ? { ...ch, ...patch } : ch))
+    const colPatch: Partial<CostCollection> = { channels: nextChannels }
+    if (id === 'perakende') {
+      if (patch.priceTL !== undefined) colPatch.satisFiyati = patch.priceTL
+      if (patch.commissionPct !== undefined) colPatch.komisyonOrani = patch.commissionPct
+      if (patch.shippingTL !== undefined) colPatch.kargoGideri = patch.shippingTL
+    }
+    updateActive(colPatch)
   }
 
   const addChannel = (e: React.FormEvent) => {

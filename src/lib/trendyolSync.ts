@@ -1,16 +1,17 @@
 import { fetchTrendyolPackages, packageToOrderData, TrendyolError, type OrderUpsertData, type TrendyolPackage, type TrendyolStoreCreds } from '@/lib/trendyolClient'
+import { fetchHepsiburadaPackages, hbPackageToOrderData, HepsiburadaError } from '@/lib/hepsiburadaClient'
 
-// Trendyol siparişlerini elle "Eşitle" düğmesiyle MarketplaceOrder tablosuna yazar (Paraşüt alanlarına dokunmaz).
+// Pazaryeri (Trendyol & Hepsiburada) siparişlerini elle "Eşitle" düğmesiyle MarketplaceOrder tablosuna yazar (Paraşüt alanlarına dokunmaz).
 
 const DAY_MS = 86_400_000
 const DEFAULT_DAYS = 7
 const MAX_DAYS = 14 // Trendyol penceresi en çok 2 hafta; başlangıç 1 dk içeri alınır, pencere hep 14 günden kısa
 
-export type SyncStore = TrendyolStoreCreds & { id: string; name: string }
+export type SyncStore = TrendyolStoreCreds & { id: string; name: string; platform?: string }
 
 export type SyncDb = {
   marketplaceStore: {
-    findMany(args: { where: { platform: string; isActive: boolean } }): Promise<SyncStore[]>
+    findMany(args: { where: { platform?: unknown; isActive: boolean } }): Promise<SyncStore[]>
   }
   marketplaceOrder: {
     findMany(args: { where: { trendyolOrderId: { in: string[] } }; select: { trendyolOrderId: true } }): Promise<{ trendyolOrderId: string }[]>
@@ -42,14 +43,21 @@ export async function syncTrendyolOrders(opts: { days?: number }, deps?: Partial
   const days = opts.days === undefined || !Number.isFinite(raw) ? DEFAULT_DAYS : Math.min(MAX_DAYS, Math.max(1, Math.floor(raw)))
   const range = { start: new Date(now.getTime() - days * DAY_MS + 60_000), end: now }
 
-  const stores = await db.marketplaceStore.findMany({ where: { platform: 'trendyol', isActive: true } })
-  if (stores.length === 0) throw new TrendyolError('Aktif Trendyol mağazası yok: önce Entegrasyonlar > Pazaryeri bölümünden mağaza bilgilerini girin')
+  const stores = await db.marketplaceStore.findMany({ where: { platform: { in: ['trendyol', 'hepsiburada'] }, isActive: true } })
+  if (stores.length === 0) throw new TrendyolError('Aktif pazaryeri mağazası yok: önce Pazaryeri & Bayi API bölümünden mağaza bilgilerini girin')
 
   const result: SyncResult = { stores: stores.length, fetched: 0, created: 0, updated: 0, errors: 0, failures: [] }
   for (const store of stores) {
     try {
-      const packages = await fetchPackages(store, range)
-      const data = packages.map(packageToOrderData)
+      const platform = (store.platform || 'trendyol').toLowerCase()
+      let data: OrderUpsertData[] = []
+      if (platform === 'hepsiburada') {
+        const hbPackages = await fetchHepsiburadaPackages(store, range)
+        data = hbPackages.map(hbPackageToOrderData)
+      } else {
+        const packages = await fetchPackages(store, range)
+        data = packages.map(packageToOrderData)
+      }
       const existing = new Set(
         (await db.marketplaceOrder.findMany({ where: { trendyolOrderId: { in: data.map((d) => d.trendyolOrderId) } }, select: { trendyolOrderId: true } })).map((r) => r.trendyolOrderId),
       )
@@ -66,8 +74,8 @@ export async function syncTrendyolOrders(opts: { days?: number }, deps?: Partial
       result.fetched += data.length
     } catch (e) {
       result.errors++
-      const message = e instanceof TrendyolError ? e.message : 'Beklenmeyen hata, ayrıntı sunucu kaydında'
-      if (!(e instanceof TrendyolError)) console.error('Trendyol eşitleme hatası:', store.name, e instanceof Error ? e.message : 'bilinmeyen')
+      const message = (e instanceof TrendyolError || e instanceof HepsiburadaError) ? e.message : 'Beklenmeyen hata, ayrıntı sunucu kaydında'
+      if (!(e instanceof TrendyolError) && !(e instanceof HepsiburadaError)) console.error('Pazaryeri eşitleme hatası:', store.name, e instanceof Error ? e.message : 'bilinmeyen')
       result.failures.push({ store: store.name, message })
     }
   }
