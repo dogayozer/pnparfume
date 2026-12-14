@@ -56,3 +56,42 @@ export type CostCalculatorPayload = {
   labor: LaborSettings
   collections: CostCollection[]
 }
+
+export type FasonQuoteItem = {
+  id: string
+  name: string
+  currency: 'USD' | 'TL'
+  amount: number
+  note?: string
+}
+
+export type FasonQuote = {
+  id: string
+  title: string
+  customerName: string
+  contactPerson?: string
+  customerPhone?: string
+  customerEmail?: string
+  customerNote?: string
+  templateName?: string
+  quantity: number
+  usdKuru: number
+  esansOrani: number
+  esansKgFiyati: number
+  ml: number
+  alkolLtFiyati: number
+  koliFiyati: number
+  laborPerUnitTL: number
+  items: FasonQuoteItem[]
+  unitCostTL: number
+  unitOfferPriceTL: number
+  totalOfferPriceTL: number
+  unitProfitTL: number
+  totalProfitTL: number
+  includeVat?: boolean
+  vatRate?: number
+  createdBy: string
+  updatedBy?: string
+  createdAt: string
+  updatedAt: string
+}
