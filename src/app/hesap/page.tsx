@@ -85,6 +85,7 @@ function AccountPageInner() {
         ? t('Google girişi iptal edildi.', 'Google sign-in was cancelled.', 'تم إلغاء تسجيل الدخول عبر Google.')
         : t('Google ile giriş başarısız oldu, lütfen tekrar deneyin.', 'Google sign-in failed, please try again.', 'فشل تسجيل الدخول عبر Google، يرجى المحاولة مرة أخرى.')
     setLoginError(msg)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const handleGoogleAuth = () => {

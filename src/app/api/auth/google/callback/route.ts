@@ -89,7 +89,7 @@ export async function GET(req: Request) {
         await prisma.customer.findMany({
           where: { email: { equals: email, mode: 'insensitive' } },
         })
-      ).find((c) => c.email.toLowerCase() === email)
+      ).find((c: { email: string }) => c.email.toLowerCase() === email)
 
     let referralApplied = false
 
@@ -160,7 +160,7 @@ export async function GET(req: Request) {
       }
     }
 
-    const { password: _, ...userWithoutPassword } = customer
+    const userWithoutPassword = { ...customer, password: null }
     const token = signCustomerToken(customer.id)
 
     // 4) İstemci localStorage oturumunu kurup /profil'e yönlendir
