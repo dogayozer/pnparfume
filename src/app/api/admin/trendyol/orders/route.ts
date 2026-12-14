@@ -21,20 +21,27 @@ export async function GET(req: Request) {
     dateFilter = { gte: range.start, lt: range.end }
   }
 
-  const orders = await prisma.marketplaceOrder.findMany({
-    where: {
-      ...(platform && platform !== 'all' ? { store: { platform } } : {}),
-      ...(dateFilter ? { orderDate: dateFilter } : {}),
-    },
-    orderBy: { orderDate: 'desc' },
-    take: date === 'all' ? 200 : undefined,
-    select: {
-      id: true, trendyolOrderId: true, orderNumber: true, orderDate: true, status: true, totalPrice: true,
-      shipmentTrackingNo: true, cargoProviderName: true, customerName: true, customerCity: true, customerPhone: true,
-      shipmentAddress: true, lines: true, isCommercial: true,
-      parasutStatus: true, parasutError: true, parasutInvoiceNo: true, parasutIssuedAt: true,
-      store: { select: { name: true, platform: true } },
-    },
-  })
-  return NextResponse.json({ date, orders, summary: summarizeOrders(orders) })
+  const [orders, stores] = await Promise.all([
+    prisma.marketplaceOrder.findMany({
+      where: {
+        ...(platform && platform !== 'all' ? { store: { platform } } : {}),
+        ...(dateFilter ? { orderDate: dateFilter } : {}),
+      },
+      orderBy: { orderDate: 'desc' },
+      take: date === 'all' ? 200 : undefined,
+      select: {
+        id: true, trendyolOrderId: true, orderNumber: true, orderDate: true, status: true, totalPrice: true,
+        shipmentTrackingNo: true, cargoProviderName: true, customerName: true, customerCity: true, customerPhone: true,
+        shipmentAddress: true, lines: true, isCommercial: true,
+        parasutStatus: true, parasutError: true, parasutInvoiceNo: true, parasutIssuedAt: true,
+        store: { select: { name: true, platform: true } },
+      },
+    }),
+    prisma.marketplaceStore.findMany({
+      where: { isActive: true },
+      select: { platform: true },
+    }),
+  ])
+  const connectedPlatforms = Array.from(new Set(stores.map((s) => s.platform.toLowerCase())))
+  return NextResponse.json({ date, orders, summary: summarizeOrders(orders), connectedPlatforms })
 }

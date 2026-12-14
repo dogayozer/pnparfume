@@ -29,7 +29,7 @@ export type TOrder = {
   store: { name: string; platform?: string }
 }
 type Summary = { count: number; activeCount: number; total: number }
-type Loaded = { key: string; orders: TOrder[]; summary: Summary }
+type Loaded = { key: string; orders: TOrder[]; summary: Summary; connectedPlatforms?: string[] }
 
 const todayIstanbul = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date())
 const money = (n: number) => n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL'
@@ -106,7 +106,7 @@ export default function TrendyolOrdersTab({ adminFetch, showMsg }: { adminFetch:
       .then(async (res) => {
         const json = await res.json()
         if (!alive) return
-        if (res.ok) setData({ key: `${date}|${reloadKey}`, orders: json.orders, summary: json.summary })
+        if (res.ok) setData({ key: `${date}|${reloadKey}`, orders: json.orders, summary: json.summary, connectedPlatforms: json.connectedPlatforms })
         else showMsg('error', json.error || 'Siparişler getirilemedi')
       })
       .catch(() => { if (alive) showMsg('error', 'Bağlantı hatası oluştu') })
@@ -198,10 +198,10 @@ export default function TrendyolOrdersTab({ adminFetch, showMsg }: { adminFetch:
   }), [orders])
 
   const platforms = useMemo(() => {
-    const set = new Set<string>()
+    const set = new Set<string>(data?.connectedPlatforms ?? [])
     for (const o of orders) set.add((o.store?.platform || 'trendyol').toLowerCase())
     return Array.from(set)
-  }, [orders])
+  }, [orders, data?.connectedPlatforms])
 
   const filteredOrders = useMemo(() => {
     return orders.filter((o) => {
@@ -305,15 +305,18 @@ export default function TrendyolOrdersTab({ adminFetch, showMsg }: { adminFetch:
           >
             Tüm Platformlar ({orders.length})
           </button>
-          {platforms.map((p) => (
-            <button
-              key={p}
-              onClick={() => setPlatformFilter(p)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border capitalize transition-colors ${platformFilter === p ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'}`}
-            >
-              {p}
-            </button>
-          ))}
+          {platforms.map((p) => {
+            const cnt = orders.filter((o) => (o.store?.platform || 'trendyol').toLowerCase() === p).length
+            return (
+              <button
+                key={p}
+                onClick={() => setPlatformFilter(p)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border capitalize transition-colors ${platformFilter === p ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'}`}
+              >
+                {p} ({cnt})
+              </button>
+            )
+          })}
         </div>
       </div>
 
