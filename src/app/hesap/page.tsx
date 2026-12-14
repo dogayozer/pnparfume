@@ -133,8 +133,8 @@ function AccountPageInner() {
     e.preventDefault()
     setError('')
     
-    if (!firstName || !lastName || !email || !password || !passwordConfirm || !birthYear) {
-      setError(t("Lütfen tüm zorunlu alanları (Doğum Yılı dahil) doldurun.", "Please fill in all required fields (including Birth Year).", "يرجى ملء جميع الحقول المطلوبة (بما في ذلك سنة الميلاد)."))
+    if (!firstName || !lastName || !email || !phone || !password || !passwordConfirm) {
+      setError(t("Lütfen ad, soyad, e-posta, telefon ve şifre alanlarını doldurun.", "Please fill in first name, last name, email, phone, and password.", "يرجى ملء الاسم والبريد الإلكتروني والهاتف وكلمة المرور."))
       return
     }
     
@@ -160,7 +160,7 @@ function AccountPageInner() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           firstName, lastName, email, phone,
-          birthYear: parseInt(birthYear),
+          birthYear: birthYear ? parseInt(birthYear) : null,
           birthDate: birthMonthDay || null,
           profession: profession || null,
           password, emailConsent, smsConsent,
@@ -436,53 +436,6 @@ function AccountPageInner() {
                   placeholder={t("Örn: 0532 123 45 67 veya PN-AYSE123", "e.g. +90 532 123 45 67 or PN-AYSE123", "مثال: 0532 123 45 67 أو PN-AYSE123")}
                 />
                 <p className="text-[10px] text-foreground/50 mt-1 leading-tight">{t("Sizi tavsiye eden bir arkadaşınızın telefon numarasını ya da bir elçimizin kodunu girin — ikiniz de hediye kazanır.", "Enter the phone number of the friend who referred you or an ambassador's code — you both win a gift.", "أدخل رقم هاتف صديق رشّحك أو رمز أحد سفرائنا — وستربحان هدية معًا.")}</p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-6">
-                <div className="flex flex-col">
-                  <label htmlFor="birthYear" className="text-xs uppercase tracking-widest text-foreground/60 mb-2">{t("Doğum Yılı *", "Birth year *", "سنة الميلاد *")}</label>
-                  <input 
-                    id="birthYear"
-                    name="bday-year"
-                    type="number" 
-                    min="1920" max="2015"
-                    value={birthYear}
-                    onChange={(e) => setBirthYear(e.target.value)}
-                    className="w-full bg-transparent border-b border-foreground/20 py-2 focus:outline-none focus:border-accent-gold transition-colors"
-                    placeholder="YYYY"
-                  />
-                </div>
-                <div className="flex flex-col">
-                  <label htmlFor="birthMonthDay" className="text-xs uppercase tracking-widest text-foreground/60 mb-2 flex items-center justify-between">
-                    {t("Doğum Günü", "Birthday", "عيد الميلاد")} <span className="text-[10px] text-foreground/40 normal-case tracking-normal">{t("Opsiyonel", "Optional", "اختياري")}</span>
-                  </label>
-                  <input 
-                    id="birthMonthDay"
-                    name="bday-day"
-                    type="text" 
-                    value={birthMonthDay}
-                    onChange={(e) => setBirthMonthDay(e.target.value)}
-                    className="w-full bg-transparent border-b border-foreground/20 py-2 focus:outline-none focus:border-accent-gold transition-colors"
-                    placeholder={t("GG/AA", "DD/MM", "يوم/شهر")}
-                  />
-                  <p className="text-[10px] text-foreground/50 mt-1 leading-tight">{t("Size özel sürpriz doğum günü ayrıcalıkları için.", "For special birthday surprises.", "لمفاجآت عيد ميلاد خاصة بك.")}</p>
-                </div>
-              </div>
-
-              <div className="flex flex-col">
-                <label htmlFor="profession" className="text-xs uppercase tracking-widest text-foreground/60 mb-2 flex items-center justify-between">
-                  {t("Meslek", "Occupation", "المهنة")} <span className="text-[10px] text-foreground/40 normal-case tracking-normal">{t("Opsiyonel", "Optional", "اختياري")}</span>
-                </label>
-                <input 
-                  id="profession"
-                  name="organization-title"
-                  type="text" 
-                  value={profession}
-                  onChange={(e) => setProfession(e.target.value)}
-                  className="w-full bg-transparent border-b border-foreground/20 py-2 focus:outline-none focus:border-accent-gold transition-colors"
-                  placeholder={t("Mimar, Avukat, Tasarımcı vb.", "Architect, Lawyer, Designer, etc.", "مهندس معماري، محامٍ، مصمم، إلخ.")}
-                />
-                <p className="text-[10px] text-foreground/50 mt-1 leading-tight">{t("Yaşam tarzınıza ve mesleğinize en uygun koku profillerini size önerebilmemiz için.", "So we can recommend the fragrance profiles that best suit your lifestyle and profession.", "لنتمكن من اقتراح ملفات العطور الأنسب لأسلوب حياتك ومهنتك.")}</p>
               </div>
               
               <div className="grid grid-cols-2 gap-6">
