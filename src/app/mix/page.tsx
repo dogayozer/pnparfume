@@ -151,7 +151,7 @@ export default function MixparfumHome() {
             <h2 className="text-4xl md:text-5xl font-light font-serif mb-6">Önce Keşfet.</h2>
             <p className="text-white/60 font-light mb-8 text-lg leading-relaxed">
               Kendi tasarımından emin olmak mı istiyorsun? 4'lü veya 8'li Keşif Seti sipariş ver. 
-              Keşif setine ödediğin tutarın tamamı, tam boy siparişinde <span className="text-[#B48A3F] font-medium">%100 Cashback</span> olarak sana iade edilsin.
+              Keşif setine ödediğin 690 TL tutar, <span className="text-[#B48A3F] font-medium">100 ml Extrait (2.300 TL) veya 2.300 TL üzeri</span> siparişinde hediye kuponu olarak hesabına tanımlansın.
             </p>
             <Link
               href="/mix/discovery-set"

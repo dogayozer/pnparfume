@@ -63,13 +63,13 @@ export async function POST(req: Request) {
     const { subtotal } = computeTotals(lines, isDealer)
 
     // Kupon + otomatik "2. ürün %50": sepet sayfasıyla aynı hesap (cartDiscounts). 'bogo' kuponu otomatik %50'nin yerine geçer.
-    let appliedCoupon: { type: string; value: number; couponId: string } | null = null
+    let appliedCoupon: { type: string; value: number; couponId: string; minOrderAmount?: number | null } | null = null
     if (couponCode) {
       const coupon = await evaluateCoupon(String(couponCode), subtotal)
       if (!coupon.ok) {
         return NextResponse.json({ code: 'INVALID_COUPON', error: 'Kuponunuz artık geçerli değil. Kupon kaldırıldı, lütfen tutarı kontrol edip tekrar deneyin.' }, { status: 409 })
       }
-      appliedCoupon = { type: coupon.type, value: coupon.value, couponId: coupon.couponId }
+      appliedCoupon = { type: coupon.type, value: coupon.value, couponId: coupon.couponId, minOrderAmount: coupon.minOrderAmount }
     }
     const discounts = cartDiscounts({
       lines: lines.map((l) => ({ price: l.unitPrice, quantity: l.quantity })),

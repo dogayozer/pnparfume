@@ -5,6 +5,7 @@ import { sendOrderCreatedNotification, sendAdminOrderEmail } from '@/lib/notific
 import { notifyOrderN8n } from '@/lib/orderN8n'
 import { consumeCoupon } from '@/lib/couponUse'
 import { createParasutDraftInvoice } from '@/lib/parasutDraftInvoice'
+import { DISCOVERY_BOX_PRICE, DISCOVERY_BOX_SKU, DISCOVERY_COUPON_MIN_ORDER } from '@/lib/pricingConstants'
 
 export async function POST(req: Request) {
   try {
@@ -120,19 +121,40 @@ export async function POST(req: Request) {
       // src/app/api/paytr/callback/route.ts içinde kolayca değiştirilebilir.
       if (existingOrder.customerId) {
         try {
-          const rewardCode = 'PNAL' + Math.random().toString(36).substring(2, 7).toUpperCase()
-          await prisma.coupon.create({
-            data: {
-              code: rewardCode,
-              discount_type: 'percentage',
-              value: 10,
-              ownerId: existingOrder.customerId,
-              source: 'purchase_reward',
-              is_active: true,
-              usage_limit: 1,
-              expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-            }
-          })
+          const orderItems = Array.isArray(existingOrder.items) ? (existingOrder.items as any[]) : []
+          const hasDiscoveryBox = orderItems.some(
+            (i) => String(i?.sku || i?.id || '').trim() === DISCOVERY_BOX_SKU
+          )
+          if (hasDiscoveryBox) {
+            const discoveryCode = 'KESIF' + Math.random().toString(36).substring(2, 7).toUpperCase()
+            await prisma.coupon.create({
+              data: {
+                code: discoveryCode,
+                discount_type: 'fixed',
+                value: DISCOVERY_BOX_PRICE,
+                min_order_amount: DISCOVERY_COUPON_MIN_ORDER,
+                ownerId: existingOrder.customerId,
+                source: 'discovery_cashback',
+                is_active: true,
+                usage_limit: 1,
+                expiresAt: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000)
+              }
+            })
+          } else {
+            const rewardCode = 'PNAL' + Math.random().toString(36).substring(2, 7).toUpperCase()
+            await prisma.coupon.create({
+              data: {
+                code: rewardCode,
+                discount_type: 'percentage',
+                value: 10,
+                ownerId: existingOrder.customerId,
+                source: 'purchase_reward',
+                is_active: true,
+                usage_limit: 1,
+                expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+              }
+            })
+          }
         } catch (rewardErr) {
           console.error('Purchase reward coupon error in PayTR callback:', rewardErr)
         }

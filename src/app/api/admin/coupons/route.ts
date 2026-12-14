@@ -28,7 +28,7 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json()
-    const { code, discount_type, value, usage_limit, expiresInDays } = body
+    const { code, discount_type, value, min_order_amount, usage_limit, expiresInDays } = body
 
     if (!code || !discount_type || value === undefined) {
       return NextResponse.json({ error: 'Kod, tür ve değer zorunludur' }, { status: 400 })
@@ -45,6 +45,7 @@ export async function POST(req: Request) {
         code: cleanCode,
         discount_type,
         value: Number(value),
+        min_order_amount: min_order_amount ? Number(min_order_amount) : null,
         source: 'manual',
         is_active: true,
         usage_limit: usage_limit ? Number(usage_limit) : null,

@@ -19,6 +19,7 @@ export interface AppliedCoupon {
   code: string
   type: string
   value: number
+  minOrderAmount?: number | null
 }
 
 interface CartContextType {

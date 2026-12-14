@@ -65,3 +65,11 @@ test('bogo: 3 ürün → yalnız bir kez, 2. en pahalı bedava', () => {
   const d = cartDiscounts({ lines: [{ price: 900, quantity: 1 }, { price: 700, quantity: 1 }, { price: 500, quantity: 1 }], isDealer: false, coupon: { type: 'bogo', value: 100 } })
   assert.equal(d.couponDiscount, 700)
 })
+test('minOrderAmount: 699 TL sepette 2300 TL şartlı 690 TL kupon uygulanmaz', () => {
+  const d = cartDiscounts({ lines: [{ price: 699, quantity: 1 }], isDealer: false, coupon: { type: 'fixed', value: 690, minOrderAmount: 2300 } })
+  assert.deepEqual(d, { subtotal: 699, multiItemDiscount: 0, couponDiscount: 0, couponApplies: false })
+})
+test('minOrderAmount: 2300 TL sepette 690 TL kupon uygulanır', () => {
+  const d = cartDiscounts({ lines: [{ price: 2300, quantity: 1 }], isDealer: false, coupon: { type: 'fixed', value: 690, minOrderAmount: 2300 } })
+  assert.deepEqual(d, { subtotal: 2300, multiItemDiscount: 0, couponDiscount: 690, couponApplies: true })
+})

@@ -346,10 +346,10 @@ export default function DiscoverySetPage() {
           </div>
           <div>
             <h4 className="text-lg font-serif font-bold text-amber-300 mb-1">
-              {t("%100 Cashback Garantisi (Keşif Kutusu Aslında Bedava!)", "100% Cashback Guarantee (the Discovery Box is actually free!)", "ضمان استرداد 100% (صندوق الاكتشاف مجاني فعليًا!)")}
+              {t("Keşif Kredisi Avantajı (690 TL Hediye Kuponu)", "Discovery Credit Advantage (690 TL Gift Coupon)", "ميزة رصيد الاكتشاف (قسيمة هدية بقيمة 690 ليرة)")}
             </h4>
             <p className="text-xs md:text-sm text-zinc-300 leading-relaxed">
-              {lang === 'tr' ? (<>Keşif kutun teslim edildiğinde hesabına <b>690 TL değerinde VIP hediye kuponu</b> tanımlanır. Beğendiğin kokunun 50ml veya 100ml tam boyunu sipariş ederken bu kuponu kullanarak ödediğin tutarın tamamını fiyattan düşebilirsin.</>) : lang === 'ar' ? (<>عند تسليم صندوق الاكتشاف الخاص بك، تُضاف إلى حسابك <b>قسيمة هدية VIP بقيمة <Money tl={690} /></b>. يمكنك استخدامها عند طلب الحجم الكامل 50 مل أو 100 مل من العطر الذي أعجبك لخصم كامل المبلغ الذي دفعته من السعر.</>) : (<>When your discovery box is delivered, a <b>VIP gift coupon worth <Money tl={690} /></b> is added to your account. When you order the full 50 ml or 100 ml size of the scent you liked, you can use this coupon to deduct the entire amount you paid from the price.</>)}
+              {lang === 'tr' ? (<>Keşif kutun onaylandığında hesabına <b>690 TL değerinde VIP hediye kuponu</b> tanımlanır. Bu kuponu <b>100 ml Extrait (2.300 TL)</b>, ikili set veya <b>2.300 TL ve üzeri</b> sonraki siparişlerinde sepet tutarından düşebilirsin.</>) : lang === 'ar' ? (<>عند تأكيد طلب صندوق الاكتشاف الخاص بك، تُضاف إلى حسابك <b>قسيمة هدية VIP بقيمة <Money tl={690} /></b>. يمكنك استخدامها في طلبات <b>Extrait بحجم 100 مل</b> أو المجموعات الثنائية أو الطلبات التي تبلغ <b><Money tl={2300} /> فأكثر</b>.</>) : (<>When your discovery box order is confirmed, a <b>VIP gift coupon worth <Money tl={690} /></b> is added to your account. You can redeem it on <b>100 ml Extrait (<Money tl={2300} />)</b>, duo sets, or any subsequent order of <b><Money tl={2300} /> or more</b>.</>)}
             </p>
           </div>
         </div>

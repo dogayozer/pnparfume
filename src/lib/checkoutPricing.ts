@@ -136,7 +136,7 @@ export async function priceCart(cart: any[], isDealer: boolean): Promise<{ lines
   return { lines }
 }
 
-export type CouponResult = { ok: true; discount: number; couponId: string; type: string; value: number } | { ok: false }
+export type CouponResult = { ok: true; discount: number; couponId: string; type: string; value: number; minOrderAmount: number | null } | { ok: false }
 
 // /api/checkout/coupon ile aynı geçerlilik kuralları; indirim her zaman GÜNCEL ara toplamdan hesaplanır.
 export async function evaluateCoupon(code: string, subtotal: number): Promise<CouponResult> {
@@ -144,11 +144,19 @@ export async function evaluateCoupon(code: string, subtotal: number): Promise<Co
   if (!coupon || !coupon.is_active) return { ok: false }
   if (coupon.expiresAt && coupon.expiresAt < new Date()) return { ok: false }
   if (coupon.usage_limit && coupon.usage_count >= coupon.usage_limit) return { ok: false }
+  if (coupon.min_order_amount && subtotal < coupon.min_order_amount) return { ok: false }
   const discount = coupon.discount_type === 'percentage'
     ? Math.floor(subtotal * (coupon.value / 100))
     : coupon.value
   // 'bogo' (1 alana 1 bedava) için tutar sepet satırlarına bağlıdır: cartDiscounts hesaplar; discount burada bilgi amaçlıdır.
-  return { ok: true, discount: coupon.discount_type === BOGO_COUPON_TYPE ? 0 : discount, couponId: coupon.id, type: coupon.discount_type, value: coupon.value }
+  return {
+    ok: true,
+    discount: coupon.discount_type === BOGO_COUPON_TYPE ? 0 : discount,
+    couponId: coupon.id,
+    type: coupon.discount_type,
+    value: coupon.value,
+    minOrderAmount: coupon.min_order_amount ?? null,
+  }
 }
 
 // "Paydaş Ekonomisi": ücretsiz kargo sadece gerçekten var olan, iptal edilmemiş bir

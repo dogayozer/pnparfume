@@ -168,6 +168,7 @@ model Coupon {
   code              String   @unique
   discount_type     String   // "percentage", "fixed"
   value             Float
+  min_order_amount  Float?   // Minimum sepet tutarı (ör: Keşif Kutusu kuponu için 2300 TL)
   
   ownerId           String?
   customer          Customer? @relation(fields: [ownerId], references: [id])

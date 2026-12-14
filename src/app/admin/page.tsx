@@ -398,7 +398,7 @@ export default function AdminDashboard() {
   // Coupon Management States
   const [coupons, setCoupons] = useState<any[]>([])
   const [showCouponModal, setShowCouponModal] = useState(false)
-  const [newCoupon, setNewCoupon] = useState({ code: '', discount_type: 'percentage', value: 10, usage_limit: '', expiresInDays: '' })
+  const [newCoupon, setNewCoupon] = useState({ code: '', discount_type: 'percentage', value: 10, min_order_amount: '', usage_limit: '', expiresInDays: '' })
 
   // Integration Settings States (NETGSM SMS / SMTP e-posta)
   const [integrationSettings, setIntegrationSettings] = useState<any>(null)
@@ -1324,6 +1324,7 @@ export default function AdminDashboard() {
           code: newCoupon.code,
           discount_type: newCoupon.discount_type,
           value: newCoupon.value,
+          min_order_amount: newCoupon.min_order_amount ? Number(newCoupon.min_order_amount) : null,
           usage_limit: newCoupon.usage_limit || null,
           expiresInDays: newCoupon.expiresInDays || null
         })
@@ -1332,7 +1333,7 @@ export default function AdminDashboard() {
       if (res.ok && data.success) {
         showMsg('success', `${data.coupon.code} kuponu oluşturuldu.`)
         setShowCouponModal(false)
-        setNewCoupon({ code: '', discount_type: 'percentage', value: 10, usage_limit: '', expiresInDays: '' })
+        setNewCoupon({ code: '', discount_type: 'percentage', value: 10, min_order_amount: '', usage_limit: '', expiresInDays: '' })
         fetchData('/api/admin/coupons', setCoupons)
       } else {
         showMsg('error', data.error || 'Kupon oluşturulamadı')
@@ -3907,6 +3908,17 @@ export default function AdminDashboard() {
                     required
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Min. Sepet Tutarı (TL)</label>
+                <input
+                  type="number"
+                  value={newCoupon.min_order_amount}
+                  onChange={e => setNewCoupon({ ...newCoupon, min_order_amount: e.target.value })}
+                  placeholder="Boş = limitsiz (Örn: 2300)"
+                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-3">

@@ -272,12 +272,17 @@ export default function CartPage() {
       const res = await fetch('/api/checkout/coupon', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: couponCode })
+        body: JSON.stringify({ code: couponCode, subtotal: totalAmount })
       })
       const data = await res.json()
       
       if (res.ok && data.value) {
-        setAppliedCoupon({ code: couponCode.toUpperCase(), type: data.type, value: data.value })
+        setAppliedCoupon({
+          code: couponCode.toUpperCase(),
+          type: data.type,
+          value: data.value,
+          minOrderAmount: data.minOrderAmount ?? null,
+        })
         setCouponCode('')
       } else {
         alert(data.error || t("Geçersiz kupon kodu", "Invalid coupon code", "رمز القسيمة غير صالح"))
