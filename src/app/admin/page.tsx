@@ -21,6 +21,8 @@ import TrendyolOrdersTab, { printTrendyolLabel, toMarketplaceLabelOrder, type TO
 import type { LabelOrder } from '@/lib/trendyolLabel'
 import ApiKeyPanel from './ApiKeyPanel'
 import BrandAdvisorTab from './BrandAdvisorTab'
+import CostCalculatorTab from './CostCalculatorTab'
+import AdminUsersTab from './AdminUsersTab'
 
 type ScenarioRule = { id: string; rule_key: string; rule_value: number; description: string; is_active: boolean }
 type AiConfig = { id: string; system_prompt: string; active_campaign: string | null; can_give_discount: boolean; discount_limit: number }
@@ -269,7 +271,7 @@ const CHANGELOG = [
 ]
 
 export default function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState<'scenarios' | 'ai' | 'orders' | 'customers' | 'notifications' | 'reports' | 'api' | 'products' | 'growth-sim' | 'coupons' | 'integrations' | 'reviews' | 'bank-accounts' | 'trendyol' | 'brand-advisor'>('orders')
+  const [activeTab, setActiveTab] = useState<'scenarios' | 'ai' | 'orders' | 'customers' | 'notifications' | 'reports' | 'api' | 'products' | 'growth-sim' | 'cost-calc' | 'coupons' | 'integrations' | 'reviews' | 'bank-accounts' | 'trendyol' | 'brand-advisor' | 'users'>('orders')
   const [loading, setLoading] = useState(false)
   const [savingId, setSavingId] = useState<string | null>(null)
   const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null)
@@ -281,7 +283,11 @@ export default function AdminDashboard() {
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(true)
   const [loginError, setLoginError] = useState('')
-  const [adminUser, setAdminUser] = useState<{ id?: string, username?: string, name?: string } | null>(null)
+  const [adminUser, setAdminUser] = useState<{ id?: string, username?: string, name?: string, allowedTabs?: string[] | null } | null>(null)
+  const canSeeTab = useCallback((key: string) => {
+    if (!adminUser?.allowedTabs) return true
+    return adminUser.allowedTabs.includes(key)
+  }, [adminUser])
   // Admin API'lerine giden her istekte Authorization header'ı olarak eklenen imzalı
   // oturum token'ı. "Beni Hatırla" işaretli değilse localStorage'a yazılmaz ama bu
   // state, sekme açık kaldığı sürece token'ı hafızada tutar (aksi halde her istek
@@ -637,6 +643,33 @@ export default function AdminDashboard() {
       setTrendyolBusyId(null)
     }
   }
+
+  const refreshMe = useCallback(async () => {
+    if (!adminToken) return
+    try {
+      const res = await fetch('/api/admin/auth', { headers: { Authorization: `Bearer ${adminToken}` } })
+      if (res.ok) {
+        const j = await res.json()
+        if (j.user) {
+          setAdminUser(j.user)
+          localStorage.setItem('pn_admin_user', JSON.stringify(j.user))
+        }
+      }
+    } catch {
+      // sessiz
+    }
+  }, [adminToken])
+
+  useEffect(() => {
+    if (isAuthenticated && adminToken) refreshMe()
+  }, [isAuthenticated, adminToken, refreshMe])
+
+  useEffect(() => {
+    if (!isAuthenticated || !adminUser?.allowedTabs) return
+    if (!adminUser.allowedTabs.includes(activeTab) && adminUser.allowedTabs.length > 0) {
+      setActiveTab(adminUser.allowedTabs[0] as any)
+    }
+  }, [isAuthenticated, adminUser, activeTab])
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -1731,6 +1764,7 @@ export default function AdminDashboard() {
               tiklaninca (event bubbling ile) mobil cekmece otomatik kapanir —
               her butona tek tek dokunmaya gerek kalmadan. */}
           <nav className="space-y-1" onClick={() => setShowMobileSidebar(false)}>
+            {canSeeTab('orders') && (
             <button 
               onClick={() => setActiveTab('orders')} 
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'orders' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
@@ -1742,7 +1776,9 @@ export default function AdminDashboard() {
                 <span className="bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{orderCounts.paid}</span>
               )}
             </button>
+            )}
 
+            {canSeeTab('customers') && (
             <button 
               onClick={() => setActiveTab('customers')} 
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'customers' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
@@ -1754,7 +1790,9 @@ export default function AdminDashboard() {
                 <span className="bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{customerCounts.influencer} Elçi</span>
               )}
             </button>
+            )}
 
+            {canSeeTab('notifications') && (
             <button 
               onClick={() => setActiveTab('notifications')} 
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'notifications' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
@@ -1764,28 +1802,45 @@ export default function AdminDashboard() {
               </div>
               <span className="bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Otomatik</span>
             </button>
+            )}
 
+            {canSeeTab('scenarios') && (
             <button
               onClick={() => setActiveTab('scenarios')}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'scenarios' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
             >
               <Settings size={18} /> Senaryo Kuralları
             </button>
+            )}
 
+            {canSeeTab('growth-sim') && (
             <button
               onClick={() => setActiveTab('growth-sim')}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'growth-sim' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
             >
               <Calculator size={18} /> Kârlılık Simülatörü
             </button>
+            )}
 
+            {canSeeTab('cost-calc') && (
+            <button
+              onClick={() => setActiveTab('cost-calc')}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'cost-calc' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+            >
+              <Percent size={18} /> Maliyet Hesaplama
+            </button>
+            )}
+
+            {canSeeTab('coupons') && (
             <button
               onClick={() => setActiveTab('coupons')}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'coupons' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
             >
               <Tag size={18} /> Kuponlar
             </button>
+            )}
 
+            {canSeeTab('trendyol') && (
             <button
               onClick={() => setActiveTab('trendyol')}
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'trendyol' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
@@ -1797,42 +1852,54 @@ export default function AdminDashboard() {
                 <span className="bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{orderCounts.trendyol}</span>
               )}
             </button>
+            )}
 
+            {canSeeTab('bank-accounts') && (
             <button
               onClick={() => setActiveTab('bank-accounts')}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'bank-accounts' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
             >
               <Landmark size={18} /> Banka Hesapları
             </button>
+            )}
 
+            {canSeeTab('integrations') && (
             <button
               onClick={() => setActiveTab('integrations')}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'integrations' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
             >
               <Server size={18} /> Entegrasyonlar
             </button>
+            )}
 
+            {canSeeTab('products') && (
             <button
               onClick={() => setActiveTab('products')}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'products' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
             >
               <UploadCloud size={18} /> Toplu Fiyat & Ürün
             </button>
+            )}
 
+            {canSeeTab('ai') && (
             <button 
               onClick={() => setActiveTab('ai')} 
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'ai' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
             >
               <Sparkles size={18} /> Yapay Zeka (AI)
             </button>
+            )}
 
+            {canSeeTab('reports') && (
             <button 
               onClick={() => setActiveTab('reports')} 
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'reports' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
             >
               <TrendingUp size={18} /> Raporlar
             </button>
+            )}
 
+            {canSeeTab('reviews') && (
             <button 
               onClick={() => { setActiveTab('reviews'); fetchData('/api/admin/reviews', setReviews) }} 
               className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'reviews' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
@@ -1846,20 +1913,34 @@ export default function AdminDashboard() {
                 </span>
               )}
             </button>
+            )}
 
+            {canSeeTab('api') && (
             <button 
               onClick={() => setActiveTab('api')} 
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'api' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
             >
               <Server size={18} /> Pazaryeri & Bayi API
             </button>
+            )}
 
+            {canSeeTab('brand-advisor') && (
             <button 
               onClick={() => setActiveTab('brand-advisor')} 
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'brand-advisor' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
             >
               <ShieldCheck size={18} /> Marka Danışmanı
             </button>
+            )}
+
+            {canSeeTab('users') && (
+            <button 
+              onClick={() => setActiveTab('users')} 
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'users' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+            >
+              <Lock size={18} /> Kullanıcılar & Yetkiler
+            </button>
+            )}
           </nav>
         </div>
 
@@ -1902,6 +1983,7 @@ export default function AdminDashboard() {
               {activeTab === 'notifications' && 'Bildirim & SMS Merkezi'}
               {activeTab === 'scenarios' && 'Senaryo Kuralları'}
               {activeTab === 'growth-sim' && 'Kârlılık Simülatörü'}
+              {activeTab === 'cost-calc' && 'Maliyet Hesaplama'}
               {activeTab === 'coupons' && 'Kupon Yönetimi'}
               {activeTab === 'integrations' && 'SMS & E-posta Entegrasyonları'}
               {activeTab === 'bank-accounts' && 'Banka Hesapları (Havale / EFT)'}
@@ -1912,6 +1994,7 @@ export default function AdminDashboard() {
               {activeTab === 'reports' && 'Performans Raporları'}
               {activeTab === 'api' && 'Pazaryeri & Bayi Entegrasyonları'}
               {activeTab === 'brand-advisor' && 'Marka Danışmanı (Bilimsel & Mevzuat)'}
+              {activeTab === 'users' && 'Kullanıcılar & Yetkilendirme'}
             </h1>
 
             {/* Versiyon Rozeti */}
@@ -3841,6 +3924,21 @@ export default function AdminDashboard() {
                     </div>
                   )}
                 </div>
+              )}
+
+              {/* ===================== MALİYET HESAPLAMA ===================== */}
+              {activeTab === 'cost-calc' && (
+                <CostCalculatorTab adminFetch={adminFetch} showMsg={showMsg} />
+              )}
+
+              {/* ===================== KULLANICILAR & YETKİLENDİRME ===================== */}
+              {activeTab === 'users' && (
+                <AdminUsersTab
+                  adminFetch={adminFetch}
+                  showMsg={showMsg}
+                  currentUserId={adminUser?.id}
+                  onPermissionsChanged={refreshMe}
+                />
               )}
 
               {/* ===================== MARKA DANIŞMANI (BİLİMSEL & MEVZUAT) ===================== */}

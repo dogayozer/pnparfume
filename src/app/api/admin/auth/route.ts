@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import bcrypt from 'bcryptjs'
 import { signAdminToken, requireAdmin } from '@/lib/adminAuth'
+import { getUserAllowedTabs } from '@/lib/adminPermissions'
 
 // In-memory rate limiting map: IP -> { attempts: number, resetAt: number }
 const loginAttempts = new Map<string, { attempts: number; resetAt: number }>()
@@ -78,12 +79,15 @@ export async function POST(req: Request) {
     // Reset rate limit on successful login
     resetRateLimit(ip)
 
+    const allowedTabs = await getUserAllowedTabs(admin.id)
+
     return NextResponse.json({
       success: true,
       user: {
         id: admin.id,
         username: admin.username,
-        name: admin.name
+        name: admin.name,
+        allowedTabs,
       },
       // Önceden burada imzasız, hiçbir yerde doğrulanmayan rastgele bir string
       // dönüyordu — tüm admin API'leri fiilen korumasızdı. Artık HMAC ile imzalanmış,
@@ -176,4 +180,18 @@ export async function PUT(req: Request) {
     console.error('Admin update error:', error)
     return NextResponse.json({ error: 'Hesap bilgileri güncellenemedi' }, { status: 500 })
   }
+}
+
+export async function GET(req: Request) {
+  const admin_ = requireAdmin(req)
+  if (!admin_) return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
+
+  const admin = await prisma.adminUser.findUnique({
+    where: { id: admin_.id },
+    select: { id: true, username: true, name: true },
+  })
+  if (!admin) return NextResponse.json({ error: 'Kullanıcı bulunamadı' }, { status: 404 })
+
+  const allowedTabs = await getUserAllowedTabs(admin.id)
+  return NextResponse.json({ user: { ...admin, allowedTabs } })
 }
