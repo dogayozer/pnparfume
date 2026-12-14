@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAdmin } from '@/lib/adminAuth'
+import { getUserAllowedTabs } from '@/lib/adminPermissions'
 import type { CostCalculatorPayload, CostCollection, LaborSettings } from '@/lib/costCalculator'
 
 export const dynamic = 'force-dynamic'
@@ -153,7 +154,12 @@ async function fetchLiveUsdTryRate(): Promise<{ rate: number | null; source: str
 }
 
 export async function GET(req: Request) {
-  if (!requireAdmin(req)) return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
+  const admin = requireAdmin(req)
+  if (!admin) return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
+  const allowed = await getUserAllowedTabs(admin.id)
+  if (allowed !== null && !allowed.includes('cost-calc')) {
+    return NextResponse.json({ error: 'Maliyet Hesaplama sekmesine erişim yetkiniz yok' }, { status: 403 })
+  }
   const live = await fetchLiveUsdTryRate()
   try {
     const row = await prisma.scenarioRule.findUnique({ where: { rule_key: COST_KEY } })
@@ -190,7 +196,12 @@ export async function GET(req: Request) {
 }
 
 export async function PUT(req: Request) {
-  if (!requireAdmin(req)) return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
+  const admin = requireAdmin(req)
+  if (!admin) return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
+  const allowed = await getUserAllowedTabs(admin.id)
+  if (allowed !== null && !allowed.includes('cost-calc')) {
+    return NextResponse.json({ error: 'Maliyet Hesaplama sekmesine erişim yetkiniz yok' }, { status: 403 })
+  }
   try {
     const body = (await req.json()) as CostCalculatorPayload
     if (!body || !body.labor || !Array.isArray(body.collections)) {

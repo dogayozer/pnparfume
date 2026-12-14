@@ -19,7 +19,8 @@ export function computeCollection(c: CostCollection, labor: LaborSettings) {
   const esansUSD = (c.esansOrani * c.esansKgFiyati * c.ml) / 100000
   const esansTL = esansUSD * kur
 
-  const alkolUSD = (c.alkolLtFiyati * c.ml) / 1000
+  const alkolMl = Math.max(0, c.ml * (1 - c.esansOrani / 100))
+  const alkolUSD = (c.alkolLtFiyati * alkolMl) / 1000
   const alkolTL = alkolUSD * kur
 
   const koliUSD = c.koliFiyati / 80
@@ -53,6 +54,7 @@ export function computeCollection(c: CostCollection, labor: LaborSettings) {
     laborPerUnitUSD,
     esansUSD,
     esansTL,
+    alkolMl,
     alkolUSD,
     alkolTL,
     koliUSD,
@@ -508,7 +510,7 @@ export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch:
               {/* Otomatik formül satırları */}
               {[
                 { name: 'ESANS', desc: `%${active.esansOrani} × ${active.ml}ml`, usd: calc.esansUSD, tl: calc.esansTL },
-                { name: 'ALKOL', desc: `${active.ml}ml`, usd: calc.alkolUSD, tl: calc.alkolTL },
+                { name: 'ALKOL', desc: `${Number(calc.alkolMl.toFixed(1))}ml (${active.ml}ml−%${active.esansOrani})`, usd: calc.alkolUSD, tl: calc.alkolTL },
                 { name: 'KOLİ', desc: '÷ 80 ad', usd: calc.koliUSD, tl: calc.koliTL },
                 { name: 'İŞÇİLİK', desc: 'Otomatik', usd: calc.laborPerUnitUSD, tl: calc.laborPerUnitTL },
               ].map((row) => (
