@@ -75,6 +75,9 @@ export type FasonQuote = {
   customerNote?: string
   templateName?: string
   quantity: number
+  minOrderQuantity?: number
+  dailyCapacity?: number
+  prepDays?: number
   usdKuru: number
   esansOrani: number
   esansKgFiyati: number

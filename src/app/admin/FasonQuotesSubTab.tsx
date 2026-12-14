@@ -16,6 +16,9 @@ const esc = (v: unknown) =>
 
 function computeQuoteMetrics(q: {
   quantity: number
+  minOrderQuantity?: number
+  dailyCapacity?: number
+  prepDays?: number
   usdKuru: number
   esansOrani: number
   esansKgFiyati: number
@@ -50,12 +53,21 @@ function computeQuoteMetrics(q: {
   const unitCostUSD = unitCostTL / kur
 
   const qty = Math.max(1, Number(q.quantity) || 1)
+  const moq = Math.max(1, Number(q.minOrderQuantity) || qty)
+  const dailyCap = Math.max(1, Number(q.dailyCapacity) || 500)
+  const prepDays = Math.max(0, Number(q.prepDays) ?? 5)
+  const prodDays = Math.ceil(qty / dailyCap)
+  const totalOpDays = prepDays + prodDays
+
   const unitOffer = Number(q.unitOfferPriceTL) || 0
   const unitProfitTL = unitOffer - unitCostTL
   const marginPct = unitOffer > 0 ? (unitProfitTL / unitOffer) * 100 : 0
   const totalOfferPriceTL = unitOffer * qty
   const totalCostTL = unitCostTL * qty
   const totalProfitTL = unitProfitTL * qty
+  const moqCostTL = unitCostTL * moq
+  const moqOfferTL = unitOffer * moq
+  const moqProfitTL = unitProfitTL * moq
   const vatAmountTL = q.includeVat ? totalOfferPriceTL * ((q.vatRate || 20) / 100) : 0
   const grandTotalWithVatTL = totalOfferPriceTL + vatAmountTL
 
@@ -76,6 +88,13 @@ function computeQuoteMetrics(q: {
     totalOfferPriceTL,
     totalCostTL,
     totalProfitTL,
+    moq,
+    moqCostTL,
+    moqOfferTL,
+    moqProfitTL,
+    prepDays,
+    prodDays,
+    totalOpDays,
     vatAmountTL,
     grandTotalWithVatTL,
   }
@@ -115,7 +134,8 @@ function printFasonQuote(q: FasonQuote, m: ReturnType<typeof computeQuoteMetrics
       <h3>Teklif Özeti</h3>
       <div><strong>Proje:</strong> ${esc(q.title)}</div>
       <div><strong>Hacim / Esans:</strong> ${q.ml} ml · %${q.esansOrani} Esans</div>
-      <div><strong>Üretim Adedi:</strong> ${q.quantity.toLocaleString('tr-TR')} Adet</div>
+      <div><strong>Üretim Adedi:</strong> ${q.quantity.toLocaleString('tr-TR')} Adet (Min. Sipariş: ${m.moq.toLocaleString('tr-TR')} Adet)</div>
+      <div><strong>Toplam Operasyon Süresi:</strong> ${m.totalOpDays} İş Günü (${m.prepDays} gün hazırlık + ${m.prodDays} gün üretim)</div>
       <div><strong>Birim Teklif Fiyatı:</strong> ${fmtTL(q.unitOfferPriceTL)}</div>
     </div>
   </div>
@@ -185,6 +205,9 @@ export default function FasonQuotesSubTab({
       customerNote: '',
       templateName: c?.name || '',
       quantity: 1000,
+      minOrderQuantity: 500,
+      dailyCapacity: 500,
+      prepDays: 5,
       usdKuru: effectiveKur,
       esansOrani: c?.esansOrani ?? 20,
       esansKgFiyati: c?.esansKgFiyati ?? 150,
@@ -344,7 +367,8 @@ export default function FasonQuotesSubTab({
                 <th className="px-4 py-3">Tarih</th>
                 <th className="px-4 py-3">Teklif Adı / Şablon</th>
                 <th className="px-4 py-3">Müşteri / Yetkili</th>
-                <th className="px-4 py-3 text-right">Adet</th>
+                <th className="px-4 py-3 text-right">Adet / Min.</th>
+                <th className="px-4 py-3 text-right">Operasyon</th>
                 <th className="px-4 py-3 text-right">Birim Maliyet</th>
                 <th className="px-4 py-3 text-right">Teklif Birim</th>
                 <th className="px-4 py-3 text-right">Toplam Teklif</th>
@@ -376,7 +400,16 @@ export default function FasonQuotesSubTab({
                     <div className="font-semibold text-gray-800">{q.customerName}</div>
                     <div className="text-[10px] text-gray-500">{q.contactPerson || ''}{q.customerPhone ? ` · ${q.customerPhone}` : ''}</div>
                   </td>
-                  <td className="px-4 py-3 text-right font-mono">{q.quantity.toLocaleString('tr-TR')}</td>
+                  <td className="px-4 py-3 text-right font-mono">
+                    <div>{q.quantity.toLocaleString('tr-TR')}</div>
+                    {q.minOrderQuantity ? <div className="text-[10px] text-gray-400">Min: {q.minOrderQuantity.toLocaleString('tr-TR')}</div> : null}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono text-gray-600">
+                    {(() => {
+                      const d = Math.max(0, Number(q.prepDays) ?? 5) + Math.ceil((Number(q.quantity) || 1) / Math.max(1, Number(q.dailyCapacity) || 500))
+                      return `${d} İş Günü`
+                    })()}
+                  </td>
                   <td className="px-4 py-3 text-right font-mono text-gray-600">{fmtTL(q.unitCostTL)}</td>
                   <td className="px-4 py-3 text-right font-mono font-bold text-indigo-700">{fmtTL(q.unitOfferPriceTL)}</td>
                   <td className="px-4 py-3 text-right font-mono font-bold text-gray-900">{fmtTL(q.totalOfferPriceTL)}</td>
@@ -484,6 +517,18 @@ export default function FasonQuotesSubTab({
                 <div>
                   <label className="block font-semibold text-gray-600 mb-1">Sipariş Adedi</label>
                   <input type="number" value={draft.quantity} onChange={(e) => setDraft({ ...draft, quantity: Number(e.target.value) || 1 })} className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-bold text-right" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-amber-700 mb-1">Min. Sipariş Adedi (MOQ)</label>
+                  <input type="number" value={draft.minOrderQuantity ?? 500} onChange={(e) => setDraft({ ...draft, minOrderQuantity: Number(e.target.value) || 1 })} className="w-full px-2.5 py-1.5 bg-white border border-amber-200 rounded-lg font-bold text-right" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-600 mb-1">Günlük Kapasite (Adet)</label>
+                  <input type="number" value={draft.dailyCapacity ?? 500} onChange={(e) => setDraft({ ...draft, dailyCapacity: Number(e.target.value) || 1 })} className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-bold text-right" />
+                </div>
+                <div>
+                  <label className="block font-semibold text-gray-600 mb-1">Hazırlık Süresi (Gün)</label>
+                  <input type="number" value={draft.prepDays ?? 5} onChange={(e) => setDraft({ ...draft, prepDays: Number(e.target.value) || 0 })} className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-bold text-right" />
                 </div>
                 <div>
                   <label className="block font-semibold text-gray-600 mb-1">Şişe (ML)</label>
@@ -620,7 +665,7 @@ export default function FasonQuotesSubTab({
                 </label>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                 <div>
                   <label className="block font-semibold text-gray-700 mb-1">Birim Teklif Fiyatı (TL)</label>
                   <input
@@ -630,14 +675,24 @@ export default function FasonQuotesSubTab({
                     onChange={(e) => setDraft({ ...draft, unitOfferPriceTL: parseFloat(e.target.value) || 0 })}
                     className="w-full px-3 py-2 bg-white border border-indigo-300 rounded-xl font-bold text-sm text-right text-indigo-900"
                   />
+                  {draft.quantity < metrics.moq && (
+                    <div className="text-[10px] font-bold text-rose-600 mt-1">Sipariş adedi min. adedin ({metrics.moq}) altında!</div>
+                  )}
                 </div>
                 <div className="bg-white rounded-xl p-3 border border-gray-200">
                   <div className="text-[10px] text-gray-500 uppercase font-semibold">Toplam Teklif ({draft.quantity.toLocaleString('tr-TR')} ad)</div>
                   <div className="text-base font-bold text-gray-900 mt-0.5">{fmtTL(metrics.totalOfferPriceTL)}</div>
+                  <div className="text-[10px] text-gray-500">Maliyet: {fmtTL(metrics.totalCostTL)}</div>
                 </div>
                 <div className={`rounded-xl p-3 border ${metrics.totalProfitTL >= 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}`}>
                   <div className="text-[10px] uppercase font-semibold text-gray-600">Toplam Net Kâr (%{metrics.marginPct.toFixed(1)})</div>
                   <div className={`text-base font-bold mt-0.5 ${metrics.totalProfitTL >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>{fmtTL(metrics.totalProfitTL)}</div>
+                  <div className="text-[10px] text-gray-600">Min ({metrics.moq.toLocaleString('tr-TR')} ad): {fmtTL(metrics.moqOfferTL)} (Kâr: {fmtTL(metrics.moqProfitTL)})</div>
+                </div>
+                <div className="bg-amber-50 rounded-xl p-3 border border-amber-200">
+                  <div className="text-[10px] text-amber-800 uppercase font-semibold">Toplam Operasyon Süresi</div>
+                  <div className="text-base font-bold text-amber-900 mt-0.5">{metrics.totalOpDays} İş Günü</div>
+                  <div className="text-[10px] text-amber-700">{metrics.prepDays} gün hazırlık + {metrics.prodDays} gün üretim</div>
                 </div>
               </div>
 
