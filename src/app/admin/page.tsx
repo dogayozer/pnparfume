@@ -1412,14 +1412,8 @@ export default function AdminDashboard() {
 
   const visibleMarketplaceOrders = useMemo(() => {
     if (!showMarketplaceInOrders) return []
-    return trendyolAllOrders.filter(t => {
-      const isShipped = t.status === 'Shipped' || t.status === 'Delivered'
-      const isCancelled = t.status === 'Cancelled' || t.status === 'UnSupplied' || t.status === 'Returned'
-      if (marketplaceShippingFilter === 'unshipped') return !isShipped && !isCancelled
-      if (marketplaceShippingFilter === 'shipped') return isShipped
-      return true
-    })
-  }, [trendyolAllOrders, showMarketplaceInOrders, marketplaceShippingFilter])
+    return trendyolAllOrders
+  }, [trendyolAllOrders, showMarketplaceInOrders])
 
   const unifiedOrders = useMemo<UnifiedOrder[]>(() => {
     const webList: UnifiedOrder[] = orders.map(o => ({
@@ -1434,8 +1428,16 @@ export default function AdminDashboard() {
       statusKey: mapTrendyolStatus(t.status),
       tr: t,
     }))
-    return [...webList, ...trList].sort((a, b) => b.sortDate - a.sortDate)
-  }, [orders, visibleMarketplaceOrders])
+    return [...webList, ...trList]
+      .filter(u => {
+        const isShipped = u.statusKey === 'shipped' || u.statusKey === 'delivered'
+        const isCancelled = u.statusKey === 'cancelled'
+        if (marketplaceShippingFilter === 'unshipped') return !isShipped && !isCancelled
+        if (marketplaceShippingFilter === 'shipped') return isShipped
+        return true
+      })
+      .sort((a, b) => b.sortDate - a.sortDate)
+  }, [orders, visibleMarketplaceOrders, marketplaceShippingFilter])
 
   // Filtered Orders Calculation (Web + Trendyol birleşik)
   const filteredOrders = useMemo(() => {
@@ -2084,23 +2086,21 @@ export default function AdminDashboard() {
                           <ShoppingBag size={13} />
                           Pazaryeri: {showMarketplaceInOrders ? 'Göster' : 'Gizli'}
                         </button>
-                        {showMarketplaceInOrders && (
-                          <div className="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-0.5">
-                            {[
-                              { k: 'unshipped' as const, l: 'Kargolanmayanlar' },
-                              { k: 'shipped' as const, l: 'Kargolananlar' },
-                              { k: 'all' as const, l: 'Tümü' },
-                            ].map(opt => (
-                              <button
-                                key={opt.k}
-                                onClick={() => setMarketplaceShippingFilter(opt.k)}
-                                className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${marketplaceShippingFilter === opt.k ? 'bg-gray-900 text-white' : 'text-gray-600 hover:text-gray-900'}`}
-                              >
-                                {opt.l}
-                              </button>
-                            ))}
-                          </div>
-                        )}
+                        <div className="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-0.5">
+                          {[
+                            { k: 'unshipped' as const, l: 'Kargolanmayanlar' },
+                            { k: 'shipped' as const, l: 'Kargolananlar' },
+                            { k: 'all' as const, l: 'Tümü' },
+                          ].map(opt => (
+                            <button
+                              key={opt.k}
+                              onClick={() => setMarketplaceShippingFilter(opt.k)}
+                              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${marketplaceShippingFilter === opt.k ? 'bg-gray-900 text-white' : 'text-gray-600 hover:text-gray-900'}`}
+                            >
+                              {opt.l}
+                            </button>
+                          ))}
+                        </div>
                         <button
                           onClick={handleSyncTrendyolFromOrders}
                           disabled={syncingTrendyolOrders}
