@@ -98,7 +98,6 @@ export async function GET(req: Request) {
         where: { id: customer.id },
         data: {
           lastLogin: new Date(),
-          ...(customer.claim_status === 'unclaimed' ? { claim_status: 'member' } : {}),
           ...(!customer.name ? { name: displayName } : {}),
         },
       })
