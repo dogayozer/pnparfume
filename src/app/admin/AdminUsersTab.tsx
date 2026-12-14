@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { UserPlus, Shield, Trash2, Save, CheckSquare, Square, Key, X } from 'lucide-react'
-import { ADMIN_TABS } from '@/lib/adminPermissions'
+import { ADMIN_TABS } from '@/lib/adminTabs'
 
 type AdminFetch = (url: string, options?: RequestInit) => Promise<Response>
 type ShowMsg = (type: 'success' | 'error', text: string) => void

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { Plus, Trash2, Save, Copy, Calculator, RefreshCw } from 'lucide-react'
-import type { CostCollection, CostCustomItem, LaborSettings } from '@/app/api/admin/cost-collections/route'
+import type { CostCollection, CostCustomItem, LaborSettings } from '@/lib/costCalculator'
 
 type AdminFetch = (url: string, options?: RequestInit) => Promise<Response>
 type ShowMsg = (type: 'success' | 'error', text: string) => void

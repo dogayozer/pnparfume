@@ -1,47 +1,11 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAdmin } from '@/lib/adminAuth'
+import type { CostCalculatorPayload, CostCollection, LaborSettings } from '@/lib/costCalculator'
 
 export const dynamic = 'force-dynamic'
 
 const COST_KEY = 'COST_CALCULATOR_DATA'
-
-export type CostCustomItem = {
-  id: string
-  name: string
-  currency: 'USD' | 'TL'
-  amount: number
-}
-
-export type CostCollection = {
-  id: string
-  name: string
-  esansOrani: number     // % (örn. 15, 20, 30)
-  esansKgFiyati: number  // USD (örn. 75, 150)
-  ml: number             // ml (örn. 50, 100)
-  alkolLtFiyati: number  // USD (örn. 1.35)
-  koliFiyati: number     // USD (örn. 1 -> /80)
-  usdKuru: number        // TL (örn. 45)
-  satisFiyati: number    // TL (örn. 499, 600, 900, 1750)
-  komisyonOrani: number  // % (örn. 22)
-  kdvOrani: number       // % (örn. 20)
-  otvOrani: number       // % (örn. 20, maliyet üzerinden)
-  kargoGideri: number    // TL (örn. 110)
-  items: CostCustomItem[]
-}
-
-export type LaborSettings = {
-  personelSayisi: number
-  maas: number
-  elektrik: number
-  diger: number
-  aylikUretimAdedi: number
-}
-
-export type CostCalculatorPayload = {
-  labor: LaborSettings
-  collections: CostCollection[]
-}
 
 const DEFAULT_LABOR: LaborSettings = {
   personelSayisi: 4,
