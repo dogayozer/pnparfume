@@ -75,6 +75,24 @@ function AccountPageInner() {
   const [referralBonusApplied, setReferralBonusApplied] = useState(false)
   const [copied, setCopied] = useState(false)
 
+  useEffect(() => {
+    const gErr = new URLSearchParams(window.location.search).get('google_error')
+    if (!gErr) return
+    const msg =
+      gErr === 'not_configured'
+        ? t('Google ile giriş henüz yapılandırılmadı.', 'Google Sign-In is not configured yet.', 'تسجيل الدخول عبر Google غير مُعد بعد.')
+        : gErr === 'cancelled'
+        ? t('Google girişi iptal edildi.', 'Google sign-in was cancelled.', 'تم إلغاء تسجيل الدخول عبر Google.')
+        : t('Google ile giriş başarısız oldu, lütfen tekrar deneyin.', 'Google sign-in failed, please try again.', 'فشل تسجيل الدخول عبر Google، يرجى المحاولة مرة أخرى.')
+    setLoginError(msg)
+  }, [])
+
+  const handleGoogleAuth = () => {
+    const storedRef = referralCodeInput.trim() || localStorage.getItem('pn_referral_code') || ''
+    const q = storedRef ? `?ref=${encodeURIComponent(storedRef)}` : ''
+    window.location.href = `/api/auth/google${q}`
+  }
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoginError('')
@@ -235,9 +253,27 @@ function AccountPageInner() {
                 <a href="/hesap/sifre" className="text-xs underline text-foreground/60 hover:text-accent-rose transition-colors">{t("Şifreni mi unuttun?", "Forgot your password?", "هل نسيت كلمة المرور؟")}</a>
               </div>
               
-              <div className="pt-6 mt-auto">
+              <div className="pt-6 mt-auto space-y-3">
                 <button type="submit" disabled={loginLoading} className="w-full bg-foreground text-background py-4 uppercase tracking-widest text-sm font-medium hover:bg-accent-gold transition-colors disabled:opacity-50">
                   {loginLoading ? t("Giriş Yapılıyor...", "Signing in...", "جارٍ تسجيل الدخول...") : t("Giriş Yap", "Sign In", "تسجيل الدخول")}
+                </button>
+                <div className="relative flex items-center py-1">
+                  <div className="flex-grow border-t border-foreground/10"></div>
+                  <span className="flex-shrink mx-3 text-[11px] uppercase tracking-widest text-foreground/40">{t("veya", "or", "أو")}</span>
+                  <div className="flex-grow border-t border-foreground/10"></div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleGoogleAuth}
+                  className="w-full border border-foreground/20 bg-white/80 hover:bg-white text-foreground py-3.5 text-sm font-medium transition-colors flex items-center justify-center gap-3"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                  </svg>
+                  {t("Google ile Devam Et", "Continue with Google", "المتابعة باستخدام Google")}
                 </button>
               </div>
             </form>
@@ -248,7 +284,29 @@ function AccountPageInner() {
           
           {/* Üye Ol */}
           <div className="flex flex-col h-full">
-            <h1 className="text-3xl font-light tracking-wide mb-10">{t("Üye Ol", "Create Account", "إنشاء حساب")}</h1>
+            <h1 className="text-3xl font-light tracking-wide mb-6">{t("Üye Ol", "Create Account", "إنشاء حساب")}</h1>
+            {!success && (
+              <div className="mb-8">
+                <button
+                  type="button"
+                  onClick={handleGoogleAuth}
+                  className="w-full border border-foreground/20 bg-white/80 hover:bg-white text-foreground py-3.5 text-sm font-medium transition-colors flex items-center justify-center gap-3"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                  </svg>
+                  {t("Google ile Hızlı Üye Ol", "Sign up with Google", "التسجيل السريع عبر Google")}
+                </button>
+                <div className="relative flex items-center pt-5">
+                  <div className="flex-grow border-t border-foreground/10"></div>
+                  <span className="flex-shrink mx-3 text-[11px] uppercase tracking-widest text-foreground/40">{t("veya e-posta ile", "or with email", "أو بالبريد الإلكتروني")}</span>
+                  <div className="flex-grow border-t border-foreground/10"></div>
+                </div>
+              </div>
+            )}
             
             {success ? (
               <div className="flex-1 flex flex-col justify-center items-center text-center space-y-6">
