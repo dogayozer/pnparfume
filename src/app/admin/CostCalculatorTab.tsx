@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   Plus, Trash2, Save, Copy, Calculator, RefreshCw,
-  LayoutDashboard, Building2, FlaskConical, TrendingUp, Info
+  LayoutDashboard, Building2, FlaskConical, TrendingUp, Info, FileText
 } from 'lucide-react'
 import type {
   CostCollection,
@@ -16,7 +16,7 @@ import FasonQuotesSubTab from './FasonQuotesSubTab'
 
 type AdminFetch = (url: string, options?: RequestInit) => Promise<Response>
 type ShowMsg = (type: 'success' | 'error', text: string) => void
-type SubTab = 'kokpit' | 'giderler' | 'maliyet' | 'pazarlama'
+type SubTab = 'kokpit' | 'giderler' | 'maliyet' | 'pazarlama' | 'fason'
 
 const fmtTL = (n: number) => '₺' + n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const fmtUSD = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -140,7 +140,6 @@ export function computeCollection(c: CostCollection, labor: LaborSettings) {
 
 export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch: AdminFetch; showMsg: ShowMsg }) {
   const [subTab, setSubTab] = useState<SubTab>('kokpit')
-  const [marketingSubTab, setMarketingSubTab] = useState<'channels' | 'fason'>('channels')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [rateMode, setRateMode] = useState<'auto' | 'manual'>('auto')
@@ -494,6 +493,7 @@ export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch:
               { key: 'giderler' as const, label: 'Genel Giderler', icon: Building2 },
               { key: 'maliyet' as const, label: 'Ürün Maliyetleri', icon: FlaskConical },
               { key: 'pazarlama' as const, label: 'Pazarlama & Fiyatlar', icon: TrendingUp },
+              { key: 'fason' as const, label: 'Fason Üretim Teklifleri', icon: FileText },
             ].map((t) => {
               const Icon = t.icon
               return (
@@ -1000,32 +1000,6 @@ export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch:
       {/* ===================== ALT SAYFA 4: PAZARLAMA & FİYATLANDIRMA ===================== */}
       {subTab === 'pazarlama' && (
         <div className="space-y-6">
-          {/* Pazarlama Alt Kırılımı */}
-          <div className="flex flex-wrap items-center gap-2 bg-white rounded-2xl border border-gray-200 p-2 shadow-sm w-fit">
-            <button
-              onClick={() => setMarketingSubTab('channels')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${marketingSubTab === 'channels' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100'}`}
-            >
-              E-Ticaret & Satış Kanalları
-            </button>
-            <button
-              onClick={() => setMarketingSubTab('fason')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-colors ${marketingSubTab === 'fason' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-600 hover:bg-gray-100'}`}
-            >
-              Fason Üretim Teklifleri
-            </button>
-          </div>
-
-          {marketingSubTab === 'fason' ? (
-            <FasonQuotesSubTab
-              adminFetch={adminFetch}
-              showMsg={showMsg}
-              collections={collections}
-              effectiveKur={effectiveKur}
-              defaultLaborPerUnitTL={calc.laborPerUnitTL}
-            />
-          ) : (
-            <div className="space-y-6">
               {collectionSelectorBar}
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -1250,9 +1224,18 @@ export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch:
               </form>
             </div>
           </div>
-            </div>
-          )}
         </div>
+      )}
+
+      {/* ===================== ALT SAYFA 5: FASON ÜRETİM TEKLİFLERİ ===================== */}
+      {subTab === 'fason' && (
+        <FasonQuotesSubTab
+          adminFetch={adminFetch}
+          showMsg={showMsg}
+          collections={collections}
+          effectiveKur={effectiveKur}
+          defaultLaborPerUnitTL={calc.laborPerUnitTL}
+        />
       )}
     </div>
   )
