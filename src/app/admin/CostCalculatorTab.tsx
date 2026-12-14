@@ -13,6 +13,7 @@ import type {
   MarketingChannel,
 } from '@/lib/costCalculator'
 import FasonQuotesSubTab from './FasonQuotesSubTab'
+import FormattedNumInput from './FormattedNumInput'
 
 type AdminFetch = (url: string, options?: RequestInit) => Promise<Response>
 type ShowMsg = (type: 'success' | 'error', text: string) => void
@@ -427,12 +428,10 @@ export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch:
     )
   }
 
-  const numInput = (val: number, onChange: (v: number) => void, step = 'any') => (
-    <input
-      type="number"
-      step={step}
+  const numInput = (val: number, onChange: (v: number) => void) => (
+    <FormattedNumInput
       value={Number.isFinite(val) ? val : 0}
-      onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
+      onChange={onChange}
       className="w-full px-2.5 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-sm font-semibold text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-right"
     />
   )

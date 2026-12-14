@@ -2309,9 +2309,9 @@ export default function AdminDashboard() {
                                     </div>
                                   </td>
                                   <td className="px-6 py-4">
-                                    <span className="font-semibold text-gray-900">{o.totalAmount} TL</span>
+                                    <span className="font-semibold text-gray-900">{Number(o.totalAmount || 0).toLocaleString('tr-TR')} TL</span>
                                     {o.discountApplied && o.discountApplied > 0 ? (
-                                      <div className="text-[10px] text-emerald-600">(-{o.discountApplied} TL İndirim)</div>
+                                      <div className="text-[10px] text-emerald-600">(-{Number(o.discountApplied).toLocaleString('tr-TR')} TL İndirim)</div>
                                     ) : null}
                                   </td>
                                   <td className="px-6 py-4">

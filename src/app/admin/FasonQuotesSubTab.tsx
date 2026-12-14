@@ -5,6 +5,7 @@ import {
   Plus, Save, Copy, Printer, Trash2, Search, X, FileText, User, Calendar, CheckCircle2
 } from 'lucide-react'
 import type { CostCollection, FasonQuote, FasonQuoteItem } from '@/lib/costCalculator'
+import FormattedNumInput from './FormattedNumInput'
 
 type AdminFetch = (url: string, options?: RequestInit) => Promise<Response>
 type ShowMsg = (type: 'success' | 'error', text: string) => void
@@ -516,15 +517,15 @@ export default function FasonQuotesSubTab({
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
                 <div>
                   <label className="block font-semibold text-gray-600 mb-1">Sipariş Adedi</label>
-                  <input type="number" value={draft.quantity} onChange={(e) => setDraft({ ...draft, quantity: Number(e.target.value) || 1 })} className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-bold text-right" />
+                  <FormattedNumInput value={draft.quantity} onChange={(v) => setDraft({ ...draft, quantity: v || 1 })} className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-bold text-right" />
                 </div>
                 <div>
                   <label className="block font-semibold text-amber-700 mb-1">Min. Sipariş Adedi (MOQ)</label>
-                  <input type="number" value={draft.minOrderQuantity ?? 500} onChange={(e) => setDraft({ ...draft, minOrderQuantity: Number(e.target.value) || 1 })} className="w-full px-2.5 py-1.5 bg-white border border-amber-200 rounded-lg font-bold text-right" />
+                  <FormattedNumInput value={draft.minOrderQuantity ?? 500} onChange={(v) => setDraft({ ...draft, minOrderQuantity: v || 1 })} className="w-full px-2.5 py-1.5 bg-white border border-amber-200 rounded-lg font-bold text-right" />
                 </div>
                 <div>
                   <label className="block font-semibold text-gray-600 mb-1">Günlük Kapasite (Adet)</label>
-                  <input type="number" value={draft.dailyCapacity ?? 500} onChange={(e) => setDraft({ ...draft, dailyCapacity: Number(e.target.value) || 1 })} className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-bold text-right" />
+                  <FormattedNumInput value={draft.dailyCapacity ?? 500} onChange={(v) => setDraft({ ...draft, dailyCapacity: v || 1 })} className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-bold text-right" />
                 </div>
                 <div>
                   <label className="block font-semibold text-gray-600 mb-1">Hazırlık Süresi (Gün)</label>
@@ -668,11 +669,9 @@ export default function FasonQuotesSubTab({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                 <div>
                   <label className="block font-semibold text-gray-700 mb-1">Birim Teklif Fiyatı (TL)</label>
-                  <input
-                    type="number"
-                    step="any"
+                  <FormattedNumInput
                     value={draft.unitOfferPriceTL}
-                    onChange={(e) => setDraft({ ...draft, unitOfferPriceTL: parseFloat(e.target.value) || 0 })}
+                    onChange={(v) => setDraft({ ...draft, unitOfferPriceTL: v })}
                     className="w-full px-3 py-2 bg-white border border-indigo-300 rounded-xl font-bold text-sm text-right text-indigo-900"
                   />
                   {draft.quantity < metrics.moq && (
