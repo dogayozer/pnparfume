@@ -75,6 +75,11 @@ export function computeCollection(c: CostCollection, labor: LaborSettings) {
 export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch: AdminFetch; showMsg: ShowMsg }) {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [rateMode, setRateMode] = useState<'auto' | 'manual'>('auto')
+  const [manualUsdKuru, setManualUsdKuru] = useState<number>(45)
+  const [liveUsdKuru, setLiveUsdKuru] = useState<number | null>(null)
+  const [liveSource, setLiveSource] = useState<string | null>(null)
+  const [refreshingRate, setRefreshingRate] = useState(false)
   const [labor, setLabor] = useState<LaborSettings>({
     personelSayisi: 4,
     maas: 60000,
@@ -97,6 +102,10 @@ export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch:
         const j = await r.json()
         if (!alive) return
         if (r.ok && Array.isArray(j.collections)) {
+          setRateMode(j.rateMode === 'manual' ? 'manual' : 'auto')
+          setManualUsdKuru(Number(j.manualUsdKuru) || 45)
+          setLiveUsdKuru(j.liveUsdKuru ?? null)
+          setLiveSource(j.liveSource ?? null)
           setLabor(j.labor)
           setCollections(j.collections)
           setActiveId(j.collections[0]?.id || '')
@@ -110,7 +119,29 @@ export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [adminFetch])
 
-  const active = useMemo(() => collections.find((c) => c.id === activeId) || collections[0] || null, [collections, activeId])
+  const refreshLiveRate = async () => {
+    setRefreshingRate(true)
+    try {
+      const r = await adminFetch('/api/admin/cost-collections')
+      const j = await r.json()
+      if (r.ok && j.liveUsdKuru) {
+        setLiveUsdKuru(j.liveUsdKuru)
+        setLiveSource(j.liveSource ?? null)
+        setRateMode('auto')
+        showMsg('success', `Canlı kur güncellendi: ₺${j.liveUsdKuru} (${j.liveSource || 'Canlı'})`)
+      } else {
+        showMsg('error', 'Canlı kur şu an çekilemedi, manuel değer kullanılıyor')
+      }
+    } catch {
+      showMsg('error', 'Kur çekilirken bağlantı hatası oluştu')
+    } finally {
+      setRefreshingRate(false)
+    }
+  }
+
+  const effectiveKur = rateMode === 'auto' && liveUsdKuru && liveUsdKuru > 0 ? liveUsdKuru : manualUsdKuru
+  const activeRaw = useMemo(() => collections.find((c) => c.id === activeId) || collections[0] || null, [collections, activeId])
+  const active = useMemo(() => (activeRaw ? { ...activeRaw, usdKuru: effectiveKur } : null), [activeRaw, effectiveKur])
   const calc = useMemo(() => (active ? computeCollection(active, labor) : null), [active, labor])
 
   const updateActive = (patch: Partial<CostCollection>) => {
@@ -192,7 +223,7 @@ export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch:
       const res = await adminFetch('/api/admin/cost-collections', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ labor, collections }),
+        body: JSON.stringify({ rateMode, manualUsdKuru, labor, collections }),
       })
       if (res.ok) showMsg('success', 'Tüm koleksiyonlar ve maliyet ayarları kaydedildi.')
       else showMsg('error', 'Kaydetme sırasında hata oluştu')
@@ -223,6 +254,63 @@ export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch:
 
   return (
     <div className="space-y-6">
+      {/* EN ÜST: USD / TRY Kur Çubuğu (Varsayılan Otomatik + Manuel Giriş) */}
+      <div className="bg-gradient-to-r from-amber-50 via-white to-indigo-50 rounded-2xl border border-amber-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <div>
+            <div className="text-xs font-bold uppercase tracking-wider text-amber-800">Ortak USD / TRY Kuru</div>
+            <div className="text-[11px] text-gray-600">
+              {rateMode === 'auto' && liveUsdKuru
+                ? `Otomatik canlı kur (${liveSource || 'Canlı'}): ₺${liveUsdKuru.toFixed(2)}`
+                : 'Manuel sabit kur kullanılıyor'}
+            </div>
+          </div>
+
+          <div className="inline-flex rounded-xl border border-gray-200 bg-white p-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                setRateMode('auto')
+                if (!liveUsdKuru) refreshLiveRate()
+              }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${rateMode === 'auto' ? 'bg-emerald-600 text-white' : 'text-gray-600 hover:text-gray-900'}`}
+            >
+              Otomatik {liveUsdKuru ? `(₺${liveUsdKuru.toFixed(2)})` : ''}
+            </button>
+            <button
+              type="button"
+              onClick={() => setRateMode('manual')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${rateMode === 'manual' ? 'bg-gray-900 text-white' : 'text-gray-600 hover:text-gray-900'}`}
+            >
+              Manuel
+            </button>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <label className="text-xs font-semibold text-gray-600">Manuel Kur (₺):</label>
+          <input
+            type="number"
+            step="0.01"
+            value={rateMode === 'auto' && liveUsdKuru ? liveUsdKuru : manualUsdKuru}
+            onChange={(e) => {
+              setManualUsdKuru(parseFloat(e.target.value) || 0)
+              setRateMode('manual')
+            }}
+            className="w-24 px-2.5 py-1.5 bg-white border border-gray-300 rounded-xl text-sm font-bold text-gray-900 text-right focus:outline-none focus:ring-2 focus:ring-amber-500"
+          />
+          <button
+            type="button"
+            onClick={refreshLiveRate}
+            disabled={refreshingRate}
+            className="px-3 py-1.5 rounded-xl border border-amber-300 bg-white hover:bg-amber-50 text-xs font-bold text-amber-800 inline-flex items-center gap-1.5 disabled:opacity-50"
+            title="Canlı kuru yeniden çek"
+          >
+            <RefreshCw size={13} className={refreshingRate ? 'animate-spin' : ''} /> Canlı Kur Çek
+          </button>
+        </div>
+      </div>
+
       {/* Üst Koleksiyon Seçici & Kaydet */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2">
@@ -355,13 +443,9 @@ export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch:
                   <label className="block text-xs font-semibold text-gray-600 mb-1">Alkol LT Fiyatı (USD)</label>
                   {numInput(active.alkolLtFiyati, (v) => updateActive({ alkolLtFiyati: v }))}
                 </div>
-                <div>
+                <div className="col-span-2">
                   <label className="block text-xs font-semibold text-gray-600 mb-1">Koli Fiyatı (USD / 80 ad)</label>
                   {numInput(active.koliFiyati, (v) => updateActive({ koliFiyati: v }))}
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-amber-700 mb-1">USD Kuru (TL)</label>
-                  {numInput(active.usdKuru, (v) => updateActive({ usdKuru: v }))}
                 </div>
               </div>
             </div>
@@ -611,7 +695,7 @@ export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch:
           </thead>
           <tbody className="divide-y divide-gray-100">
             {collections.map((c) => {
-              const r = computeCollection(c, labor)
+              const r = computeCollection({ ...c, usdKuru: effectiveKur }, labor)
               return (
                 <tr key={c.id} onClick={() => setActiveId(c.id)} className={`cursor-pointer hover:bg-gray-50 ${c.id === active.id ? 'bg-indigo-50/50 font-semibold' : ''}`}>
                   <td className="px-4 py-3 font-bold text-gray-900">{c.name}</td>

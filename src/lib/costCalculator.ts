@@ -31,6 +31,8 @@ export type LaborSettings = {
 }
 
 export type CostCalculatorPayload = {
+  rateMode?: 'auto' | 'manual'
+  manualUsdKuru?: number
   labor: LaborSettings
   collections: CostCollection[]
 }

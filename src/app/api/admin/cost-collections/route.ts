@@ -114,21 +114,78 @@ const DEFAULT_COLLECTIONS: CostCollection[] = [
   },
 ]
 
+async function fetchLiveUsdTryRate(): Promise<{ rate: number | null; source: string | null }> {
+  // 1) TCMB bugün XML (ForexSelling)
+  try {
+    const ctrl = new AbortController()
+    const t = setTimeout(() => ctrl.abort(), 3500)
+    const res = await fetch('https://www.tcmb.gov.tr/kurlar/today.xml', { signal: ctrl.signal, cache: 'no-store' })
+    clearTimeout(t)
+    if (res.ok) {
+      const xml = await res.text()
+      const m = xml.match(/<Currency[^>]*CurrencyCode="USD"[^>]*>[\s\S]*?<ForexSelling>([\d.]+)<\/ForexSelling>/)
+      if (m && Number(m[1]) > 1) {
+        return { rate: Math.round(Number(m[1]) * 100) / 100, source: 'TCMB' }
+      }
+    }
+  } catch {
+    // fallback'e geç
+  }
+
+  // 2) open.er-api.com fallback
+  try {
+    const ctrl = new AbortController()
+    const t = setTimeout(() => ctrl.abort(), 3500)
+    const res = await fetch('https://open.er-api.com/v6/latest/USD', { signal: ctrl.signal, cache: 'no-store' })
+    clearTimeout(t)
+    if (res.ok) {
+      const j = (await res.json()) as { rates?: { TRY?: number } }
+      const tryRate = Number(j?.rates?.TRY)
+      if (tryRate > 1) {
+        return { rate: Math.round(tryRate * 100) / 100, source: 'Piyasa (FX)' }
+      }
+    }
+  } catch {
+    // sessiz
+  }
+
+  return { rate: null, source: null }
+}
+
 export async function GET(req: Request) {
   if (!requireAdmin(req)) return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
+  const live = await fetchLiveUsdTryRate()
   try {
     const row = await prisma.scenarioRule.findUnique({ where: { rule_key: COST_KEY } })
     if (row?.description) {
       const parsed = JSON.parse(row.description) as Partial<CostCalculatorPayload>
       return NextResponse.json({
+        rateMode: parsed.rateMode === 'manual' ? 'manual' : 'auto',
+        manualUsdKuru: Number(parsed.manualUsdKuru) || live.rate || 45,
+        liveUsdKuru: live.rate,
+        liveSource: live.source,
         labor: parsed.labor ?? DEFAULT_LABOR,
         collections: Array.isArray(parsed.collections) && parsed.collections.length > 0 ? parsed.collections : DEFAULT_COLLECTIONS,
       })
     }
-    return NextResponse.json({ labor: DEFAULT_LABOR, collections: DEFAULT_COLLECTIONS })
+    return NextResponse.json({
+      rateMode: 'auto',
+      manualUsdKuru: live.rate || 45,
+      liveUsdKuru: live.rate,
+      liveSource: live.source,
+      labor: DEFAULT_LABOR,
+      collections: DEFAULT_COLLECTIONS,
+    })
   } catch (e) {
     console.error('Cost calculator GET error:', e)
-    return NextResponse.json({ labor: DEFAULT_LABOR, collections: DEFAULT_COLLECTIONS })
+    return NextResponse.json({
+      rateMode: 'auto',
+      manualUsdKuru: live.rate || 45,
+      liveUsdKuru: live.rate,
+      liveSource: live.source,
+      labor: DEFAULT_LABOR,
+      collections: DEFAULT_COLLECTIONS,
+    })
   }
 }
 
