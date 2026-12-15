@@ -144,6 +144,7 @@ model Customer {
   wallet_balance    Float    @default(0)        // Influencer/Öğrenci komisyon birikim cüzdanı
   earned_samples    Int      @default(0)        // B2B Satıcılarının hak ettiği tester (eşantiyon) kotası
   is_dealer         Boolean  @default(false)    // Admin panelinden verilen bayi statüsü — bayi fiyatlarını görür/öder
+  dealer_tier       String?  @default("tier3_sales_point") // "tier1_store" | "tier2_digital" | "tier3_sales_point"
 
   coupons           Coupon[] // Kullanıcının Kupon Kasası
   couponUsages      CouponUsage[]

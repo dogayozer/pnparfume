@@ -38,7 +38,7 @@ const BLEND_SAMPLE_SKU = /^MIX-[A-Z0-9]+-10ML$/
 const BLEND_SKU = /^MIX-[A-Z0-9]+$/
 const SCENT_ENTRY = /^PN (.+) \(%(\d+)\)$/
 
-export async function priceCart(cart: any[], isDealer: boolean): Promise<{ lines: PricedLine[] } | { error: CartPricingError }> {
+export async function priceCart(cart: any[], isDealer: boolean, dealerTier?: string | null): Promise<{ lines: PricedLine[] } | { error: CartPricingError }> {
   if (!Array.isArray(cart) || cart.length === 0) return { error: { code: 'EMPTY_CART' } }
 
   // Fiyatı gereken tüm ürün SKU'larını tek sorguda çek.
@@ -66,7 +66,7 @@ export async function priceCart(cart: any[], isDealer: boolean): Promise<{ lines
         marketplaceListings: { where: { platform: 'trendyol' }, select: { price: true } }
       }
     }),
-    isDealer ? getDealerDiscountPercent() : Promise.resolve(0)
+    isDealer ? getDealerDiscountPercent(dealerTier) : Promise.resolve(0)
   ])
   const bySku = new Map(products.map(p => [p.sku, p]))
   const available = (sku: string) => {

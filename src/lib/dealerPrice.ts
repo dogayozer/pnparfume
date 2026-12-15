@@ -2,6 +2,22 @@
 // admin paneli (önizleme) aynı formülü kullansın diye ayrı dosyada.
 // Elle girilmiş bayi fiyatı varsa o, yoksa güncel satış fiyatından iskonto;
 // sonuç hiçbir zaman ürün maliyetinin (base_cost) altına inmez.
+
+export type DealerTierKey = 'tier1_store' | 'tier2_digital' | 'tier3_sales_point'
+
+export const DEFAULT_DEALER_TIER: DealerTierKey = 'tier3_sales_point'
+
+export const DEALER_TIER_META: Record<DealerTierKey, { label: string; shortLabel: string; defaultDiscount: number; ruleKey: string }> = {
+  tier1_store: { label: '1. Sınıf Mağaza', shortLabel: '1. Sınıf Mağaza', defaultDiscount: 50, ruleKey: 'DEALER_DISCOUNT_TIER1' },
+  tier2_digital: { label: '2. Sınıf Dijital Bayi', shortLabel: '2. Sınıf Dijital Bayi', defaultDiscount: 45, ruleKey: 'DEALER_DISCOUNT_TIER2' },
+  tier3_sales_point: { label: '3. Sınıf Satış Noktası', shortLabel: '3. Sınıf Satış Noktası', defaultDiscount: 40, ruleKey: 'DEALER_DISCOUNT_TIER3' },
+}
+
+export function normalizeDealerTier(tier?: string | null): DealerTierKey {
+  if (tier === 'tier1_store' || tier === 'tier2_digital' || tier === 'tier3_sales_point') return tier
+  return DEFAULT_DEALER_TIER
+}
+
 export function computeDealerPrice(retailPrice: number, override: number | null | undefined, baseCost: number, discountPercent: number): number {
   const raw = override && override > 0 ? override : Math.round(retailPrice * (1 - discountPercent / 100))
   return Math.max(raw, Math.ceil(baseCost))

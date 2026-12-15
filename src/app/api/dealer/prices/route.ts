@@ -10,11 +10,11 @@ export async function GET(req: Request) {
   const auth = requireCustomer(req)
   if (!auth) return NextResponse.json({ error: 'Yetkisiz' }, { status: 401 })
 
-  const customer = await prisma.customer.findUnique({ where: { id: auth.id }, select: { is_dealer: true } })
+  const customer = await prisma.customer.findUnique({ where: { id: auth.id }, select: { is_dealer: true, dealer_tier: true } })
   if (!customer?.is_dealer) return NextResponse.json({ error: 'Bayi değil' }, { status: 403 })
 
   const [percent, products] = await Promise.all([
-    getDealerDiscountPercent(),
+    getDealerDiscountPercent(customer.dealer_tier),
     prisma.product.findMany({
       where: { publish_status: { not: 'DRAFT' } },
       select: {

@@ -1,8 +1,37 @@
 import { prisma } from '@/lib/prisma'
+import { DEALER_TIER_META, DealerTierKey, normalizeDealerTier } from '@/lib/dealerPrice'
 
-export const DEFAULT_DEALER_DISCOUNT_PERCENT = 30
+export const DEFAULT_DEALER_DISCOUNT_PERCENT = 40
 
-export async function getDealerDiscountPercent(): Promise<number> {
-  const rule = await prisma.scenarioRule.findUnique({ where: { rule_key: 'DEALER_DISCOUNT_PERCENT' } })
-  return rule && rule.is_active ? rule.rule_value : DEFAULT_DEALER_DISCOUNT_PERCENT
+export async function getAllDealerTierDiscounts(): Promise<Record<DealerTierKey, number>> {
+  const keys = [
+    DEALER_TIER_META.tier1_store.ruleKey,
+    DEALER_TIER_META.tier2_digital.ruleKey,
+    DEALER_TIER_META.tier3_sales_point.ruleKey,
+    'DEALER_DISCOUNT_PERCENT',
+  ]
+  const rules = await prisma.scenarioRule.findMany({ where: { rule_key: { in: keys } } })
+  const byKey = new Map(rules.map(r => [r.rule_key, r]))
+
+  const legacyRule = byKey.get('DEALER_DISCOUNT_PERCENT')
+  const t3Rule = byKey.get(DEALER_TIER_META.tier3_sales_point.ruleKey)
+  const t2Rule = byKey.get(DEALER_TIER_META.tier2_digital.ruleKey)
+  const t1Rule = byKey.get(DEALER_TIER_META.tier1_store.ruleKey)
+
+  return {
+    tier1_store: t1Rule && t1Rule.is_active ? t1Rule.rule_value : DEALER_TIER_META.tier1_store.defaultDiscount,
+    tier2_digital: t2Rule && t2Rule.is_active ? t2Rule.rule_value : DEALER_TIER_META.tier2_digital.defaultDiscount,
+    tier3_sales_point:
+      t3Rule && t3Rule.is_active
+        ? t3Rule.rule_value
+        : legacyRule && legacyRule.is_active
+          ? legacyRule.rule_value
+          : DEALER_TIER_META.tier3_sales_point.defaultDiscount,
+  }
+}
+
+export async function getDealerDiscountPercent(tier?: string | null): Promise<number> {
+  const key = normalizeDealerTier(tier)
+  const all = await getAllDealerTierDiscounts()
+  return all[key]
 }

@@ -50,11 +50,11 @@ export async function POST(req: Request) {
 
     const auth = requireCustomer(req)
     const authCustomer = auth
-      ? await prisma.customer.findUnique({ where: { id: auth.id }, select: { id: true, is_dealer: true } })
+      ? await prisma.customer.findUnique({ where: { id: auth.id }, select: { id: true, is_dealer: true, dealer_tier: true } })
       : null
     const isDealer = !!authCustomer?.is_dealer
 
-    const priced = await priceCart(body.cart, isDealer)
+    const priced = await priceCart(body.cart, isDealer, authCustomer?.dealer_tier)
     if ('error' in priced) {
       if (priced.error.code === 'EMPTY_CART') {
         return NextResponse.json({ error: 'Your cart is empty.' }, { status: 400 })

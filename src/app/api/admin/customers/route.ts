@@ -54,7 +54,7 @@ export async function PUT(req: Request) {
     if (!admin) return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
 
     const body = await req.json()
-    const { customerId, partner_type, wallet_balance, earned_samples, phone, name, address, profession, is_dealer } = body
+    const { customerId, partner_type, wallet_balance, earned_samples, phone, name, address, profession, is_dealer, dealer_tier } = body
 
     if (!customerId) {
       return NextResponse.json({ error: 'Müşteri ID gereklidir' }, { status: 400 })
@@ -68,7 +68,18 @@ export async function PUT(req: Request) {
     if (name !== undefined) updateData.name = name
     if (address !== undefined) updateData.address = address
     if (profession !== undefined) updateData.profession = profession
-    if (is_dealer !== undefined) updateData.is_dealer = is_dealer === true
+    if (is_dealer !== undefined) {
+      updateData.is_dealer = is_dealer === true
+      if (is_dealer === true && dealer_tier === undefined) {
+        const current = await prisma.customer.findUnique({ where: { id: customerId }, select: { dealer_tier: true } })
+        if (!current?.dealer_tier) updateData.dealer_tier = 'tier3_sales_point'
+      }
+    }
+    if (dealer_tier !== undefined) {
+      updateData.dealer_tier = ['tier1_store', 'tier2_digital', 'tier3_sales_point'].includes(dealer_tier)
+        ? dealer_tier
+        : 'tier3_sales_point'
+    }
 
     const updated = await prisma.customer.update({
       where: { id: customerId },

@@ -73,6 +73,7 @@ type Customer = {
   referredByCode?: string | null
   partner_type: string
   is_dealer?: boolean
+  dealer_tier?: string | null
   wallet_balance: number
   earned_samples: number
   lastLogin?: string | null
@@ -1127,20 +1128,39 @@ export default function AdminDashboard() {
   const handleToggleDealer = async (c: Customer) => {
     const next = !c.is_dealer
     if (!confirm(next
-      ? `${c.name || c.email} hesabına bayi statüsü verilsin mi? Giriş yaptığında bayi fiyatlarını görecek.`
+      ? `${c.name || c.email} hesabına 3. Sınıf Satış Noktası (%40 iskonto) bayi statüsü verilsin mi?`
       : `${c.name || c.email} hesabının bayi statüsü kaldırılsın mı?`)) return
+    setSavingId(`dealer_${c.id}`)
+    try {
+      const nextTier = next ? (c.dealer_tier || 'tier3_sales_point') : c.dealer_tier
+      const res = await adminFetch('/api/admin/customers', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ customerId: c.id, is_dealer: next, ...(next ? { dealer_tier: nextTier } : {}) })
+      })
+      if (!res.ok) throw new Error()
+      setCustomers(prev => prev.map(x => x.id === c.id ? { ...x, is_dealer: next, dealer_tier: nextTier } : x))
+      showMsg('success', next ? 'Bayi statüsü verildi (3. Sınıf Satış Noktası).' : 'Bayi statüsü kaldırıldı.')
+    } catch {
+      showMsg('error', 'Bayi statüsü güncellenemedi.')
+    } finally {
+      setSavingId(null)
+    }
+  }
+
+  const handleChangeDealerTier = async (c: Customer, tier: string) => {
     setSavingId(`dealer_${c.id}`)
     try {
       const res = await adminFetch('/api/admin/customers', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ customerId: c.id, is_dealer: next })
+        body: JSON.stringify({ customerId: c.id, is_dealer: true, dealer_tier: tier })
       })
       if (!res.ok) throw new Error()
-      setCustomers(prev => prev.map(x => x.id === c.id ? { ...x, is_dealer: next } : x))
-      showMsg('success', next ? 'Bayi statüsü verildi.' : 'Bayi statüsü kaldırıldı.')
+      setCustomers(prev => prev.map(x => x.id === c.id ? { ...x, is_dealer: true, dealer_tier: tier } : x))
+      showMsg('success', 'Bayi sınıfı güncellendi.')
     } catch {
-      showMsg('error', 'Bayi statüsü güncellenemedi.')
+      showMsg('error', 'Bayi sınıfı güncellenemedi.')
     } finally {
       setSavingId(null)
     }
@@ -2550,14 +2570,28 @@ export default function AdminDashboard() {
                                   </td>
 
                                   <td className="px-6 py-4 text-center">
-                                    <input
-                                      type="checkbox"
-                                      checked={!!c.is_dealer}
-                                      disabled={savingId === `dealer_${c.id}`}
-                                      onChange={() => handleToggleDealer(c)}
-                                      title={c.is_dealer ? 'Bayi statüsünü kaldır' : 'Bayi statüsü ver'}
-                                      className="w-4 h-4 accent-indigo-600 cursor-pointer disabled:opacity-40"
-                                    />
+                                    <div className="flex flex-col items-center gap-1">
+                                      <input
+                                        type="checkbox"
+                                        checked={!!c.is_dealer}
+                                        disabled={savingId === `dealer_${c.id}`}
+                                        onChange={() => handleToggleDealer(c)}
+                                        title={c.is_dealer ? 'Bayi statüsünü kaldır' : 'Bayi statüsü ver (3. Sınıf)'}
+                                        className="w-4 h-4 accent-indigo-600 cursor-pointer disabled:opacity-40"
+                                      />
+                                      {c.is_dealer && (
+                                        <select
+                                          value={c.dealer_tier || 'tier3_sales_point'}
+                                          disabled={savingId === `dealer_${c.id}`}
+                                          onChange={e => handleChangeDealerTier(c, e.target.value)}
+                                          className="text-[10px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-md px-1.5 py-0.5 cursor-pointer"
+                                        >
+                                          <option value="tier1_store">1. Sınıf Mağaza</option>
+                                          <option value="tier2_digital">2. Sınıf Dijital</option>
+                                          <option value="tier3_sales_point">3. Sınıf Satış N.</option>
+                                        </select>
+                                      )}
+                                    </div>
                                   </td>
 
                                   <td className="px-6 py-4 text-xs text-gray-600">
