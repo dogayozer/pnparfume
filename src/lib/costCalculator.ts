@@ -36,6 +36,8 @@ export type CostCollection = {
   komisyonOrani: number
   kdvOrani: number
   otvOrani: number
+  costKdvOrani?: number
+  costOtvOrani?: number
   kargoGideri: number
   items: CostCustomItem[]
   channels?: MarketingChannel[]

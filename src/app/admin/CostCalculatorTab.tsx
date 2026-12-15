@@ -977,10 +977,64 @@ export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch:
                   ))}
 
                   <div className="grid grid-cols-12 gap-2 items-center bg-gray-900 text-white rounded-xl px-3 py-3 mt-2">
-                    <div className="col-span-8 font-bold text-xs uppercase">Toplam Üretim Maliyeti ({active.name})</div>
+                    <div className="col-span-8 font-bold text-xs uppercase">
+                      Toplam Üretim Maliyeti ({active.name}) <span className="normal-case font-normal text-gray-300">(KDV Dahil Değildir)</span>
+                    </div>
                     <div className="col-span-2 text-right font-mono text-xs">{fmtUSD(calc.totalCostUSD)}</div>
                     <div className="col-span-2 text-right font-mono font-bold text-sm">{fmtTL(calc.totalCostTL)}</div>
                   </div>
+
+                  {(() => {
+                    const costKdvRate = active.costKdvOrani ?? 20
+                    const costOtvRate = active.costOtvOrani ?? 5
+                    const kdvUSD = calc.totalCostUSD * (costKdvRate / 100)
+                    const kdvTL = calc.totalCostTL * (costKdvRate / 100)
+                    const otvUSD = calc.totalCostUSD * (costOtvRate / 100)
+                    const otvTL = calc.totalCostTL * (costOtvRate / 100)
+                    const grandUSD = calc.totalCostUSD + kdvUSD + otvUSD
+                    const grandTL = calc.totalCostTL + kdvTL + otvTL
+                    return (
+                      <>
+                        <div className="grid grid-cols-12 gap-2 items-center bg-amber-50/70 border border-amber-200 rounded-xl px-2.5 py-1.5">
+                          <div className="col-span-4 font-bold text-gray-800">KDV</div>
+                          <div className="col-span-4 flex items-center gap-1 justify-end">
+                            <span className="text-[11px] font-bold text-gray-500">%</span>
+                            <input
+                              type="number"
+                              step="any"
+                              value={costKdvRate}
+                              onChange={(e) => updateActive({ costKdvOrani: parseFloat(e.target.value) || 0 })}
+                              className="w-20 bg-white border border-amber-200 rounded px-2 py-1 text-right font-semibold"
+                            />
+                          </div>
+                          <div className="col-span-2 text-right font-mono text-gray-600">{fmtUSD(kdvUSD)}</div>
+                          <div className="col-span-2 text-right font-mono font-semibold text-gray-900">{fmtTL(kdvTL)}</div>
+                        </div>
+
+                        <div className="grid grid-cols-12 gap-2 items-center bg-amber-50/70 border border-amber-200 rounded-xl px-2.5 py-1.5">
+                          <div className="col-span-4 font-bold text-gray-800">ÖTV</div>
+                          <div className="col-span-4 flex items-center gap-1 justify-end">
+                            <span className="text-[11px] font-bold text-gray-500">%</span>
+                            <input
+                              type="number"
+                              step="any"
+                              value={costOtvRate}
+                              onChange={(e) => updateActive({ costOtvOrani: parseFloat(e.target.value) || 0 })}
+                              className="w-20 bg-white border border-amber-200 rounded px-2 py-1 text-right font-semibold"
+                            />
+                          </div>
+                          <div className="col-span-2 text-right font-mono text-gray-600">{fmtUSD(otvUSD)}</div>
+                          <div className="col-span-2 text-right font-mono font-semibold text-gray-900">{fmtTL(otvTL)}</div>
+                        </div>
+
+                        <div className="grid grid-cols-12 gap-2 items-center bg-indigo-950 text-white rounded-xl px-3 py-3">
+                          <div className="col-span-8 font-bold text-xs uppercase">Maliyet + KDV + ÖTV Toplam Tutar</div>
+                          <div className="col-span-2 text-right font-mono text-xs">{fmtUSD(grandUSD)}</div>
+                          <div className="col-span-2 text-right font-mono font-bold text-sm">{fmtTL(grandTL)}</div>
+                        </div>
+                      </>
+                    )
+                  })()}
                 </div>
               </div>
 
