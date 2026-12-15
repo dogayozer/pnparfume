@@ -986,7 +986,7 @@ export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch:
 
                   {(() => {
                     const costKdvRate = active.costKdvOrani ?? 20
-                    const costOtvRate = active.costOtvOrani ?? 5
+                    const costOtvRate = active.costOtvOrani ?? 20
                     const kdvUSD = calc.totalCostUSD * (costKdvRate / 100)
                     const kdvTL = calc.totalCostTL * (costKdvRate / 100)
                     const otvUSD = calc.totalCostUSD * (costOtvRate / 100)
