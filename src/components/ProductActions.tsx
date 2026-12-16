@@ -97,9 +97,15 @@ export default function ProductActions({ sku, name, price, trendyolUrl, isOutOfS
   return (
     <>
       {dealerPrice != null && (
-        <div className="mb-4 flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border border-accent-gold/40 bg-accent-gold/10">
-          <span className="text-xs font-bold uppercase tracking-widest text-accent-gold">{t('Bayi Fiyatınız', 'Your Dealer Price', 'سعر الوكيل الخاص بك')}</span>
-          <span className="text-2xl font-light text-foreground">{money(dealerPrice)}</span>
+        <div className="mb-4 flex flex-col gap-1.5 px-4 py-3 rounded-2xl border border-accent-gold/40 bg-accent-gold/10">
+          <div className="flex items-center justify-between text-xs text-foreground/60">
+            <span>{t('Ürün Fiyatı', 'Product Price', 'سعر المنتج')}</span>
+            <span className="line-through font-medium">{money(price)}</span>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs font-bold uppercase tracking-widest text-accent-gold">{t('Size Özel Fiyat', 'Special Price for You', 'سعر خاص لك')}</span>
+            <span className="text-2xl font-light text-foreground">{money(dealerPrice)}</span>
+          </div>
         </div>
       )}
       <div className="flex flex-col sm:flex-row gap-4 relative mb-4">

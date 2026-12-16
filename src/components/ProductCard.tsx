@@ -123,7 +123,20 @@ export default function ProductCard({ product }: { product: ProductProps }) {
           </p>
           
           <div className="mt-auto pt-3 md:pt-4 flex flex-col gap-2 md:gap-3">
-            {shownPrice && shownPrice > 0 ? (
+            {dealerPrice != null && product.price > 0 ? (
+              <div className="flex flex-col gap-1">
+                <div className="flex items-baseline justify-between text-xs text-foreground/60">
+                  <span>{t('Ürün Fiyatı', 'Product Price', 'سعر المنتج')}</span>
+                  <span className="line-through font-medium">{money(product.price)}</span>
+                </div>
+                <div className="flex items-baseline justify-between rounded-lg bg-accent-gold/10 border border-accent-gold/30 px-2.5 py-1.5">
+                  <span className="text-[10px] md:text-[11px] font-bold text-accent-gold uppercase tracking-wider">
+                    {t('Size Özel Fiyat', 'Special Price', 'سعر خاص لك')}
+                  </span>
+                  <span className="text-base md:text-lg font-bold text-foreground">{money(dealerPrice)}</span>
+                </div>
+              </div>
+            ) : shownPrice && shownPrice > 0 ? (
               <span className="flex items-baseline gap-2">
                 <span className="text-base md:text-lg font-bold text-foreground">{money(shownPrice)}</span>
                 {hasDiscount && (
