@@ -1998,10 +1998,16 @@ export default function ProfilePage() {
                             <div className="md:col-span-1 flex justify-end">
                               <button
                                 type="button"
-                                disabled={bulkRows.length === 1}
-                                onClick={() => setBulkRows(prev => prev.filter(x => x.id !== row.id))}
+                                disabled={bulkRows.length === 1 && !row.sku}
+                                onClick={() => {
+                                  if (bulkRows.length === 1) {
+                                    setBulkRows([{ ...row, sku: '', qty: 1 }])
+                                  } else {
+                                    setBulkRows(prev => prev.filter(x => x.id !== row.id))
+                                  }
+                                }}
                                 className="p-2 rounded-lg text-foreground/40 hover:text-rose-500 disabled:opacity-20"
-                                title={t("Satırı Sil", "Remove Row", "حذف السطر")}
+                                title={t("Satırı Sil / Temizle", "Remove / Clear Row", "حذف / مسح السطر")}
                               >
                                 <Trash2 size={15} />
                               </button>
