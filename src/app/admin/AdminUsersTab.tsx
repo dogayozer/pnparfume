@@ -36,7 +36,7 @@ export default function AdminUsersTab({
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
   const [isSuperAdmin, setIsSuperAdmin] = useState(false)
-  const [selectedTabs, setSelectedTabs] = useState<string[]>(['orders', 'trendyol'])
+  const [selectedTabs, setSelectedTabs] = useState<string[]>(() => ADMIN_TABS.map((t) => t.key))
 
   // Düzenleme modalı
   const [editing, setEditing] = useState<AdminAccount | null>(null)
@@ -89,7 +89,7 @@ export default function AdminUsersTab({
       setName('')
       setPassword('')
       setIsSuperAdmin(false)
-      setSelectedTabs(['orders', 'trendyol'])
+      setSelectedTabs(ADMIN_TABS.map((t) => t.key))
       showMsg('success', `${json.user.username} kullanıcısı oluşturuldu.`)
     } catch {
       showMsg('error', 'Bağlantı hatası oluştu')
