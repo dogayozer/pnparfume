@@ -384,17 +384,35 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
     setNewDeposit({ customerId: '', type: 'deposit_in', amountTL: '', status: 'active', description: '' })
   }
 
+  const collectionCostList = useMemo(() => {
+    if (!costLabor || costCollections.length === 0) return []
+    return costCollections.map(col => {
+      const calc = computeCollection(col, costLabor)
+      const kdvRate = col.costKdvOrani ?? 20
+      const costExclVatTL = calc.totalCostTL
+      const kdvTL = costExclVatTL * (kdvRate / 100)
+      const costInclVatTL = costExclVatTL + kdvTL
+      return { col, costExclVatTL, kdvRate, kdvTL, costInclVatTL }
+    })
+  }, [costCollections, costLabor])
+
   const selectedCollectionCost = useMemo(() => {
-    if (!costLabor || costCollections.length === 0) return null
-    const col = costCollections.find(c => c.id === selectedCollectionId) || costCollections[0]
-    if (!col) return null
-    const calc = computeCollection(col, costLabor)
-    const kdvRate = col.costKdvOrani ?? 20
-    const costExclVatTL = calc.totalCostTL
-    const kdvTL = costExclVatTL * (kdvRate / 100)
-    const costInclVatTL = costExclVatTL + kdvTL
-    return { col, costExclVatTL, kdvRate, kdvTL, costInclVatTL }
-  }, [costCollections, costLabor, selectedCollectionId])
+    if (collectionCostList.length === 0) return null
+    return collectionCostList.find(x => x.col.id === selectedCollectionId) || collectionCostList[0]
+  }, [collectionCostList, selectedCollectionId])
+
+  const matchCollectionForSku = (sku: string) => {
+    if (collectionCostList.length === 0) return null
+    const findBy = (id: string, namePart: string) =>
+      collectionCostList.find(x => x.col.id === id) ||
+      collectionCostList.find(x => x.col.name.toUpperCase().includes(namePart))
+    if (/^Pien LUX/i.test(sku)) return findBy('nis100', 'NİŞ') || findBy('nis100', 'LUX')
+    if (/^Pien Intense/i.test(sku)) return findBy('intens', 'INTENS')
+    if (/^Pien /i.test(sku)) return findBy('pien', 'PİEN') || findBy('pien', 'PIEN')
+    if (/^CS-/i.test(sku)) return findBy('creative', 'CREAT')
+    if (/^[MW][ 0-9]/i.test(sku)) return findBy('pn', 'PN')
+    return null
+  }
 
   const dealerCustomers = customers.filter(c => c.is_dealer)
   const nonDealerMatches = dealerSearch.trim()
@@ -1225,21 +1243,24 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
                 const margin = retail > 0 ? Math.round((1 - effective / retail) * 100) : 0
                 const baseExcl = Number(p.base_cost || 0)
                 const baseInclVat = Math.round(baseExcl * 1.2)
+                const matchedCol = matchCollectionForSku(p.sku)
                 return (
                   <tr key={p.sku} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/50">
                     <td className="px-3 py-2 font-mono font-bold text-gray-800">{p.sku}</td>
                     <td className="px-3 py-2 text-gray-600 truncate max-w-[220px]">{p.seo_name || p.original_name}</td>
                     <td className="px-3 py-2 text-right text-gray-700">{retail} TL</td>
                     <td className="px-3 py-2 text-right">
-                      {baseExcl > 0 ? (
+                      {matchedCol ? (
+                        <div>
+                          <span className="font-semibold text-amber-800">{Math.round(matchedCol.costInclVatTL)} TL</span>
+                          <span className="block text-[10px] text-gray-400">
+                            {matchedCol.col.name} ({Math.round(matchedCol.costExclVatTL)} TL + %{matchedCol.kdvRate} KDV)
+                          </span>
+                        </div>
+                      ) : baseExcl > 0 ? (
                         <div>
                           <span className="font-semibold text-amber-800">{baseInclVat} TL</span>
                           <span className="block text-[10px] text-gray-400">{baseExcl} TL + %20 KDV</span>
-                        </div>
-                      ) : selectedCollectionCost ? (
-                        <div>
-                          <span className="font-semibold text-amber-800">~{Math.round(selectedCollectionCost.costInclVatTL)} TL</span>
-                          <span className="block text-[10px] text-gray-400">{selectedCollectionCost.col.name} ref.</span>
                         </div>
                       ) : (
                         <span className="text-gray-400">-</span>
