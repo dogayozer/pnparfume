@@ -26,6 +26,10 @@ export default function ProfilePage() {
   ])
   const [listQtyMap, setListQtyMap] = useState<Record<string, number>>({})
   const [addedToListSku, setAddedToListSku] = useState<string | null>(null)
+  const [savedBulkLists, setSavedBulkLists] = useState<{ id: string; name: string; savedAt: string; rows: any[]; totalQty: number; totalAmount: number }[]>([])
+  const [bulkListName, setBulkListName] = useState('')
+  const [savingBulkList, setSavingBulkList] = useState(false)
+  const [bulkSaveMsg, setBulkSaveMsg] = useState<string | null>(null)
 
   const detectCollectionForSku = (sku: string): 'pn' | 'pien' | 'intense' | 'creative' | 'luxury' => {
     if (/^Pien LUX/i.test(sku)) return 'luxury'
@@ -460,10 +464,16 @@ export default function ProfilePage() {
                   <button 
                     onClick={async () => {
                       setActiveTab('toplu-siparis')
+                      const token = localStorage.getItem('pn_session')
+                      if (token && savedBulkLists.length === 0) {
+                        fetch('/api/dealer/saved-lists', { headers: { Authorization: `Bearer ${token}` } })
+                          .then(r => (r.ok ? r.json() : []))
+                          .then(list => { if (Array.isArray(list)) setSavedBulkLists(list) })
+                          .catch(() => {})
+                      }
                       if (dealerProductList.length === 0 && !productListLoading) {
                         setProductListLoading(true)
                         try {
-                          const token = localStorage.getItem('pn_session')
                           const res = await fetch('/api/dealer/product-list', {
                             headers: { Authorization: `Bearer ${token}` },
                           })
@@ -1900,11 +1910,16 @@ export default function ProfilePage() {
 
               return (
                 <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                  <div>
-                    <h2 className="text-2xl font-light mb-2 text-foreground">{t("Toplu Sipariş Girişi", "Quick Bulk Order", "إدخال الطلب بالجملة")}</h2>
-                    <p className="text-foreground/60 text-sm font-light">
-                      {t("Koleksiyon, ürün kodu ve adet seçerek hızlıca toplu sipariş oluşturun. Yeni satır eklendiğinde üstteki koleksiyon otomatik seçilir.", "Select collection, SKU and quantity for fast bulk ordering. New rows automatically inherit the collection above.", "اختر المجموعة والرمز والكمية للطلب السريع بالجملة.")}
-                    </p>
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h2 className="text-2xl font-light mb-2 text-foreground">{t("Toplu Sipariş Girişi", "Quick Bulk Order", "إدخال الطلب بالجملة")}</h2>
+                      <p className="text-foreground/60 text-sm font-light">
+                        {t("Koleksiyon, ürün kodu ve adet seçerek hızlıca toplu sipariş oluşturun. Yeni satır eklendiğinde üstteki koleksiyon otomatik seçilir.", "Select collection, SKU and quantity for fast bulk ordering. New rows automatically inherit the collection above.", "اختر المجموعة والرمز والكمية للطلب السريع بالجملة.")}
+                      </p>
+                    </div>
+                    <span className="px-3.5 py-1.5 rounded-full bg-foreground/5 border border-foreground/10 text-xs font-medium text-foreground/70 shrink-0">
+                      {new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                    </span>
                   </div>
 
                   <div className="bg-background border border-foreground/10 rounded-3xl p-6 space-y-4">
@@ -2029,26 +2044,138 @@ export default function ProfilePage() {
                         </div>
                       </div>
 
-                      <button
-                        type="button"
-                        disabled={validRows.length === 0}
-                        onClick={() => {
-                          for (const r of validRows) {
-                            addToCart({
-                              sku: r.prod.sku,
-                              name: r.prod.seoName || r.prod.sku,
-                              price: r.prod.retailPrice || r.unitPrice,
-                              quantity: r.qty,
-                            })
-                          }
-                          window.location.href = '/sepet'
-                        }}
-                        className="px-7 py-3.5 rounded-full bg-accent-gold text-background text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-opacity disabled:opacity-40 inline-flex items-center justify-center gap-2"
-                      >
-                        <ShoppingCart size={16} /> {t("Sepete Ekle & Ödemeye Geç", "Add All to Cart & Checkout", "أضف للسلة وتابع الدفع")}
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <input
+                          type="text"
+                          value={bulkListName}
+                          onChange={e => setBulkListName(e.target.value)}
+                          placeholder={t("Liste adı (opsiyonel)...", "List name (optional)...", "اسم القائمة (اختياري)...")}
+                          className="bg-foreground/5 border border-foreground/15 rounded-full px-4 py-3 text-xs text-foreground focus:outline-none focus:border-accent-gold"
+                        />
+                        <button
+                          type="button"
+                          disabled={validRows.length === 0 || savingBulkList}
+                          onClick={async () => {
+                            setBulkSaveMsg(null)
+                            setSavingBulkList(true)
+                            try {
+                              const now = new Date()
+                              const defaultTitle = `Sipariş Listem (${now.toLocaleDateString('tr-TR')})`
+                              const newEntry = {
+                                id: 'sbl_' + Date.now(),
+                                name: bulkListName.trim() || defaultTitle,
+                                savedAt: now.toISOString(),
+                                rows: validRows.map(r => ({ collection: r.collection, sku: r.sku, qty: r.qty })),
+                                totalQty,
+                                totalAmount: grandTotal,
+                              }
+                              const nextLists = [newEntry, ...savedBulkLists]
+                              const token = localStorage.getItem('pn_session')
+                              const res = await fetch('/api/dealer/saved-lists', {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                                body: JSON.stringify({ lists: nextLists }),
+                              })
+                              if (!res.ok) throw new Error()
+                              setSavedBulkLists(nextLists)
+                              setBulkListName('')
+                              setBulkSaveMsg(t('Liste kaydedildi.', 'List saved.', 'تم حفظ القائمة.'))
+                            } catch {
+                              setBulkSaveMsg(t('Liste kaydedilemedi.', 'Could not save list.', 'تعذر حفظ القائمة.'))
+                            } finally {
+                              setSavingBulkList(false)
+                            }
+                          }}
+                          className="px-5 py-3.5 rounded-full border border-accent-gold/50 text-accent-gold text-xs font-semibold uppercase tracking-wider hover:bg-accent-gold/10 transition-colors disabled:opacity-40"
+                        >
+                          {savingBulkList ? '...' : t("Listeyi Kaydet", "Save List", "حفظ القائمة")}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={validRows.length === 0}
+                          onClick={() => {
+                            for (const r of validRows) {
+                              addToCart({
+                                sku: r.prod.sku,
+                                name: r.prod.seoName || r.prod.sku,
+                                price: r.prod.retailPrice || r.unitPrice,
+                                quantity: r.qty,
+                              })
+                            }
+                            window.location.href = '/sepet'
+                          }}
+                          className="px-7 py-3.5 rounded-full bg-accent-gold text-background text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-opacity disabled:opacity-40 inline-flex items-center justify-center gap-2"
+                        >
+                          <ShoppingCart size={16} /> {t("Sepete Ekle & Ödemeye Geç", "Add All to Cart & Checkout", "أضف للسلة وتابع الدفع")}
+                        </button>
+                      </div>
                     </div>
+
+                    {bulkSaveMsg && (
+                      <div className="text-xs text-emerald-500 font-medium">{bulkSaveMsg}</div>
+                    )}
                   </div>
+
+                  {/* Kayıtlı Sipariş Listelerim */}
+                  {savedBulkLists.length > 0 && (
+                    <div className="bg-background border border-foreground/10 rounded-3xl p-6 space-y-3">
+                      <h3 className="text-base font-medium text-foreground">{t("Kayıtlı Sipariş Listelerim", "My Saved Order Lists", "قوائم الطلب المحفوظة")} ({savedBulkLists.length})</h3>
+                      <div className="space-y-2.5">
+                        {savedBulkLists.map(sl => (
+                          <div key={sl.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border border-foreground/10 bg-foreground/[0.02]">
+                            <div className="space-y-1">
+                              <div className="font-medium text-sm text-foreground">{sl.name}</div>
+                              <div className="text-[11px] text-foreground/55 flex flex-wrap items-center gap-2">
+                                <span>
+                                  {new Date(sl.savedAt).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })}{' '}
+                                  {new Date(sl.savedAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
+                                </span>
+                                <span>·</span>
+                                <span>{sl.rows.length} {t("kalem", "items", "أصناف")} ({sl.totalQty} {t("adet", "pcs", "قطعة")})</span>
+                                <span>·</span>
+                                <strong className="text-accent-gold">{Number(sl.totalAmount || 0).toLocaleString('tr-TR')} TL</strong>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setBulkRows(
+                                    sl.rows.map((r: any, idx: number) => ({
+                                      id: 'br_load_' + Date.now() + '_' + idx,
+                                      collection: r.collection || 'pn',
+                                      sku: r.sku || '',
+                                      qty: Number(r.qty) || 1,
+                                    }))
+                                  )
+                                }}
+                                className="px-3.5 py-1.5 rounded-xl bg-accent-gold/15 border border-accent-gold/30 text-accent-gold text-xs font-semibold hover:bg-accent-gold/25"
+                              >
+                                {t("Listeyi Yükle", "Load List", "تحميل القائمة")}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  const nextLists = savedBulkLists.filter(x => x.id !== sl.id)
+                                  setSavedBulkLists(nextLists)
+                                  const token = localStorage.getItem('pn_session')
+                                  await fetch('/api/dealer/saved-lists', {
+                                    method: 'PUT',
+                                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                                    body: JSON.stringify({ lists: nextLists }),
+                                  }).catch(() => {})
+                                }}
+                                className="p-1.5 rounded-lg text-foreground/40 hover:text-rose-500"
+                                title={t("Sil", "Delete", "حذف")}
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )
             })()}
