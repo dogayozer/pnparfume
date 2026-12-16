@@ -299,7 +299,7 @@ export default function DiscoverySetPage() {
             <textarea
               value={customNote}
               onChange={e => setCustomNote(e.target.value)}
-              placeholder={t("Örn: 2 tane ofis için ferah koku, 1 tane odunsu gece kokusu, diğerleri Tom Ford tarzı olsun...", "e.g. 2 fresh scents for the office, 1 woody night scent, the rest in a bold luxury style...", "مثال: عطران منعشان للمكتب، وعطر خشبي واحد للسهرة، والباقي بأسلوب فاخر جريء...", "P.sh. 2 aroma të freskëta për zyrë, 1 aromë drusore për mbrëmje, të tjerat me karakter të fortë...")}
+              placeholder={t("Örn: 2 tane ofis için ferah koku, 1 tane odunsu gece kokusu, diğerleri iddialı, lüks bir tarzda olsun...", "e.g. 2 fresh scents for the office, 1 woody night scent, the rest in a bold luxury style...", "مثال: عطران منعشان للمكتب، وعطر خشبي واحد للسهرة، والباقي بأسلوب فاخر جريء...", "P.sh. 2 aroma të freskëta për zyrë, 1 aromë drusore për mbrëmje, të tjerat me karakter të fortë...")}
               className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm text-zinc-200 focus:outline-none focus:border-amber-500 h-20 resize-none"
             />
             
