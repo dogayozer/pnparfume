@@ -2,6 +2,24 @@ import { prisma } from '@/lib/prisma'
 import { DEALER_TIER_META, DealerTierKey, normalizeDealerTier } from '@/lib/dealerPrice'
 
 export const DEFAULT_DEALER_DISCOUNT_PERCENT = 40
+export const DEFAULT_DEALER_FREE_SHIPPING_MIN_QTY = 10
+export const DEFAULT_DEALER_FREE_SHIPPING_MIN_AMOUNT = 4000
+
+export async function getDealerShippingRules(): Promise<{ minQty: number; minAmount: number; shippingCost: number }> {
+  const rules = await prisma.scenarioRule.findMany({
+    where: {
+      rule_key: {
+        in: ['DEALER_FREE_SHIPPING_MIN_QTY', 'DEALER_FREE_SHIPPING_MIN_AMOUNT', 'SHIPPING_COST'],
+      },
+    },
+  })
+  const byKey = new Map(rules.filter(r => r.is_active).map(r => [r.rule_key, r.rule_value]))
+  return {
+    minQty: byKey.get('DEALER_FREE_SHIPPING_MIN_QTY') ?? DEFAULT_DEALER_FREE_SHIPPING_MIN_QTY,
+    minAmount: byKey.get('DEALER_FREE_SHIPPING_MIN_AMOUNT') ?? DEFAULT_DEALER_FREE_SHIPPING_MIN_AMOUNT,
+    shippingCost: byKey.get('SHIPPING_COST') ?? 120,
+  }
+}
 
 export async function getAllDealerTierDiscounts(): Promise<Record<DealerTierKey, number>> {
   const keys = [

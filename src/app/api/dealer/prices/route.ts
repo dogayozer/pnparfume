@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireCustomer } from '@/lib/customerAuth'
-import { getDealerDiscountPercent } from '@/lib/dealerPricing'
-import { computeDealerPrice } from '@/lib/dealerPrice'
+import { getDealerDiscountPercent, getDealerShippingRules } from '@/lib/dealerPricing'
+import { computeDealerPrice, DEALER_TIER_META, normalizeDealerTier } from '@/lib/dealerPrice'
 
 // Bayi fiyatları sayfa HTML'ine hiç basılmıyor; sadece admin panelinden bayi
 // statüsü verilmiş, geçerli oturum token'ı taşıyan müşteriye bu uçtan dönüyor.
@@ -13,8 +13,10 @@ export async function GET(req: Request) {
   const customer = await prisma.customer.findUnique({ where: { id: auth.id }, select: { is_dealer: true, dealer_tier: true } })
   if (!customer?.is_dealer) return NextResponse.json({ error: 'Bayi değil' }, { status: 403 })
 
-  const [percent, products] = await Promise.all([
-    getDealerDiscountPercent(customer.dealer_tier),
+  const dealerTier = normalizeDealerTier(customer.dealer_tier)
+  const [percent, shippingRules, products] = await Promise.all([
+    getDealerDiscountPercent(dealerTier),
+    getDealerShippingRules(),
     prisma.product.findMany({
       where: { publish_status: { not: 'DRAFT' } },
       select: {
@@ -33,5 +35,13 @@ export async function GET(req: Request) {
     prices[p.sku] = computeDealerPrice(retail, p.dealer_price, p.base_cost, percent)
   }
 
-  return NextResponse.json({ prices, discountPercent: percent }, { headers: { 'Cache-Control': 'private, no-store' } })
+  return NextResponse.json({
+    prices,
+    discountPercent: percent,
+    dealerTier,
+    dealerTierLabel: DEALER_TIER_META[dealerTier].label,
+    freeShippingMinQty: shippingRules.minQty,
+    freeShippingMinAmount: shippingRules.minAmount,
+    shippingCost: shippingRules.shippingCost,
+  }, { headers: { 'Cache-Control': 'private, no-store' } })
 }

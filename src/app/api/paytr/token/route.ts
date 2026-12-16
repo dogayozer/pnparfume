@@ -86,7 +86,8 @@ export async function POST(req: Request) {
     }
 
     const discountApplied = multiItemDiscount + couponDiscount
-    const shippingFee = await computeShippingFee(subtotal - discountApplied, friendOrderValid)
+    const totalQty = lines.reduce((sum, l) => sum + l.quantity, 0)
+    const shippingFee = await computeShippingFee(subtotal - discountApplied, friendOrderValid, { isDealer, totalQty })
     const totalAmount = subtotal - discountApplied + shippingFee
 
     // Tarayıcının gösterdiği tutarla sunucunun hesapladığı tutar farklıysa ödeme

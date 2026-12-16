@@ -162,9 +162,12 @@ export default function CartPage() {
   useEffect(() => {
     if (items.length === 0) return
     setShippingLoading(true)
+    const token = typeof window !== 'undefined' ? localStorage.getItem('pn_session') : null
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+    if (token) headers.Authorization = `Bearer ${token}`
     fetch('/api/shipping-rules', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({ cart: items, discountedSubtotal })
     })
       .then(res => res.json())
@@ -176,7 +179,7 @@ export default function CartPage() {
       .catch(() => {})
       .finally(() => setShippingLoading(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, discountedSubtotal])
+  }, [items, discountedSubtotal, isDealer])
 
   // Kargo Ücreti — kâr marjı bazlı dinamik karar, "Paydaş Ekonomisi" (arkadaş
   // kargosu) her zaman öncelikli olarak ücretsiz yapar.

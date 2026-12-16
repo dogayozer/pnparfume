@@ -2,19 +2,22 @@
 
 import { useState, useEffect } from 'react'
 import { useT } from '@/lib/i18n'
+import { useDealer } from '@/contexts/DealerContext'
 import DealerCatalogCard from '@/components/DealerCatalogCard'
 import Link from 'next/link'
 import { 
   ArrowLeft, Wallet, Gift, Users, Copy, Check, Package, Clock, 
   ShieldCheck, Info, Lock, AlertCircle, Eye, EyeOff, Share2, 
   MessageCircle, TrendingUp, Sparkles, Award, DollarSign, 
-  RefreshCw, Send, CheckCircle2, ChevronRight, ExternalLink, Tag, LogOut
+  RefreshCw, Send, CheckCircle2, ChevronRight, ExternalLink, Tag, LogOut,
+  Truck, FileText
 } from 'lucide-react'
 
 export default function ProfilePage() {
   const t = useT()
+  const { isDealer, dealerTerms } = useDealer()
   const [user, setUser] = useState<any>(null)
-  const [activeTab, setActiveTab] = useState<'ozet' | 'kuponlar' | 'siparisler' | 'b2b' | 'ayarlar'>('ozet')
+  const [activeTab, setActiveTab] = useState<'ozet' | 'kuponlar' | 'siparisler' | 'b2b' | 'calisma' | 'ayarlar'>('ozet')
   const [orderSubTab, setOrderSubTab] = useState<'aktif' | 'gecmis'>('aktif')
   
   // Address Update State
@@ -365,6 +368,14 @@ export default function ProfilePage() {
               >
                 <Gift size={18} /> {t("Ayrıcalık & Kuponlar", "Privileges & Coupons", "المزايا والقسائم")}
               </button>
+              {(isDealer || displayUser?.is_dealer) && (
+                <button 
+                  onClick={() => setActiveTab('calisma')}
+                  className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left text-sm ${activeTab === 'calisma' ? 'bg-accent-gold/15 text-accent-gold font-medium border border-accent-gold/20' : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'}`}
+                >
+                  <FileText size={18} className="text-accent-gold" /> {t("Bayinin Çalışma Koşulları", "Dealer Terms & Conditions", "شروط عمل الوكيل")}
+                </button>
+              )}
               <button 
                 onClick={() => setActiveTab('ayarlar')}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left text-sm ${activeTab === 'ayarlar' ? 'bg-foreground/5 text-foreground font-medium' : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'}`}
@@ -862,6 +873,57 @@ export default function ProfilePage() {
                       {t("Tanımlı kuponunuz bulunmuyor.", "You have no coupons.", "ليس لديك قسائم.")}
                     </div>
                   )}
+                </div>
+              </div>
+            )}
+
+            {/* ==================== BAYI CALISMA KOSULLARI ==================== */}
+            {activeTab === 'calisma' && (isDealer || displayUser?.is_dealer) && (
+              <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <div>
+                  <h2 className="text-2xl font-light mb-2 text-foreground">{t("Bayinin Çalışma Koşulları", "Dealer Terms & Conditions", "شروط عمل الوكيل")}</h2>
+                  <p className="text-foreground/60 text-sm font-light">
+                    {t("Hesabınıza tanımlı güncel iskonto oranınız ve ücretsiz kargo baremleriniz aşağıdadır.", "Your current discount rate and free shipping thresholds are listed below.", "فيما يلي نسبة الخصم الحالية وحدود الشحن المجاني المخصصة لحسابك.")}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="bg-background border border-accent-gold/30 rounded-3xl p-6">
+                    <div className="text-xs font-bold uppercase tracking-widest text-accent-gold mb-2">{t("Bayi Sınıfınız", "Dealer Tier", "فئة الوكيل")}</div>
+                    <div className="text-xl font-medium text-foreground">{dealerTerms?.dealerTierLabel || '3. Sınıf Satış Noktası'}</div>
+                    <p className="text-xs text-foreground/50 mt-2">{t("Admin panelinden tanımlı aktif bayi grubunuz.", "Your active dealer tier.", "فئة الوكيل النشطة لحسابك.")}</p>
+                  </div>
+
+                  <div className="bg-background border border-accent-gold/30 rounded-3xl p-6">
+                    <div className="text-xs font-bold uppercase tracking-widest text-accent-gold mb-2">{t("İskonto Oranınız", "Discount Rate", "نسبة الخصم")}</div>
+                    <div className="text-3xl font-light text-foreground">%{dealerTerms?.discountPercent ?? 40}</div>
+                    <p className="text-xs text-foreground/50 mt-2">{t("Ürün kartlarında \"Size Özel Fiyat\" olarak uygulanır.", "Applied as \"Special Price\" on product pages.", "تُطبق كـ \"سعر خاص لك\" في صفحات المنتجات.")}</p>
+                  </div>
+
+                  <div className="bg-background border border-foreground/10 rounded-3xl p-6">
+                    <div className="text-xs font-bold uppercase tracking-widest text-foreground/60 mb-2 flex items-center gap-1.5">
+                      <Truck size={14} className="text-accent-gold" /> {t("Ücretsiz Kargo Baremleri", "Free Shipping Thresholds", "حدود الشحن المجاني")}
+                    </div>
+                    <div className="text-lg font-medium text-foreground">
+                      {(dealerTerms?.freeShippingMinQty ?? 10)} {t("adet ve üzeri", "pcs or more", "قطعة فأكثر")}
+                      <span className="text-foreground/40 mx-1.5">{t("veya", "or", "أو")}</span>
+                      {(dealerTerms?.freeShippingMinAmount ?? 4000).toLocaleString('tr-TR')} TL+
+                    </div>
+                    <p className="text-xs text-foreground/50 mt-2">
+                      {t(`Baremlerin altında standart kargo ücreti (${dealerTerms?.shippingCost ?? 120} TL) uygulanır.`, `Below thresholds, standard shipping (${dealerTerms?.shippingCost ?? 120} TL) applies.`, `دون ذلك تُطبق رسوم الشحن القياسية (${dealerTerms?.shippingCost ?? 120} ليرة).`)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="bg-foreground/[0.02] border border-foreground/10 rounded-3xl p-6 space-y-3 text-sm text-foreground/80">
+                  <div className="font-medium text-foreground flex items-center gap-2">
+                    <ShieldCheck size={16} className="text-accent-gold" /> {t("Ticari Kurallar Özeti", "Summary of Commercial Rules", "ملخص الشروط التجارية")}
+                  </div>
+                  <ul className="list-disc list-inside space-y-1.5 text-xs text-foreground/70">
+                    <li>{t("Ürün sayfalarında üstte normal perakende ürün fiyatı, altta ise size özel iskontolu fiyat ayrı olarak gösterilir.", "Product pages display both the retail price and your special dealer price separately.", "تعرض صفحات المنتجات سعر التجزئة وسعرك الخاص بشكل منفصل.")}</li>
+                    <li>{t(`Sepetinizde toplam ${(dealerTerms?.freeShippingMinQty ?? 10)} adet ve üzeri ürün bulunduğunda VEYA sepet tutarı ${(dealerTerms?.freeShippingMinAmount ?? 4000).toLocaleString('tr-TR')} TL ve üzerine ulaştığında kargo otomatik ücretsiz olur.`, `Shipping is automatically free when your cart reaches ${(dealerTerms?.freeShippingMinQty ?? 10)}+ items OR ${(dealerTerms?.freeShippingMinAmount ?? 4000).toLocaleString('tr-TR')} TL+.`, `يصبح الشحن مجانيًا تلقائيًا عند بلوغ ${(dealerTerms?.freeShippingMinQty ?? 10)} قطع أو أكثر أو ${(dealerTerms?.freeShippingMinAmount ?? 4000).toLocaleString('tr-TR')} ليرة فأكثر.`)}</li>
+                    <li>{t("Perakende kampanyaları (2. ürün %50 indirimi vb.) bayi fiyatlarıyla birleştirilmez.", "Retail promos (e.g. 2nd item 50% off) do not stack with dealer pricing.", "لا تتراكم عروض التجزئة مع أسعار الوكلاء.")}</li>
+                  </ul>
                 </div>
               </div>
             )}

@@ -175,8 +175,12 @@ export function computeTotals(lines: PricedLine[], isDealer: boolean) {
   return { subtotal, multiItemDiscount }
 }
 
-export async function computeShippingFee(discountedSubtotal: number, friendOrderValid: boolean) {
+export async function computeShippingFee(
+  discountedSubtotal: number,
+  friendOrderValid: boolean,
+  opts?: { isDealer?: boolean; totalQty?: number }
+) {
   if (friendOrderValid) return 0
-  const { shippingFee } = await computeDynamicShipping(0, discountedSubtotal)
+  const { shippingFee } = await computeDynamicShipping(0, discountedSubtotal, opts)
   return shippingFee
 }

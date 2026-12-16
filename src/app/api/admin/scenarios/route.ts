@@ -13,6 +13,8 @@ const DEFAULT_RULES = [
   { rule_key: 'DEALER_DISCOUNT_TIER1', rule_value: 50, description: '1. Sınıf Mağaza Bayi İskontosu (%)' },
   { rule_key: 'DEALER_DISCOUNT_TIER2', rule_value: 45, description: '2. Sınıf Dijital Bayi İskontosu (%)' },
   { rule_key: 'DEALER_DISCOUNT_TIER3', rule_value: 40, description: '3. Sınıf Satış Noktası Bayi İskontosu (%) — Varsayılan' },
+  { rule_key: 'DEALER_FREE_SHIPPING_MIN_QTY', rule_value: 10, description: 'Bayi Ücretsiz Kargo Min. Adet Baremi (Adet)' },
+  { rule_key: 'DEALER_FREE_SHIPPING_MIN_AMOUNT', rule_value: 4000, description: 'Bayi Ücretsiz Kargo Min. Sepet Tutarı Baremi (TL)' },
 
   // --- Kârlılık Simülatörü girdileri (admin panelinde ayrı bir sekmede,
   // hesap makinesi arayüzüyle düzenleniyor — aşağıdaki değerler sadece

@@ -37,6 +37,8 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
     tier3_sales_point: String(DEALER_TIER_META.tier3_sales_point.defaultDiscount),
   })
   const [previewTier, setPreviewTier] = useState<DealerTierKey>(DEFAULT_DEALER_TIER)
+  const [minQtyDraft, setMinQtyDraft] = useState('10')
+  const [minAmountDraft, setMinAmountDraft] = useState('4000')
   const [customers, setCustomers] = useState<any[]>([])
   const [dealerSearch, setDealerSearch] = useState('')
   const [search, setSearch] = useState('')
@@ -66,6 +68,8 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
           tier2_digital: String(next.tier2_digital),
           tier3_sales_point: String(next.tier3_sales_point),
         })
+        if (byKey.has('DEALER_FREE_SHIPPING_MIN_QTY')) setMinQtyDraft(String(byKey.get('DEALER_FREE_SHIPPING_MIN_QTY')))
+        if (byKey.has('DEALER_FREE_SHIPPING_MIN_AMOUNT')) setMinAmountDraft(String(byKey.get('DEALER_FREE_SHIPPING_MIN_AMOUNT')))
       })
       .catch(() => {})
 
@@ -89,6 +93,12 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
         return
       }
     }
+    const minQty = parseInt(minQtyDraft, 10)
+    const minAmount = parseFloat(minAmountDraft)
+    if (isNaN(minQty) || minQty < 0 || isNaN(minAmount) || minAmount < 0) {
+      showMsg('error', 'Kargo baremleri 0 veya pozitif sayı olmalı.')
+      return
+    }
     setSaving('percent')
     try {
       await Promise.all([
@@ -104,9 +114,19 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ rule_key: 'DEALER_DISCOUNT_PERCENT', rule_value: parsed.tier3_sales_point })
         }),
+        adminFetch('/api/admin/scenarios', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rule_key: 'DEALER_FREE_SHIPPING_MIN_QTY', rule_value: minQty })
+        }),
+        adminFetch('/api/admin/scenarios', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rule_key: 'DEALER_FREE_SHIPPING_MIN_AMOUNT', rule_value: minAmount })
+        }),
       ])
       setTierDiscounts(parsed)
-      showMsg('success', 'Bayi sınıf iskonto oranları kaydedildi.')
+      showMsg('success', 'Bayi iskonto oranları ve kargo baremleri kaydedildi.')
     } catch {
       showMsg('error', 'İskonto oranları kaydedilemedi.')
     } finally {
@@ -223,6 +243,44 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
               </div>
             )
           })}
+        </div>
+        <div className="border-t border-gray-100 pt-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h4 className="text-xs font-bold text-gray-800 uppercase tracking-wider">Bayi Ücretsiz Kargo Baremleri</h4>
+              <p className="text-[11px] text-gray-500 mt-0.5">
+                Sepetteki toplam ürün adedi <strong>veya</strong> sepet tutarı aşağıdaki baremlerden birini geçtiğinde bayiye kargo ücretsiz olur.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <div>
+                <label className="block text-[11px] font-semibold text-gray-600 mb-1">Min. Ürün Adedi</label>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="number"
+                    min={0}
+                    value={minQtyDraft}
+                    onChange={e => setMinQtyDraft(e.target.value)}
+                    className="w-20 bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm font-bold text-gray-900"
+                  />
+                  <span className="text-xs text-gray-500">adet</span>
+                </div>
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-gray-600 mb-1">Min. Sepet Tutarı</label>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="number"
+                    min={0}
+                    value={minAmountDraft}
+                    onChange={e => setMinAmountDraft(e.target.value)}
+                    className="w-28 bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm font-bold text-gray-900"
+                  />
+                  <span className="text-xs text-gray-500">TL</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 

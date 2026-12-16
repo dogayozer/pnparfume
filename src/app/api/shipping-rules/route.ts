@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { getCartCostTotal } from '@/lib/cartCost'
 import { computeDynamicShipping } from '@/lib/dynamicShipping'
 import { FREE_SHIPPING_FOR_ALL } from '@/lib/shippingCampaign'
+import { requireCustomer } from '@/lib/customerAuth'
 
 // Sepet sayfasının okuyacağı, girişsiz/herkese açık uç — sadece kargo ücreti ve
 // ücretsiz kargo barajını döner (admin panelinden "Senaryo Kuralları"nda ayarlanır).
@@ -41,8 +42,15 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Sepet boş' }, { status: 400 })
     }
 
+    const auth = requireCustomer(req)
+    const customer = auth
+      ? await prisma.customer.findUnique({ where: { id: auth.id }, select: { is_dealer: true } })
+      : null
+    const isDealer = !!customer?.is_dealer
+    const totalQty = cart.reduce((sum: number, item: any) => sum + Math.max(1, Math.floor(Number(item?.quantity) || 1)), 0)
+
     const cartCostTotal = await getCartCostTotal(cart)
-    const result = await computeDynamicShipping(cartCostTotal, Number(discountedSubtotal) || 0)
+    const result = await computeDynamicShipping(cartCostTotal, Number(discountedSubtotal) || 0, { isDealer, totalQty })
 
     return NextResponse.json(result)
   } catch (error) {
