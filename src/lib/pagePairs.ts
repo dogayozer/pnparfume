@@ -1,7 +1,7 @@
 // Türkçe kurumsal sayfaların /en ve /ar karşılıkları (middleware yönlendirmesi ve dil menüsü kullanır).
 // [tr, en, ar] — sırasıyla. Dijital bayilik yalnız Türkçe olduğundan EN/AR karşılığı bayilik sayfasıdır.
-export type Lang3 = 'tr' | 'en' | 'ar'
-const IDX: Record<Lang3, number> = { tr: 0, en: 1, ar: 2 }
+export type Lang3 = 'tr' | 'en' | 'ar' | 'sq' | 'ru'
+const IDX: Record<Lang3, number> = { tr: 0, en: 1, ar: 2, sq: 1, ru: 1 }
 
 const PAIRS: [string, string, string][] = [
   ['/kurumsal/girisimcilere-ozel', '/en/entrepreneurs', '/ar/entrepreneurs'],

@@ -6,9 +6,9 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 
-export type Lang = 'tr' | 'en' | 'ar'
+export type Lang = 'tr' | 'en' | 'ar' | 'sq' | 'ru'
 export const LANG_COOKIE = 'pn_lang'
-const LANGS: Lang[] = ['tr', 'en', 'ar']
+const LANGS: Lang[] = ['tr', 'en', 'ar', 'sq', 'ru']
 
 function readCookie(): Lang | null {
   try {
@@ -59,19 +59,28 @@ export function useSetLang() {
   return useContext(LocaleContext).setLang
 }
 
-/** t(tr, en, ar): bulunamayan dilde Türkçe yerine İngilizceye düşer (ar yoksa en). */
+/** t(tr, en, ar, sq, ru): bulunamayan dilde İngilizceye veya Türkçeye düşer. */
 export function useT() {
   const lang = useLang()
   return useCallback(
-    (tr: string, en?: string, ar?: string) => (lang === 'en' ? en ?? tr : lang === 'ar' ? ar ?? en ?? tr : tr),
+    (tr: string, en?: string, ar?: string, sq?: string, ru?: string) =>
+      lang === 'en'
+        ? en ?? tr
+        : lang === 'ar'
+          ? ar ?? en ?? tr
+          : lang === 'sq'
+            ? sq ?? en ?? tr
+            : lang === 'ru'
+              ? ru ?? en ?? tr
+              : tr,
     [lang]
   )
 }
 
-/** Sunucu bileşenlerinde satır içi çeviri: <T tr="Sepet" en="Cart" ar="السلة" /> */
-export function T({ tr, en, ar }: { tr: string; en?: string; ar?: string }) {
+/** Sunucu bileşenlerinde satır içi çeviri: <T tr="Sepet" en="Cart" ar="السلة" sq="Shporta" ru="Корзина" /> */
+export function T({ tr, en, ar, sq, ru }: { tr: string; en?: string; ar?: string; sq?: string; ru?: string }) {
   const t = useT()
-  return <>{t(tr, en, ar)}</>
+  return <>{t(tr, en, ar, sq, ru)}</>
 }
 
 /** İngilizce/Arapça sitede gösterim kuru: 1 USD = 50 TL (yalnız gösterim; sipariş tutarı TL kalır). */

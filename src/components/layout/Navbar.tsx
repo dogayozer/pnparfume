@@ -17,6 +17,8 @@ const KURUMSAL_TEXTS = {
   tr: ['Kurumsal', 'İş Ortaklığı', 'Dijital Bayilik'],
   en: ['Corporate', 'Partnership', 'Digital Dealership'],
   ar: ['الشركة', 'الشراكة', 'الوكالة الرقمية'],
+  sq: ['Korporatë', 'Partneriteti', 'Përfaqësia Digjitale'],
+  ru: ['О компании', 'Партнерство', 'Цифровое дилерство'],
 } as const
 
 export default function Navbar() {
@@ -78,7 +80,13 @@ export default function Navbar() {
       {FREE_SHIPPING_FOR_ALL && (
         <Link href="/katalog" className="flex items-center justify-center gap-2 h-7 bg-accent-gold/90 hover:bg-accent-gold text-background text-[11px] md:text-xs font-medium tracking-wide transition-colors">
           <Truck size={13} />
-          {t('ÜCRETSİZ KARGO (Türkiye içi) · 2. ÜRÜN %50 İNDİRİMDE', 'FREE SHIPPING within Türkiye · 2nd item 50% OFF', 'شحن مجاني داخل تركيا · المنتج الثاني بخصم 50%')}
+          {t(
+            'ÜCRETSİZ KARGO (Türkiye içi) · 2. ÜRÜN %50 İNDİRİMDE',
+            'FREE SHIPPING within Türkiye · 2nd item 50% OFF',
+            'شحن مجاني داخل تركيا · المنتج الثاني بخصم 50%',
+            'TRANSPORT FALAS (brenda Turqisë) · Artikulli i 2-të 50% ZBRITJE',
+            'БЕСПЛАТНАЯ ДОСТАВКА по Турции · 2-й товар со скидкой 50%'
+          )}
         </Link>
       )}
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
@@ -89,15 +97,15 @@ export default function Navbar() {
         
         <div className="hidden md:flex items-center space-x-8">
           <Link href="/katalog" className="text-sm tracking-wide text-foreground hover:text-accent-gold transition-colors">
-            {t('Parfüm Koleksiyonu', 'Perfume Collection', 'مجموعة العطور')}
+            {t('Parfüm Koleksiyonu', 'Perfume Collection', 'مجموعة العطور', 'Koleksioni i Parfumeve', 'Коллекция ароматов')}
           </Link>
           <Link href="/mix/discovery-set" className="text-sm tracking-wide text-amber-500 font-medium hover:text-amber-400 transition-colors flex items-center gap-1.5 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20">
             <Gift size={14} />
-            {t("5'li Keşif Kutusu", 'Discovery Box (5 pcs)', 'صندوق الاكتشاف (5 قطع)')}
+            {t("5'li Keşif Kutusu", 'Discovery Box (5 pcs)', 'صندوق الاكتشاف (5 قطع)', 'Kutia e Zbulimit (5 copë)', 'Набор для знакомства (5 шт.)')}
           </Link>
           <Link href="/kesfet" className="text-sm tracking-wide text-foreground hover:text-accent-gold transition-colors flex items-center gap-1">
             <Sparkles size={14} className="text-accent-gold" />
-            {t('Koku Rehberi', 'Fragrance Guide', 'دليل العطور')}
+            {t('Koku Rehberi', 'Fragrance Guide', 'دليل العطور', 'Udhëzuesi i Aromave', 'Гид по ароматам')}
           </Link>
           <Link href={kurumsalIndex === 2 ? '/kurumsal/bayilik/dijital' : '/kurumsal/girisimcilere-ozel'} className="text-sm tracking-wide text-foreground hover:text-accent-gold transition-colors relative inline-grid shrink-0 place-items-center h-8 overflow-hidden">
             <span aria-hidden className="invisible whitespace-nowrap">{[...kurumsalTexts].sort((a, b) => b.length - a.length)[0]}</span>
@@ -115,21 +123,21 @@ export default function Navbar() {
             </AnimatePresence>
           </Link>
           <Link href="/kurumsal/iletisim" className="text-sm tracking-wide text-foreground hover:text-accent-gold transition-colors">
-            {t('İletişim', 'Contact', 'اتصل بنا')}
+            {t('İletişim', 'Contact', 'اتصل بنا', 'Kontakt', 'Контакты')}
           </Link>
         </div>
 
         <div className="flex items-center gap-2 md:gap-4">
 
           {isDealer ? (
-            <Link href="/katalog" title={t('Bayi fiyatları aktif', 'Dealer prices active', 'أسعار الوكلاء مفعّلة')} className="hidden lg:inline-flex shrink-0 ml-3 items-center gap-1.5 whitespace-nowrap text-[11px] font-bold tracking-widest text-accent-gold">
+            <Link href="/katalog" title={t('Bayi fiyatları aktif', 'Dealer prices active', 'أسعار الوكلاء مفعّلة', 'Çmimet e partnerëve aktive', 'Дилерские цены активны')} className="hidden lg:inline-flex shrink-0 ml-3 items-center gap-1.5 whitespace-nowrap text-[11px] font-bold tracking-widest text-accent-gold">
               <Store size={18} />
-              {t('BAYİ', 'DEALER', 'وكيل')}
+              {t('BAYİ', 'DEALER', 'وكيل', 'PARTNER', 'ДИЛЕР')}
             </Link>
           ) : (
-            <Link href="/bayi-girisi" title={t('Bayi Girişi', 'Dealer Login', 'دخول الوكلاء')} className="hidden lg:inline-flex shrink-0 ml-3 items-center gap-1.5 whitespace-nowrap text-[11px] tracking-wide text-foreground/80 hover:text-accent-gold transition-colors">
+            <Link href="/bayi-girisi" title={t('Bayi Girişi', 'Dealer Login', 'دخول الوكلاء', 'Hyrja e Partnerit', 'Вход для дилеров')} className="hidden lg:inline-flex shrink-0 ml-3 items-center gap-1.5 whitespace-nowrap text-[11px] tracking-wide text-foreground/80 hover:text-accent-gold transition-colors">
               <Store size={18} />
-              {t('Bayi Girişi', 'Dealer Login', 'دخول الوكلاء')}
+              {t('Bayi Girişi', 'Dealer Login', 'دخول الوكلاء', 'Hyrja e Partnerit', 'Вход для дилеров')}
             </Link>
           )}
 
@@ -229,12 +237,16 @@ export default function Navbar() {
           </nav>
 
           <div className="mt-auto pt-12 flex flex-col gap-4">
-            <div className="flex items-center gap-4 text-sm text-foreground/60">
+            <div className="flex flex-wrap items-center gap-3 text-sm text-foreground/60">
               <button onClick={() => switchLang('tr')} className={`hover:text-accent-gold transition-colors ${lang === 'tr' ? 'text-accent-gold' : ''}`}>Türkçe</button>
               <span className="text-foreground/20">/</span>
               <button onClick={() => switchLang('en')} className={`hover:text-accent-gold transition-colors ${lang === 'en' ? 'text-accent-gold' : ''}`}>English</button>
               <span className="text-foreground/20">/</span>
               <button onClick={() => switchLang('ar')} className={`hover:text-accent-gold transition-colors ${lang === 'ar' ? 'text-accent-gold' : ''}`}>العربية</button>
+              <span className="text-foreground/20">/</span>
+              <button onClick={() => switchLang('sq')} className={`hover:text-accent-gold transition-colors ${lang === 'sq' ? 'text-accent-gold' : ''}`}>Shqip</button>
+              <span className="text-foreground/20">/</span>
+              <button onClick={() => switchLang('ru')} className={`hover:text-accent-gold transition-colors ${lang === 'ru' ? 'text-accent-gold' : ''}`}>Русский</button>
             </div>
           </div>
         </motion.div>

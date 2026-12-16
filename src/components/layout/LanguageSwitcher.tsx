@@ -9,6 +9,8 @@ const LANGUAGES = [
   { code: 'tr', label: 'Türkçe' },
   { code: 'en', label: 'English' },
   { code: 'ar', label: 'العربية' },
+  { code: 'sq', label: 'Shqip' },
+  { code: 'ru', label: 'Русский' },
 ] as const
 
 export default function LanguageSwitcher() {

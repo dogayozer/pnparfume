@@ -50,20 +50,76 @@ function stem(word: string): Pair | undefined {
   return undefined
 }
 
-function translatePhrase(phrase: string, lang: 'en' | 'ar'): string {
-  const idx = lang === 'en' ? 0 : 1
-  let text = phrase.trim()
+const EXTRA_VOCAB: Record<'sq' | 'ru', Record<string, string>> = {
+  sq: {
+    'erkek': 'Për Meshkuj', 'kadın': 'Për Femra', 'unisex': 'Uniseks',
+    'odunsu': 'Drusore', 'çiçeksi': 'Lulore', 'baharatlı': 'Erëza', 'ferah': 'E freskët',
+    'oryantal': 'Orientale', 'oriental': 'Orientale', 'tatlı': 'E ëmbël', 'meyveli': 'Frutore',
+    'aromatik': 'Aromatike', 'sucul': 'Ujore', 'aquatik': 'Ujore', 'gurme': 'Gourmand',
+    'şipre': 'Chypre', 'pudralı': 'Pudër', 'deri': 'Lëkurë', 'klasik': 'Klasike',
+    'yaz': 'Verë', 'kış': 'Dimër', 'sonbahar': 'Vjeshtë', 'ilkbahar': 'Pranverë',
+    'dört mevsim': 'Të gjitha stinët', 'gündüz': 'Ditën', 'gece': 'Natën', 'akşam': 'Mbrëmje',
+    'günlük kullanım': 'Përdorim i përditshëm', 'ofis': 'Zyrë', 'özel davet': 'Ngjarje e veçantë',
+    'spor': 'Sport', 'hediye': 'Dhuratë', 'yoğun': 'Intensive', 'sıcak': 'E ngrohtë',
+    'çekici': 'Tërheqëse', 'zarif': 'Elegante', 'modern': 'Moderne', 'gizemli': 'Misterioze',
+    'romantik': 'Romantike', 'karizmatik': 'Karizmatike', 'sofistike': 'E sofistikuar',
+    'bergamot': 'Bergamot', 'limon': 'Limon', 'portakal': 'Portokall', 'vanilya': 'Vanilje',
+    'amber': 'Qelibar', 'misk': 'Misk', 'gül': 'Trëndafil', 'yasemin': 'Jasemin',
+    'ud': 'Oud', 'sandal': 'Dru sandali', 'sedir': 'Kedër', 'paçuli': 'Paçuli', 'lavanta': 'Livando',
+  },
+  ru: {
+    'erkek': 'Мужские', 'kadın': 'Женские', 'unisex': 'Унисекс',
+    'odunsu': 'Древесные', 'çiçeksi': 'Цветочные', 'baharatlı': 'Пряные', 'ferah': 'Свежие',
+    'oryantal': 'Восточные', 'oriental': 'Восточные', 'tatlı': 'Сладкие', 'meyveli': 'Фруктовые',
+    'aromatik': 'Ароматические', 'sucul': 'Водные', 'aquatik': 'Водные', 'gurme': 'Гурманские',
+    'şipre': 'Шипровые', 'pudralı': 'Пудровые', 'deri': 'Кожаные', 'klasik': 'Классические',
+    'yaz': 'Лето', 'kış': 'Зима', 'sonbahar': 'Осень', 'ilkbahar': 'Весна',
+    'dört mevsim': 'Все сезоны', 'gündüz': 'День', 'gece': 'Ночь', 'akşam': 'Вечер',
+    'günlük kullanım': 'На каждый день', 'ofis': 'Офис', 'özel davet': 'Особый случай',
+    'spor': 'Спорт', 'hediye': 'Подарок', 'yoğun': 'Интенсивный', 'sıcak': 'Теплый',
+    'çekici': 'Притягательный', 'zarif': 'Элегантный', 'modern': 'Современный', 'gizemli': 'Загадочный',
+    'romantik': 'Романтический', 'karizmatik': 'Харизматичный', 'sofistike': 'Изысканный',
+    'bergamot': 'Бергамот', 'limon': 'Лимон', 'portakal': 'Апельсин', 'vanilya': 'Ваниль',
+    'amber': 'Амбра', 'misk': 'Мускус', 'gül': 'Роза', 'yasemin': 'Жасмин',
+    'ud': 'Уд', 'sandal': 'Сандал', 'sedir': 'Кедр', 'paçuli': 'Пачули', 'lavanta': 'Лаванда',
+  },
+}
+
+function translatePhrase(phrase: string, lang: Exclude<Lang, 'tr'>): string {
+  const text = phrase.trim()
   if (!text) return phrase
+  if (lang === 'sq' || lang === 'ru') {
+    const exactExtra = EXTRA_VOCAB[lang][key(text)]
+    if (exactExtra) return exactExtra
+    const words = text.split(/\s+/)
+    let hits = 0
+    const mapped = words.map((w) => {
+      const k = key(w)
+      if (EXTRA_VOCAB[lang][k]) {
+        hits++
+        return EXTRA_VOCAB[lang][k]
+      }
+      const m = stem(w)
+      if (m) {
+        hits++
+        return m[0]
+      }
+      return w
+    })
+    if (hits > 0) return mapped.join(' ')
+  }
+  const idx = lang === 'ar' ? 1 : 0
+  let clean = text
   // "Kehribar (Amber)" gibi: İngilizcede parantez içindeki Latin sözcüğü, Arapçada ana terimi çevir.
-  const par = text.match(/^(.*?)\s*\(([^)]+)\)\s*(.*)$/)
+  const par = clean.match(/^(.*?)\s*\(([^)]+)\)\s*(.*)$/)
   if (par) {
     const inner = par[2].trim()
-    if (lang === 'en' && /^[A-Za-z' .-]+$/.test(inner)) return inner
-    text = [par[1], par[3]].filter(Boolean).join(' ').trim() || inner
+    if (lang !== 'ar' && /^[A-Za-z' .-]+$/.test(inner)) return inner
+    clean = [par[1], par[3]].filter(Boolean).join(' ').trim() || inner
   }
-  const whole = V[key(text)]
+  const whole = V[key(clean)]
   if (whole) return whole[idx]
-  const words = text.split(/\s+/)
+  const words = clean.split(/\s+/)
   let hits = 0
   const out = words.map((w) => {
     const m = stem(w)

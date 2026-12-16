@@ -10,7 +10,7 @@ import { trToLang } from '@/lib/pagePairs'
 // Arama motoru botlarına dokunulmaz (Türkçe içerik indekslenmeye devam eder).
 // Yerelde (Vercel dışı) ülke başlığı gelmez: varsayılan Türkçe kalır.
 const LANG_COOKIE = 'pn_lang'
-const LANGS = ['tr', 'en', 'ar'] as const
+const LANGS = ['tr', 'en', 'ar', 'sq', 'ru'] as const
 type L = (typeof LANGS)[number]
 
 export function middleware(request: NextRequest) {
