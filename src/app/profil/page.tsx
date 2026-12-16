@@ -467,7 +467,7 @@ export default function ProfilePage() {
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                     <div>
                       <span className="text-xs uppercase tracking-widest text-accent-gold font-bold block mb-1">Tavsiye Et & Kazan</span>
-                      <h3 className="text-xl font-light text-foreground mb-1.5">{t("Satın Al &rarr; Memnun Ol &rarr; Tavsiye Et &rarr; Kazan", "Buy &rarr; Enjoy &rarr; Recommend &rarr; Earn", "اشترِ &rarr; استمتع &rarr; رشّح &rarr; اربح")}</h3>
+                      <h3 className="text-xl font-light text-foreground mb-1.5">{t("Satın Al → Memnun Ol → Tavsiye Et → Kazan", "Buy → Enjoy → Recommend → Earn", "اشترِ ← استمتع ← رشّح ← اربح")}</h3>
                       <p className="text-xs text-foreground/70 font-light max-w-lg mb-2">
                         {t("Sana özel referans kodunla alışveriş yapan her arkadaşın için sipariş tutarının %15'i anında cüzdanına yansır.", "For every friend who shops with your personal referral code, 15% of the order amount is instantly added to your wallet.", "عن كل صديق يتسوق برمز الإحالة الخاص بك، تُضاف 15% من قيمة الطلب فورًا إلى محفظتك.")}
                       </p>
