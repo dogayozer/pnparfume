@@ -18,6 +18,9 @@ export default function ProfilePage() {
   const { isDealer, dealerTerms } = useDealer()
   const [user, setUser] = useState<any>(null)
   const [activeTab, setActiveTab] = useState<'ozet' | 'kuponlar' | 'siparisler' | 'b2b' | 'calisma' | 'ayarlar'>('ozet')
+  const [apiRequestNote, setApiRequestNote] = useState('')
+  const [apiRequestLoading, setApiRequestLoading] = useState(false)
+  const [apiRequestMsg, setApiRequestMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [orderSubTab, setOrderSubTab] = useState<'aktif' | 'gecmis'>('aktif')
   
   // Address Update State
@@ -924,6 +927,57 @@ export default function ProfilePage() {
                     <li>{t(`Sepetinizde toplam ${(dealerTerms?.freeShippingMinQty ?? 10)} adet ve üzeri ürün bulunduğunda VEYA sepet tutarı ${(dealerTerms?.freeShippingMinAmount ?? 4000).toLocaleString('tr-TR')} TL ve üzerine ulaştığında kargo otomatik ücretsiz olur.`, `Shipping is automatically free when your cart reaches ${(dealerTerms?.freeShippingMinQty ?? 10)}+ items OR ${(dealerTerms?.freeShippingMinAmount ?? 4000).toLocaleString('tr-TR')} TL+.`, `يصبح الشحن مجانيًا تلقائيًا عند بلوغ ${(dealerTerms?.freeShippingMinQty ?? 10)} قطع أو أكثر أو ${(dealerTerms?.freeShippingMinAmount ?? 4000).toLocaleString('tr-TR')} ليرة فأكثر.`)}</li>
                     <li>{t("Perakende kampanyaları (2. ürün %50 indirimi vb.) bayi fiyatlarıyla birleştirilmez.", "Retail promos (e.g. 2nd item 50% off) do not stack with dealer pricing.", "لا تتراكم عروض التجزئة مع أسعار الوكلاء.")}</li>
                   </ul>
+                </div>
+
+                <div className="bg-background border border-accent-gold/30 rounded-3xl p-6 space-y-4">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                      <h3 className="text-lg font-medium text-foreground">{t("XML / API Entegrasyon Talebi", "XML / API Integration Request", "طلب تكامل XML / API")}</h3>
+                      <p className="text-xs text-foreground/60 mt-1">
+                        {t("Ürün ve stok verilerini kendi sisteminize veya pazaryeri mağazanıza aktarmak için API erişimi talep edebilirsiniz.", "Request API access to sync products and stock with your store or system.", "يمكنك طلب الوصول إلى واجهة برمجة التطبيقات لمزامنة المنتجات والمخزون مع متجرك.")}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <input
+                      type="text"
+                      value={apiRequestNote}
+                      onChange={e => setApiRequestNote(e.target.value)}
+                      placeholder={t("Web siteniz veya entegrasyon notunuz (opsiyonel)...", "Your website or integration note (optional)...", "موقعك الإلكتروني أو ملاحظة التكامل (اختياري)...")}
+                      className="flex-1 bg-foreground/5 border border-foreground/10 rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-accent-gold"
+                    />
+                    <button
+                      type="button"
+                      disabled={apiRequestLoading}
+                      onClick={async () => {
+                        setApiRequestMsg(null)
+                        setApiRequestLoading(true)
+                        try {
+                          const token = localStorage.getItem('pn_session')
+                          const res = await fetch('/api/dealer/api-request', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                            body: JSON.stringify({ note: apiRequestNote })
+                          })
+                          if (!res.ok) throw new Error()
+                          setApiRequestNote('')
+                          setApiRequestMsg({ type: 'success', text: t('API talebiniz ekibimize iletildi, en kısa sürede dönüş yapılacaktır.', 'Your API request has been sent to our team.', 'تم إرسال طلب API الخاص بك إلى فريقنا.') })
+                        } catch {
+                          setApiRequestMsg({ type: 'error', text: t('Talep gönderilemedi, lütfen tekrar deneyin.', 'Could not send request, please try again.', 'تعذر إرسال الطلب، يرجى المحاولة مرة أخرى.') })
+                        } finally {
+                          setApiRequestLoading(false)
+                        }
+                      }}
+                      className="px-6 py-2.5 rounded-xl bg-accent-gold text-background font-semibold text-sm hover:opacity-90 transition-opacity disabled:opacity-50 inline-flex items-center justify-center gap-2 shrink-0"
+                    >
+                      <Send size={15} /> {apiRequestLoading ? t('Gönderiliyor...', 'Sending...', 'جارٍ الإرسال...') : t('API Talebinde Bulun', 'Request API Access', 'طلب الوصول إلى API')}
+                    </button>
+                  </div>
+                  {apiRequestMsg && (
+                    <div className={`text-xs px-4 py-2.5 rounded-xl border ${apiRequestMsg.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-400'}`}>
+                      {apiRequestMsg.text}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
