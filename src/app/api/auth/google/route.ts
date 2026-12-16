@@ -13,7 +13,8 @@ export async function GET(req: Request) {
   }
 
   const ref = url.searchParams.get('ref')?.trim() || ''
-  const state = signToken({ type: 'google_oauth', ref }, 10 * 60 * 1000)
+  const source = url.searchParams.get('source') === 'dealer' ? 'dealer' : 'retail'
+  const state = signToken({ type: 'google_oauth', ref, source }, 10 * 60 * 1000)
   const redirectUri = `${origin}/api/auth/google/callback`
 
   const params = new URLSearchParams({

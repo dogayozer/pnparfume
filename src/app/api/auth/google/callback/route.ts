@@ -22,7 +22,7 @@ export async function GET(req: Request) {
     return NextResponse.redirect(`${origin}/hesap?google_error=cancelled`)
   }
 
-  const statePayload = verifyToken<{ type: string; ref?: string }>(stateToken)
+  const statePayload = verifyToken<{ type: string; ref?: string; source?: string }>(stateToken)
   if (!statePayload || statePayload.type !== 'google_oauth') {
     return NextResponse.redirect(`${origin}/hesap?google_error=invalid_state`)
   }
@@ -157,6 +157,13 @@ export async function GET(req: Request) {
           },
         })
       }
+    }
+
+    if (statePayload.source === 'dealer' && !customer.is_dealer) {
+      return NextResponse.redirect(`${origin}/bayi-girisi?dealer_error=not_dealer`)
+    }
+    if (statePayload.source !== 'dealer' && customer.is_dealer) {
+      return NextResponse.redirect(`${origin}/hesap?google_error=dealer_only`)
     }
 
     const userWithoutPassword = { ...customer, password: null }

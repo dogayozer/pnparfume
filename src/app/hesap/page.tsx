@@ -78,6 +78,11 @@ function AccountPageInner() {
   useEffect(() => {
     const gErr = new URLSearchParams(window.location.search).get('google_error')
     if (!gErr) return
+    if (gErr === 'dealer_only') {
+      setLoginError(t('Lütfen Bayi Girişinden giriş yapınız. Bayi Girişi sayfasına yönlendiriliyorsunuz...', 'Please sign in via Dealer Login. Redirecting...', 'يرجى تسجيل الدخول عبر بوابة الوكلاء. جارٍ التوجيه...'))
+      const timer = setTimeout(() => { window.location.href = '/bayi-girisi' }, 1800)
+      return () => clearTimeout(timer)
+    }
     const msg =
       gErr === 'not_configured'
         ? t('Google ile giriş henüz yapılandırılmadı.', 'Google Sign-In is not configured yet.', 'تسجيل الدخول عبر Google غير مُعد بعد.')
@@ -108,12 +113,17 @@ function AccountPageInner() {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: loginEmail, password: loginPassword })
+        body: JSON.stringify({ email: loginEmail, password: loginPassword, loginChannel: 'retail' })
       })
       
       const data = await res.json()
       
       if (!res.ok) {
+        if (data?.code === 'DEALER_USE_DEALER_LOGIN') {
+          setLoginError(t('Lütfen Bayi Girişinden giriş yapınız. Bayi Girişi sayfasına yönlendiriliyorsunuz...', 'Please sign in via Dealer Login. Redirecting...', 'يرجى تسجيل الدخول عبر بوابة الوكلاء. جارٍ التوجيه...'))
+          setTimeout(() => { window.location.href = '/bayi-girisi' }, 1800)
+          return
+        }
         throw new Error(data.error || t("Giriş yapılamadı.", "Could not sign in.", "تعذّر تسجيل الدخول."))
       }
       

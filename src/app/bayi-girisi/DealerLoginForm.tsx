@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useT } from '@/lib/i18n'
 import Link from 'next/link'
 import { Loader2, AlertCircle } from 'lucide-react'
@@ -13,6 +13,11 @@ export default function DealerLoginForm() {
   const [error, setError] = useState<string | null>(null)
   const [notDealer, setNotDealer] = useState(false)
 
+  useEffect(() => {
+    const err = new URLSearchParams(window.location.search).get('dealer_error')
+    if (err === 'not_dealer') setNotDealer(true)
+  }, [])
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
@@ -23,10 +28,16 @@ export default function DealerLoginForm() {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email, password, loginChannel: 'dealer' })
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error || t("Giriş yapılamadı.", "Could not sign in.", "تعذّر تسجيل الدخول."))
+      if (!res.ok) {
+        if (data?.code === 'NOT_DEALER') {
+          setNotDealer(true)
+          return
+        }
+        throw new Error(data.error || t("Giriş yapılamadı.", "Could not sign in.", "تعذّر تسجيل الدخول."))
+      }
 
       localStorage.setItem('user', JSON.stringify(data.user))
       if (data.token) localStorage.setItem('pn_session', data.token)
@@ -36,6 +47,8 @@ export default function DealerLoginForm() {
       if (check.ok) {
         window.location.href = '/profil'
       } else {
+        localStorage.removeItem('user')
+        localStorage.removeItem('pn_session')
         setNotDealer(true)
       }
     } catch (err: any) {
@@ -88,7 +101,7 @@ export default function DealerLoginForm() {
       </div>
 
       <a
-        href="/api/auth/google"
+        href="/api/auth/google?source=dealer"
         className="w-full border border-foreground/15 bg-background hover:bg-foreground/5 text-foreground py-3 rounded-full text-sm font-medium transition-colors flex items-center justify-center gap-2.5"
       >
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">

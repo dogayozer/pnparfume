@@ -24,7 +24,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Çok fazla hatalı deneme yapıldı. Lütfen 15 dakika sonra tekrar deneyin.' }, { status: 429 })
     }
 
-    const { email, password } = await request.json()
+    const { email, password, loginChannel } = await request.json()
 
     if (!email || !password) {
       return NextResponse.json({ error: 'E-posta ve şifre zorunludur.' }, { status: 400 })
@@ -48,6 +48,21 @@ export async function POST(request: Request) {
     const isMatch = await bcrypt.compare(password, user.password)
     if (!isMatch) {
       return NextResponse.json({ error: 'Hatalı şifre.' }, { status: 401 })
+    }
+
+    if (loginChannel === 'dealer' && !user.is_dealer) {
+      return NextResponse.json({
+        code: 'NOT_DEALER',
+        error: 'Bu alandan yalnızca onaylı bayiler giriş yapabilir.'
+      }, { status: 403 })
+    }
+
+    if (loginChannel !== 'dealer' && user.is_dealer) {
+      return NextResponse.json({
+        code: 'DEALER_USE_DEALER_LOGIN',
+        redirectTo: '/bayi-girisi',
+        error: 'Lütfen Bayi Girişinden giriş yapınız.'
+      }, { status: 403 })
     }
 
     // Update last login timestamp
