@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useT } from '@/lib/i18n'
 import { useDealer } from '@/contexts/DealerContext'
+import { useCart } from '@/contexts/CartContext'
 import { summarizeDealerDeposits } from '@/lib/dealerPrice'
 import DealerCatalogCard from '@/components/DealerCatalogCard'
 import Link from 'next/link'
@@ -11,14 +12,18 @@ import {
   ShieldCheck, Info, Lock, AlertCircle, Eye, EyeOff, Share2, 
   MessageCircle, TrendingUp, Sparkles, Award, DollarSign, 
   RefreshCw, Send, CheckCircle2, ChevronRight, ExternalLink, Tag, LogOut,
-  Truck, FileText, Download, Megaphone, ClipboardList, Search
+  Truck, FileText, Download, Megaphone, ClipboardList, Search, ShoppingCart, Plus, Trash2
 } from 'lucide-react'
 
 export default function ProfilePage() {
   const t = useT()
   const { isDealer, dealerTerms } = useDealer()
+  const { addToCart } = useCart()
   const [user, setUser] = useState<any>(null)
-  const [activeTab, setActiveTab] = useState<'ozet' | 'kuponlar' | 'siparisler' | 'b2b' | 'calisma' | 'bayi-medya' | 'bayi-teminat' | 'urun-listeleri' | 'ayarlar'>('ozet')
+  const [activeTab, setActiveTab] = useState<'ozet' | 'kuponlar' | 'siparisler' | 'b2b' | 'calisma' | 'bayi-medya' | 'bayi-teminat' | 'urun-listeleri' | 'toplu-siparis' | 'ayarlar'>('ozet')
+  const [bulkRows, setBulkRows] = useState<{ id: string; collection: 'pn' | 'pien' | 'intense' | 'creative' | 'luxury'; sku: string; qty: number }[]>([
+    { id: 'br_1', collection: 'pn', sku: '', qty: 1 },
+  ])
   const [productListAgreed, setProductListAgreed] = useState(false)
   const [productListAccepted, setProductListAccepted] = useState(false)
   const [dealerProductList, setDealerProductList] = useState<any[]>([])
@@ -423,6 +428,29 @@ export default function ProfilePage() {
                     className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left text-sm ${activeTab === 'urun-listeleri' ? 'bg-accent-gold/15 text-accent-gold font-medium border border-accent-gold/20' : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'}`}
                   >
                     <ClipboardList size={18} className="text-accent-gold" /> {t("Ürün Listeleri", "Product Lists", "قوائم المنتجات")}
+                  </button>
+                  <button 
+                    onClick={async () => {
+                      setActiveTab('toplu-siparis')
+                      if (dealerProductList.length === 0 && !productListLoading) {
+                        setProductListLoading(true)
+                        try {
+                          const token = localStorage.getItem('pn_session')
+                          const res = await fetch('/api/dealer/product-list', {
+                            headers: { Authorization: `Bearer ${token}` },
+                          })
+                          const data = await res.json()
+                          if (res.ok && Array.isArray(data.products)) {
+                            setDealerProductList(data.products)
+                          }
+                        } catch {} finally {
+                          setProductListLoading(false)
+                        }
+                      }
+                    }}
+                    className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left text-sm ${activeTab === 'toplu-siparis' ? 'bg-accent-gold/15 text-accent-gold font-medium border border-accent-gold/20' : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'}`}
+                  >
+                    <ShoppingCart size={18} className="text-accent-gold" /> {t("Toplu Sipariş", "Bulk Order", "الطلب بالجملة")}
                   </button>
                 </>
               )}
@@ -1762,6 +1790,192 @@ export default function ProfilePage() {
                 )}
               </div>
             )}
+
+            {/* ==================== TOPLU SIPARIS ==================== */}
+            {activeTab === 'toplu-siparis' && (isDealer || displayUser?.is_dealer) && (() => {
+              const filterByCol = (col: 'pn' | 'pien' | 'intense' | 'creative' | 'luxury') =>
+                dealerProductList.filter((p: any) => {
+                  if (col === 'pn') return /^[MW][ 0-9]/i.test(p.sku)
+                  if (col === 'pien') return /^Pien /i.test(p.sku) && !/^Pien (Intense|LUX)/i.test(p.sku)
+                  if (col === 'intense') return /^Pien Intense/i.test(p.sku)
+                  if (col === 'creative') return /^CS-/i.test(p.sku)
+                  if (col === 'luxury') return /^Pien LUX/i.test(p.sku)
+                  return true
+                })
+
+              const addRowBelow = (inheritCol?: 'pn' | 'pien' | 'intense' | 'creative' | 'luxury') => {
+                const lastCol = inheritCol || bulkRows[bulkRows.length - 1]?.collection || 'pn'
+                setBulkRows(prev => [...prev, { id: 'br_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), collection: lastCol, sku: '', qty: 1 }])
+              }
+
+              const bySku = new Map(dealerProductList.map((p: any) => [p.sku.toLowerCase(), p]))
+              const resolvedRows = bulkRows.map(r => {
+                const prod = r.sku.trim() ? bySku.get(r.sku.trim().toLowerCase()) : null
+                const unitPrice = prod ? Number(prod.dealerPrice || prod.retailPrice || 0) : 0
+                const qty = Math.max(1, Math.floor(Number(r.qty) || 1))
+                return { ...r, prod, unitPrice, qty, lineTotal: unitPrice * qty }
+              })
+              const validRows = resolvedRows.filter(r => !!r.prod && r.unitPrice > 0)
+              const totalQty = validRows.reduce((s, r) => s + r.qty, 0)
+              const grandTotal = validRows.reduce((s, r) => s + r.lineTotal, 0)
+              const minQty = dealerTerms?.freeShippingMinQty ?? 10
+              const minAmt = dealerTerms?.freeShippingMinAmount ?? 4000
+              const freeShip = totalQty >= minQty || grandTotal >= minAmt
+
+              return (
+                <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                  <div>
+                    <h2 className="text-2xl font-light mb-2 text-foreground">{t("Toplu Sipariş Girişi", "Quick Bulk Order", "إدخال الطلب بالجملة")}</h2>
+                    <p className="text-foreground/60 text-sm font-light">
+                      {t("Koleksiyon, ürün kodu ve adet seçerek hızlıca toplu sipariş oluşturun. Yeni satır eklendiğinde üstteki koleksiyon otomatik seçilir.", "Select collection, SKU and quantity for fast bulk ordering. New rows automatically inherit the collection above.", "اختر المجموعة والرمز والكمية للطلب السريع بالجملة.")}
+                    </p>
+                  </div>
+
+                  <div className="bg-background border border-foreground/10 rounded-3xl p-6 space-y-4">
+                    <div className="hidden md:grid grid-cols-12 gap-3 text-[11px] font-bold uppercase tracking-wider text-foreground/50 px-2">
+                      <div className="col-span-3">{t("Koleksiyon", "Collection", "المجموعة")}</div>
+                      <div className="col-span-4">{t("Kod (SKU)", "Product Code (SKU)", "الرمز")}</div>
+                      <div className="col-span-2">{t("Adet", "Qty", "الكمية")}</div>
+                      <div className="col-span-2 text-right">{t("Tutar", "Subtotal", "المجموع")}</div>
+                      <div className="col-span-1"></div>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      {resolvedRows.map((row) => {
+                        const colProducts = filterByCol(row.collection)
+                        return (
+                          <div key={row.id} className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center bg-foreground/[0.02] border border-foreground/10 rounded-2xl p-3">
+                            <div className="md:col-span-3">
+                              <select
+                                value={row.collection}
+                                onChange={e => {
+                                  const nextCol = e.target.value as any
+                                  setBulkRows(prev => prev.map(x => x.id === row.id ? { ...x, collection: nextCol, sku: '' } : x))
+                                }}
+                                className="w-full bg-background border border-foreground/15 rounded-xl px-3 py-2 text-xs font-medium text-foreground"
+                              >
+                                <option value="pn">PN Serisi</option>
+                                <option value="pien">Pien Serisi</option>
+                                <option value="intense">Pien Intense</option>
+                                <option value="creative">Creative (CS-*)</option>
+                                <option value="luxury">Luxury (Pien LUX)</option>
+                              </select>
+                            </div>
+
+                            <div className="md:col-span-4">
+                              <select
+                                value={row.sku}
+                                onChange={e => setBulkRows(prev => prev.map(x => x.id === row.id ? { ...x, sku: e.target.value } : x))}
+                                className="w-full bg-background border border-foreground/15 rounded-xl px-3 py-2 text-xs font-mono font-medium text-foreground"
+                              >
+                                <option value="">{productListLoading ? t('Yükleniyor...', 'Loading...', 'جارٍ التحميل...') : t('Ürün kodu seçin...', 'Select SKU...', 'اختر الرمز...')}</option>
+                                {colProducts.map((p: any) => (
+                                  <option key={p.sku} value={p.sku}>
+                                    {p.sku} — {p.dealerPrice > 0 ? `${p.dealerPrice.toLocaleString('tr-TR')} TL` : ''}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+
+                            <div className="md:col-span-2">
+                              <input
+                                type="number"
+                                min={1}
+                                value={row.qty}
+                                onChange={e => setBulkRows(prev => prev.map(x => x.id === row.id ? { ...x, qty: Math.max(1, parseInt(e.target.value, 10) || 1) } : x))}
+                                onKeyDown={e => {
+                                  if (e.key === 'Enter') {
+                                    e.preventDefault()
+                                    addRowBelow(row.collection)
+                                  }
+                                }}
+                                className="w-full bg-background border border-foreground/15 rounded-xl px-3 py-2 text-xs font-semibold text-foreground text-center"
+                              />
+                            </div>
+
+                            <div className="md:col-span-2 text-right">
+                              <div className="text-sm font-semibold text-accent-gold">
+                                {row.lineTotal > 0 ? `${row.lineTotal.toLocaleString('tr-TR')} TL` : '-'}
+                              </div>
+                              {row.unitPrice > 0 && (
+                                <div className="text-[10px] text-foreground/45">
+                                  {row.unitPrice.toLocaleString('tr-TR')} TL / ad
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="md:col-span-1 flex justify-end">
+                              <button
+                                type="button"
+                                disabled={bulkRows.length === 1}
+                                onClick={() => setBulkRows(prev => prev.filter(x => x.id !== row.id))}
+                                className="p-2 rounded-lg text-foreground/40 hover:text-rose-500 disabled:opacity-20"
+                                title={t("Satırı Sil", "Remove Row", "حذف السطر")}
+                              >
+                                <Trash2 size={15} />
+                              </button>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => addRowBelow()}
+                        className="px-4 py-2 rounded-xl border border-accent-gold/40 bg-accent-gold/10 text-accent-gold text-xs font-semibold hover:bg-accent-gold/20 inline-flex items-center gap-1.5"
+                      >
+                        <Plus size={14} /> {t("Alt Satıra Geç (+ Satır Ekle)", "Add Row Below", "إضافة سطر")}
+                      </button>
+
+                      <span className="text-xs text-foreground/50">
+                        {t("İpucu: Adet kutusunda Enter'a basarak aynı koleksiyonla yeni satır açabilirsiniz.", "Tip: Press Enter in Qty to add a row with the same collection.", "نصيحة: اضغط Enter لإضافة سطر جديد بنفس المجموعة.")}
+                      </span>
+                    </div>
+
+                    <div className="border-t border-foreground/10 pt-5 mt-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div className="space-y-1">
+                        <div className="text-xs text-foreground/60">
+                          {t("Toplam Ürün", "Total Items", "إجمالي القطع")}: <strong className="text-foreground">{totalQty} {t("adet", "pcs", "قطعة")}</strong>
+                          <span className="mx-2 text-foreground/30">·</span>
+                          {freeShip ? (
+                            <span className="text-emerald-500 font-semibold">{t("Ücretsiz Kargo Kazandınız", "Free Shipping Unlocked", "شحن مجاني")}</span>
+                          ) : (
+                            <span className="text-foreground/60">
+                              {t(`Ücretsiz kargo için ${minQty}+ adet veya ${minAmt.toLocaleString('tr-TR')} TL+`, `Free shipping at ${minQty}+ pcs or ${minAmt.toLocaleString('tr-TR')} TL+`, `شحن مجاني عند ${minQty}+ قطعة`)}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-2xl font-light text-foreground">
+                          {t("Toplam Tutar", "Total Amount", "المبلغ الإجمالي")}:{' '}
+                          <strong className="text-accent-gold font-semibold">{grandTotal.toLocaleString('tr-TR')} TL</strong>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={validRows.length === 0}
+                        onClick={() => {
+                          for (const r of validRows) {
+                            addToCart({
+                              sku: r.prod.sku,
+                              name: r.prod.seoName || r.prod.sku,
+                              price: r.prod.retailPrice || r.unitPrice,
+                              quantity: r.qty,
+                            })
+                          }
+                          window.location.href = '/sepet'
+                        }}
+                        className="px-7 py-3.5 rounded-full bg-accent-gold text-background text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-opacity disabled:opacity-40 inline-flex items-center justify-center gap-2"
+                      >
+                        <ShoppingCart size={16} /> {t("Sepete Ekle & Ödemeye Geç", "Add All to Cart & Checkout", "أضف للسلة وتابع الدفع")}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )
+            })()}
 
             {/* ==================== AYARLAR & GUVENLIK ==================== */}
             {activeTab === 'ayarlar' && (
