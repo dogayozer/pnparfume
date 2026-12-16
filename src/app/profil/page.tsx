@@ -11,14 +11,20 @@ import {
   ShieldCheck, Info, Lock, AlertCircle, Eye, EyeOff, Share2, 
   MessageCircle, TrendingUp, Sparkles, Award, DollarSign, 
   RefreshCw, Send, CheckCircle2, ChevronRight, ExternalLink, Tag, LogOut,
-  Truck, FileText, Download, Megaphone
+  Truck, FileText, Download, Megaphone, ClipboardList, Search
 } from 'lucide-react'
 
 export default function ProfilePage() {
   const t = useT()
   const { isDealer, dealerTerms } = useDealer()
   const [user, setUser] = useState<any>(null)
-  const [activeTab, setActiveTab] = useState<'ozet' | 'kuponlar' | 'siparisler' | 'b2b' | 'calisma' | 'bayi-medya' | 'bayi-teminat' | 'ayarlar'>('ozet')
+  const [activeTab, setActiveTab] = useState<'ozet' | 'kuponlar' | 'siparisler' | 'b2b' | 'calisma' | 'bayi-medya' | 'bayi-teminat' | 'urun-listeleri' | 'ayarlar'>('ozet')
+  const [productListAgreed, setProductListAgreed] = useState(false)
+  const [productListAccepted, setProductListAccepted] = useState(false)
+  const [dealerProductList, setDealerProductList] = useState<any[]>([])
+  const [productListLoading, setProductListLoading] = useState(false)
+  const [productListSearch, setProductListSearch] = useState('')
+  const [productListSeries, setProductListSeries] = useState<'all' | 'pn' | 'pien' | 'intense' | 'creative' | 'luxury'>('all')
   const [mediaFilter, setMediaFilter] = useState<'all' | 'bulletin' | 'campaign' | 'ad_tool'>('all')
   const [refundAmount, setRefundAmount] = useState('')
   const [refundNote, setRefundNote] = useState('')
@@ -399,6 +405,12 @@ export default function ProfilePage() {
                     className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left text-sm ${activeTab === 'bayi-teminat' ? 'bg-accent-gold/15 text-accent-gold font-medium border border-accent-gold/20' : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'}`}
                   >
                     <Wallet size={18} className="text-accent-gold" /> {t("Teminat & İade Yönetimi", "Deposits & Refunds", "الضمانات والمرتجعات")}
+                  </button>
+                  <button 
+                    onClick={() => setActiveTab('urun-listeleri')}
+                    className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left text-sm ${activeTab === 'urun-listeleri' ? 'bg-accent-gold/15 text-accent-gold font-medium border border-accent-gold/20' : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'}`}
+                  >
+                    <ClipboardList size={18} className="text-accent-gold" /> {t("Ürün Listeleri", "Product Lists", "قوائم المنتجات")}
                   </button>
                 </>
               )}
@@ -1373,6 +1385,174 @@ export default function ProfilePage() {
                 </div>
               )
             })()}
+
+            {/* ==================== URUN LISTELERI (SOZLESME KAPILI) ==================== */}
+            {activeTab === 'urun-listeleri' && (isDealer || displayUser?.is_dealer) && (
+              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <div>
+                  <h2 className="text-2xl font-light mb-2 text-foreground">{t("Ürün Listeleri & Koku Profili Rehberi", "Product Lists & Scent Profile Guide", "قوائم المنتجات ودليل الروائح")}</h2>
+                  <p className="text-foreground/60 text-sm font-light">
+                    {t("Bayilere özel ürün kodları, benzer koku profilleri ve size özel fiyat listesi.", "Dealer-only product codes, scent profiles, and your special price list.", "رموز المنتجات الخاصة بالوكلاء وقائمة الأسعار الخاصة بك.")}
+                  </p>
+                </div>
+
+                {!productListAccepted ? (
+                  <div className="bg-background border border-accent-gold/40 rounded-3xl p-6 md:p-8 space-y-5 shadow-sm">
+                    <div className="flex items-center gap-3 text-accent-gold">
+                      <ShieldCheck size={22} />
+                      <h3 className="text-lg font-medium text-foreground">
+                        {t("Bilgilendirme, Marka Hakları ve Gizlilik Sözleşmesi", "Information, Trademark & Confidentiality Agreement", "اتفاقية المعلومات وحقوق العلامات التجارية والسرية")}
+                      </h3>
+                    </div>
+
+                    <div className="bg-foreground/[0.03] border border-foreground/10 rounded-2xl p-5 space-y-3 text-xs md:text-sm text-foreground/80 leading-relaxed max-h-[340px] overflow-y-auto">
+                      <p>
+                        <strong>1. Ticari Bağımsızlık ve Bağlayıcılık Yokluğu:</strong> Bu listede yer alan orijinal marka, ürün ve model adlarının <strong>Pien Parfüm Kozmetik Ltd. Şti.</strong> ile herhangi bir ticari ortaklığı, distribütörlüğü, lisans ilişkisi veya hukuki bağlayıcılığı bulunmamaktadır.
+                      </p>
+                      <p>
+                        <strong>2. Marka Hakları ve Bilgilendirme Amacı:</strong> Listede yer alan tüm marka, model ve parfüm adları ilgili tescilli marka sahiplerine aittir. Bu bilgiler, ürünlerimizin koku karakterini tarif etmek amacıyla yalnızca <strong>bilgilendirme amaçlı benzer koku profili</strong> olarak listelenmiştir; ürünlerimizin orijinal marka ürünü olduğu anlamına gelmez.
+                      </p>
+                      <p>
+                        <strong>3. Gizlilik ve Paylaşım Yasağı:</strong> Bu listede sunulan bilgiler <strong>kamuya açık bilgiler ve paylaşılan bilgiler değildir</strong>; yalnızca yetkili bayilerimizin iç bilgilendirmesi ve doğru ürün yönlendirmesi yapabilmesi için erişime açılmıştır.
+                      </p>
+                      <p>
+                        <strong>4. Son Kullanıcıya Gösterim Yasağı:</strong> Listede yer alan orijinal marka ve model isimleri hiçbir koşulda <strong>son kullanıcıya gösterilemez</strong>; mağaza vitrinlerinde, web sitelerinde, pazaryeri ilanlarında, sosyal medya paylaşımlarında, etiketlerde, faturalarda veya reklam materyallerinde kullanılamaz. Aykırı kullanımdan doğabilecek her türlü hukuki sorumluluk paylaşımı yapan bayiye aittir.
+                      </p>
+                      <p>
+                        <strong>5. Güncelleme Hakkı:</strong> Pien Parfüm Kozmetik Ltd. Şti., ürün listelerini, stok durumlarını ve bayi fiyatlarını önceden bildirmeksizin güncelleme veya erişimi kısıtlama hakkını saklı tutar.
+                      </p>
+                    </div>
+
+                    <label className="flex items-start gap-3 cursor-pointer select-none p-3 rounded-xl border border-foreground/10 hover:border-accent-gold/40 transition-colors">
+                      <input
+                        type="checkbox"
+                        checked={productListAgreed}
+                        onChange={e => setProductListAgreed(e.target.checked)}
+                        className="mt-0.5 w-4 h-4 accent-amber-600 cursor-pointer shrink-0"
+                      />
+                      <span className="text-xs md:text-sm text-foreground/90 font-medium">
+                        {t(
+                          "Yukarıdaki Bilgilendirme, Marka Hakları ve Gizlilik Sözleşmesi'ni okudum, anladım ve kabul ediyorum.",
+                          "I have read, understood, and agree to the Information, Trademark & Confidentiality Agreement above.",
+                          "لقد قرأت وفهمت وأوافق على اتفاقية المعلومات والسرية المذكورة أعلاه."
+                        )}
+                      </span>
+                    </label>
+
+                    <button
+                      type="button"
+                      disabled={!productListAgreed || productListLoading}
+                      onClick={async () => {
+                        if (!productListAgreed) return
+                        setProductListLoading(true)
+                        try {
+                          const token = localStorage.getItem('pn_session')
+                          const res = await fetch('/api/dealer/product-list', {
+                            headers: { Authorization: `Bearer ${token}` },
+                          })
+                          const data = await res.json()
+                          if (!res.ok) throw new Error(data?.error)
+                          setDealerProductList(Array.isArray(data.products) ? data.products : [])
+                          setProductListAccepted(true)
+                        } catch {
+                          alert(t('Ürün listesi yüklenemedi, lütfen tekrar deneyin.', 'Could not load product list.', 'تعذر تحميل قائمة المنتجات.'))
+                        } finally {
+                          setProductListLoading(false)
+                        }
+                      }}
+                      className="px-6 py-3 rounded-full bg-accent-gold text-background text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      {productListLoading
+                        ? t('Liste Hazırlanıyor...', 'Loading List...', 'جارٍ التحميل...')
+                        : t('Onayla ve Ürün Listesini Görüntüle', 'Confirm & View Product List', 'تأكيد وعرض قائمة المنتجات')}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="bg-background border border-foreground/10 rounded-3xl p-6 space-y-4">
+                    <div className="flex flex-col sm:flex-row gap-3 justify-between">
+                      <div className="relative flex-1">
+                        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/40" />
+                        <input
+                          type="text"
+                          value={productListSearch}
+                          onChange={e => setProductListSearch(e.target.value)}
+                          placeholder={t("SKU, ürün adı veya koku profili ara...", "Search SKU, product or scent profile...", "ابحث بالرمز أو الاسم...")}
+                          className="w-full bg-foreground/5 border border-foreground/10 rounded-xl pl-10 pr-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-accent-gold"
+                        />
+                      </div>
+                      <select
+                        value={productListSeries}
+                        onChange={e => setProductListSeries(e.target.value as any)}
+                        className="bg-foreground/5 border border-foreground/10 rounded-xl px-3 py-2.5 text-xs font-medium text-foreground"
+                      >
+                        <option value="all">{t("Tüm Seriler", "All Series", "جميع الفئات")}</option>
+                        <option value="pn">PN Serisi</option>
+                        <option value="pien">Pien Serisi</option>
+                        <option value="intense">Pien Intense</option>
+                        <option value="creative">Creative (CS-*)</option>
+                        <option value="luxury">Luxury (Pien LUX)</option>
+                      </select>
+                    </div>
+
+                    {(() => {
+                      const q = productListSearch.trim().toLowerCase()
+                      const filtered = dealerProductList.filter((p: any) => {
+                        if (productListSeries === 'pn' && !/^[MW][ 0-9]/i.test(p.sku)) return false
+                        if (productListSeries === 'pien' && (!/^Pien /i.test(p.sku) || /^Pien (Intense|LUX)/i.test(p.sku))) return false
+                        if (productListSeries === 'intense' && !/^Pien Intense/i.test(p.sku)) return false
+                        if (productListSeries === 'creative' && !/^CS-/i.test(p.sku)) return false
+                        if (productListSeries === 'luxury' && !/^Pien LUX/i.test(p.sku)) return false
+                        if (!q) return true
+                        return (
+                          p.sku.toLowerCase().includes(q) ||
+                          (p.originalName || '').toLowerCase().includes(q) ||
+                          (p.seoName || '').toLowerCase().includes(q)
+                        )
+                      })
+                      return (
+                        <div className="overflow-x-auto max-h-[540px] overflow-y-auto">
+                          <table className="w-full text-xs">
+                            <thead className="sticky top-0 bg-background">
+                              <tr className="border-b border-foreground/10 text-left text-[11px] text-foreground/50 uppercase">
+                                <th className="py-2.5 pr-3">SKU</th>
+                                <th className="py-2.5 px-3">{t("Benzer Koku Profili", "Similar Scent Profile", "ملف الرائحة المشابه")}</th>
+                                <th className="py-2.5 px-3">{t("Cinsiyet / Aile", "Gender / Family", "الجنس / العائلة")}</th>
+                                <th className="py-2.5 px-3 text-right">{t("Ürün Fiyatı", "Retail Price", "سعر التجزئة")}</th>
+                                <th className="py-2.5 pl-3 text-right">{t("Size Özel Fiyat", "Your Price", "سعرك الخاص")}</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {filtered.map((p: any) => (
+                                <tr key={p.sku} className="border-b border-foreground/5 last:border-0 hover:bg-foreground/[0.02]">
+                                  <td className="py-2.5 pr-3 font-mono font-semibold text-foreground">{p.sku}</td>
+                                  <td className="py-2.5 px-3 text-foreground/90 font-medium">{p.originalName}</td>
+                                  <td className="py-2.5 px-3 text-foreground/60">
+                                    {p.gender} {p.families?.length ? `· ${p.families.slice(0, 2).join(', ')}` : ''}
+                                  </td>
+                                  <td className="py-2.5 px-3 text-right text-foreground/50 line-through">
+                                    {p.retailPrice > 0 ? `${p.retailPrice.toLocaleString('tr-TR')} TL` : '-'}
+                                  </td>
+                                  <td className="py-2.5 pl-3 text-right font-semibold text-accent-gold">
+                                    {p.dealerPrice > 0 ? `${p.dealerPrice.toLocaleString('tr-TR')} TL` : '-'}
+                                  </td>
+                                </tr>
+                              ))}
+                              {filtered.length === 0 && (
+                                <tr>
+                                  <td colSpan={5} className="py-8 text-center text-foreground/40">
+                                    {t("Eşleşen ürün bulunamadı.", "No matching products found.", "لم يتم العثور على منتجات مطابقة.")}
+                                  </td>
+                                </tr>
+                              )}
+                            </tbody>
+                          </table>
+                        </div>
+                      )
+                    })()}
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* ==================== AYARLAR & GUVENLIK ==================== */}
             {activeTab === 'ayarlar' && (
