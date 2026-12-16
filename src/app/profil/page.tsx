@@ -62,6 +62,10 @@ export default function ProfilePage() {
 
   // Ambassador (Affiliate) States
   const [copiedRefCode, setCopiedRefCode] = useState(false)
+  const [editingRefCode, setEditingRefCode] = useState(false)
+  const [refCodeInput, setRefCodeInput] = useState('')
+  const [refCodeSaving, setRefCodeSaving] = useState(false)
+  const [refCodeMsg, setRefCodeMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [copiedRefLink, setCopiedRefLink] = useState(false)
   const [applyInstagram, setApplyInstagram] = useState('')
   const [applyType, setApplyType] = useState<'influencer' | 'b2b_sampler'>('influencer')
@@ -562,21 +566,92 @@ export default function ProfilePage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Referans Kodu */}
                     <div className="bg-background p-5 rounded-2xl border border-foreground/10 space-y-2">
-                      <span className="text-xs text-foreground/50 font-medium block">{t("Özel İndirim Kodunuz (%10 İndirim):", "Your Discount Code (10% off):", "رمز الخصم الخاص بك (خصم 10%):")}</span>
-                      <div className="flex items-center justify-between bg-foreground/5 p-3 rounded-xl">
-                        <span className="font-mono font-bold text-accent-gold text-base">{displayUser.referral_code}</span>
-                        <button 
-                          onClick={() => {
-                            navigator.clipboard.writeText(displayUser.referral_code)
-                            setCopiedRefCode(true)
-                            setTimeout(() => setCopiedRefCode(false), 2000)
-                          }}
-                          className="text-xs text-foreground hover:text-accent-gold flex items-center gap-1"
-                        >
-                          {copiedRefCode ? <Check size={13} /> : <Copy size={13} />}
-                          {copiedRefCode ? t("Kopyalandı", "Copied", "تم النسخ") : t("Kodu Kopyala", "Copy Code", "انسخ الرمز")}
-                        </button>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs text-foreground/50 font-medium block">{t("Özel İndirim Kodunuz (%10 İndirim):", "Your Discount Code (10% off):", "رمز الخصم الخاص بك (خصم 10%):")}</span>
+                        {!editingRefCode && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRefCodeInput(displayUser.referral_code || '')
+                              setRefCodeMsg(null)
+                              setEditingRefCode(true)
+                            }}
+                            className="text-[11px] font-medium text-accent-gold hover:underline"
+                          >
+                            {t("Kodu Değiştir", "Rename Code", "تغيير الرمز")}
+                          </button>
+                        )}
                       </div>
+
+                      {editingRefCode ? (
+                        <div className="flex flex-wrap items-center gap-2 bg-foreground/5 p-2.5 rounded-xl">
+                          <input
+                            type="text"
+                            value={refCodeInput}
+                            onChange={e => setRefCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ''))}
+                            placeholder="ORNEK10"
+                            maxLength={24}
+                            className="flex-1 min-w-[120px] bg-background border border-foreground/15 rounded-lg px-3 py-1.5 font-mono font-bold text-sm text-foreground focus:outline-none focus:border-accent-gold"
+                          />
+                          <button
+                            type="button"
+                            disabled={refCodeSaving}
+                            onClick={async () => {
+                              setRefCodeMsg(null)
+                              setRefCodeSaving(true)
+                              try {
+                                const token = localStorage.getItem('pn_session')
+                                const res = await fetch('/api/affiliate/rename-code', {
+                                  method: 'POST',
+                                  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                                  body: JSON.stringify({ code: refCodeInput }),
+                                })
+                                const data = await res.json()
+                                if (!res.ok) throw new Error(data?.error || 'Kod değiştirilemedi')
+                                const updatedUser = { ...displayUser, referral_code: data.referral_code }
+                                setUser(updatedUser)
+                                try { localStorage.setItem('user', JSON.stringify(updatedUser)) } catch {}
+                                setEditingRefCode(false)
+                                setRefCodeMsg({ type: 'success', text: t('İndirim kodunuz güncellendi.', 'Your discount code has been updated.', 'تم تحديث رمز الخصم الخاص بك.') })
+                              } catch (err: any) {
+                                setRefCodeMsg({ type: 'error', text: err?.message || t('Kod değiştirilemedi.', 'Could not rename code.', 'تعذر تغيير الرمز.') })
+                              } finally {
+                                setRefCodeSaving(false)
+                              }
+                            }}
+                            className="px-3 py-1.5 rounded-lg bg-accent-gold text-background text-xs font-semibold hover:opacity-90 disabled:opacity-50"
+                          >
+                            {refCodeSaving ? '...' : t("Kaydet", "Save", "حفظ")}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => { setEditingRefCode(false); setRefCodeMsg(null) }}
+                            className="px-2.5 py-1.5 rounded-lg bg-foreground/10 text-foreground/70 text-xs hover:bg-foreground/15"
+                          >
+                            {t("İptal", "Cancel", "إلغاء")}
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-between bg-foreground/5 p-3 rounded-xl">
+                          <span className="font-mono font-bold text-accent-gold text-base">{displayUser.referral_code}</span>
+                          <button 
+                            onClick={() => {
+                              navigator.clipboard.writeText(displayUser.referral_code)
+                              setCopiedRefCode(true)
+                              setTimeout(() => setCopiedRefCode(false), 2000)
+                            }}
+                            className="text-xs text-foreground hover:text-accent-gold flex items-center gap-1"
+                          >
+                            {copiedRefCode ? <Check size={13} /> : <Copy size={13} />}
+                            {copiedRefCode ? t("Kopyalandı", "Copied", "تم النسخ") : t("Kodu Kopyala", "Copy Code", "انسخ الرمز")}
+                          </button>
+                        </div>
+                      )}
+                      {refCodeMsg && (
+                        <p className={`text-[11px] ${refCodeMsg.type === 'success' ? 'text-emerald-500' : 'text-rose-500'}`}>
+                          {refCodeMsg.text}
+                        </p>
+                      )}
                       <p className="text-[11px] text-foreground/50">{t("Arkadaşlarınız sepet ekranında bu kodu girerek %10 indirim kazanır.", "Your friends get 10% off by entering this code at checkout.", "يحصل أصدقاؤك على خصم 10% بإدخال هذا الرمز في السلة.")}</p>
                     </div>
 
