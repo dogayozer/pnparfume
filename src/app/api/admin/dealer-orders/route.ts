@@ -26,7 +26,6 @@ export async function GET(req: Request) {
         orderNumber: true,
         totalAmount: true,
         status: true,
-        shippingFee: true,
         items: true,
         createdAt: true,
         customerName: true,

@@ -1155,9 +1155,6 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
                       <td className="px-3 py-2 text-gray-600">{totalQty} adet ({itemsArr.length} kalem)</td>
                       <td className="px-3 py-2 text-right font-semibold text-gray-900">
                         ₺{Number(o.totalAmount || 0).toLocaleString('tr-TR')}
-                        <span className="block text-[10px] text-gray-400 font-normal">
-                          {Number(o.shippingFee || 0) === 0 ? 'Ücretsiz Kargo' : `Kargo: ₺${o.shippingFee}`}
-                        </span>
                       </td>
                       <td className="px-3 py-2 text-center">
                         <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${st.cls}`}>{st.label}</span>
