@@ -101,10 +101,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/kurumsal/bayilik/dijital',
     '/kurumsal/bayi-katalogu',
     '/kendi-parfum-markani-yarat',
-    '/mix',
+    // '/mix' ve '/mix/engine' kapalıyken (next.config.ts yönlendirmesi) sitemap'e eklenmez.
     '/mix/b2b',
     '/mix/discovery-set',
-    '/mix/engine',
     '/quiz',
     '/en/wholesale',
     '/en/private-label',
