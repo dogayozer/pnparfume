@@ -123,7 +123,7 @@ export default function ProductCard({ product }: { product: ProductProps }) {
           </p>
           
           <div className="mt-auto pt-3 md:pt-4 flex flex-col gap-2 md:gap-3">
-            {dealerPrice != null && product.price > 0 ? (
+            {dealerPrice != null && product.price != null && product.price > 0 ? (
               <div className="flex flex-col gap-1">
                 <div className="flex items-baseline justify-between text-xs text-foreground/60">
                   <span>{t('Ürün Fiyatı', 'Product Price', 'سعر المنتج')}</span>
