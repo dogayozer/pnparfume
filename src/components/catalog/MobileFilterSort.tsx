@@ -8,10 +8,10 @@ import FilterSidebar from './FilterSidebar'
 import { useT } from '@/lib/i18n'
 
 const SORT_OPTIONS = [
-  { label: 'Çok Satanlar', en: 'Best Sellers', ar: 'الأكثر مبيعًا', value: 'best_sellers' },
-  { label: 'Artan Fiyatlar', en: 'Price: Low to High', ar: 'السعر: من الأقل', value: 'price_asc' },
-  { label: 'Yeni Gelenler', en: 'New Arrivals', ar: 'وصل حديثًا', value: 'newest' },
-  { label: 'İndirime Göre', en: 'By Discount', ar: 'حسب الخصم', value: 'discount' }
+  { label: 'Çok Satanlar', en: 'Best Sellers', ar: 'الأكثر مبيعًا', sq: 'Më të shiturat', value: 'best_sellers' },
+  { label: 'Artan Fiyatlar', en: 'Price: Low to High', ar: 'السعر: من الأقل', sq: 'Çmimi: nga më i ulëti', value: 'price_asc' },
+  { label: 'Yeni Gelenler', en: 'New Arrivals', ar: 'وصل حديثًا', sq: 'Të rejat', value: 'newest' },
+  { label: 'İndirime Göre', en: 'By Discount', ar: 'حسب الخصم', sq: 'Sipas zbritjes', value: 'discount' }
 ]
 
 export default function MobileFilterSort() {
@@ -24,7 +24,7 @@ export default function MobileFilterSort() {
   
   const currentSort = searchParams.get('sort') || 'best_sellers'
   const currentOpt = SORT_OPTIONS.find(o => o.value === currentSort) || SORT_OPTIONS[0]
-  const currentSortLabel = t(currentOpt.label, currentOpt.en, currentOpt.ar)
+  const currentSortLabel = t(currentOpt.label, currentOpt.en, currentOpt.ar, currentOpt.sq)
 
   const handleSort = (value: string) => {
     const params = new URLSearchParams(searchParams.toString())
@@ -44,7 +44,7 @@ export default function MobileFilterSort() {
           onClick={() => setIsFilterOpen(true)}
           className="flex-1 flex items-center justify-between border border-foreground/20 rounded px-4 py-2.5 text-[13px] font-bold bg-background"
         >
-          {t('Filtrele', 'Filter', 'تصفية')}
+          {t('Filtrele', 'Filter', 'تصفية', "Filtro")}
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
         </button>
         
@@ -71,7 +71,7 @@ export default function MobileFilterSort() {
                     onClick={() => handleSort(option.value)}
                     className={`w-full text-left px-4 py-3 text-sm font-medium hover:bg-foreground/5 transition-colors ${currentSort === option.value ? 'text-accent-gold bg-foreground/[0.02]' : 'text-foreground/80'}`}
                   >
-                    {t(option.label, option.en, option.ar)}
+                    {t(option.label, option.en, option.ar, option.sq)}
                   </button>
                 ))}
               </motion.div>
@@ -118,7 +118,7 @@ export default function MobileFilterSort() {
                   onClick={() => setIsFilterOpen(false)}
                   className="w-full bg-foreground text-background py-3 rounded-full text-sm font-bold hover:bg-accent-gold transition-colors"
                 >
-                  {t('Sonuçları Göster', 'Show Results', 'عرض النتائج')}
+                  {t('Sonuçları Göster', 'Show Results', 'عرض النتائج', "Shfaq rezultatet")}
                 </button>
               </div>
             </motion.div>

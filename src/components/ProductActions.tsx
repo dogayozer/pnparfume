@@ -99,11 +99,11 @@ export default function ProductActions({ sku, name, price, trendyolUrl, isOutOfS
       {dealerPrice != null && (
         <div className="mb-4 flex flex-col gap-1.5 px-4 py-3 rounded-2xl border border-accent-gold/40 bg-accent-gold/10">
           <div className="flex items-center justify-between text-xs text-foreground/60">
-            <span>{t('Ürün Fiyatı', 'Product Price', 'سعر المنتج')}</span>
+            <span>{t('Ürün Fiyatı', 'Product Price', 'سعر المنتج', "Çmimi i produktit")}</span>
             <span className="line-through font-medium">{money(price)}</span>
           </div>
           <div className="flex items-center justify-between gap-3">
-            <span className="text-xs font-bold uppercase tracking-widest text-accent-gold">{t('Size Özel Fiyat', 'Special Price for You', 'سعر خاص لك')}</span>
+            <span className="text-xs font-bold uppercase tracking-widest text-accent-gold">{t('Size Özel Fiyat', 'Special Price for You', 'سعر خاص لك', "Çmim i veçantë për ju")}</span>
             <span className="text-2xl font-light text-foreground">{money(dealerPrice)}</span>
           </div>
         </div>
@@ -119,11 +119,11 @@ export default function ProductActions({ sku, name, price, trendyolUrl, isOutOfS
             }`}
           >
             <ShoppingCart size={16} />
-            {t('Sepete Ekle', 'Add to Cart', 'أضف إلى السلة')}
+            {t('Sepete Ekle', 'Add to Cart', 'أضف إلى السلة', "Shto në shportë")}
           </button>
         ) : (
           <button disabled className="flex-1 flex items-center justify-center gap-3 px-8 py-4 bg-foreground/5 text-foreground/50 font-medium uppercase tracking-widest text-sm rounded-full cursor-not-allowed border border-foreground/10">
-            {t('Tükendi', 'Out of Stock', 'نفد من المخزون')}
+            {t('Tükendi', 'Out of Stock', 'نفد من المخزون', "E shitur")}
           </button>
         )}
       </div>
@@ -148,7 +148,7 @@ export default function ProductActions({ sku, name, price, trendyolUrl, isOutOfS
           className="flex items-center justify-center gap-2 px-6 py-3 mb-6 rounded-full border border-[#f27a1a] text-[#f27a1a] text-sm font-medium uppercase tracking-widest hover:bg-[#f27a1a] hover:text-white transition-colors"
         >
           <ExternalLink size={16} />
-          {t("Trendyol'dan Satın Al", 'Buy on Trendyol (Turkey)', 'اشترِ من Trendyol (تركيا)')}
+          {t("Trendyol'dan Satın Al", 'Buy on Trendyol (Turkey)', 'اشترِ من Trendyol (تركيا)', "Bli në Trendyol (Turqi)")}
         </a>
       )}
 
@@ -247,11 +247,11 @@ export default function ProductActions({ sku, name, price, trendyolUrl, isOutOfS
                           : 'border-foreground/10 text-foreground/30 cursor-not-allowed'
                       }`}
                     >
-                      <Wand2 size={16} /> {t("Bu Ürünü Bana Mix'le", 'Mix This For Me', 'اخلط لي هذا العطر')} ({t("+300 TL'den başlar",`from +${money(300)}`, `ابتداءً من +${money(300)}`)})
+                      <Wand2 size={16} /> {t("Bu Ürünü Bana Mix'le", 'Mix This For Me', 'اخلط لي هذا العطر', "Përzieje këtë për mua")} ({t("+300 TL'den başlar",`from +${money(300)}`, `ابتداءً من +${money(300)}`, `nga +${money(300)}`)})
                     </button>
                     {!canMix && (
                       <p className="text-xs text-foreground/40 mt-2 text-center">
-                        {t('Mix seçeneği yalnızca "Extrait" konsantrasyonu seçildiğinde aktif olur.', 'The Mix option is only available when the "Extrait" concentration is selected.', 'خيار الخلط متاح فقط عند اختيار تركيز "إكستريت".')}
+                        {t('Mix seçeneği yalnızca "Extrait" konsantrasyonu seçildiğinde aktif olur.', 'The Mix option is only available when the "Extrait" concentration is selected.', 'خيار الخلط متاح فقط عند اختيار تركيز "إكستريت".', "Opsioni Mix aktivizohet vetëm kur zgjidhet përqendrimi \"Extrait\".")}
                       </p>
                     )}
                   </div>

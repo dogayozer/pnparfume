@@ -95,12 +95,12 @@ export default function ProductCard({ product }: { product: ProductProps }) {
           )}
           {isOutOfStock && (
              <div className="absolute top-4 left-4 text-[10px] font-medium tracking-wider px-2 py-1 bg-accent-rose text-white rounded-full z-10 shadow-sm">
-               {t('STOKTA YOK', 'OUT OF STOCK', 'نفد المخزون')}
+               {t('STOKTA YOK', 'OUT OF STOCK', 'نفد المخزون', "E SHITUR")}
              </div>
           )}
           {!isOutOfStock && hasDiscount && (
              <div className="absolute top-4 left-4 text-[10px] font-bold tracking-wider px-2 py-1 bg-accent-gold text-background rounded-full z-10 shadow-sm">
-               {dealerPrice != null ? t('BAYİ FİYATI', 'DEALER PRICE', 'سعر الوكيل') : t(`%${discountPercent} İNDİRİM`, `${discountPercent}% OFF`, `خصم ${discountPercent}%`)}
+               {dealerPrice != null ? t('BAYİ FİYATI', 'DEALER PRICE', 'سعر الوكيل', "ÇMIMI I SHITËSIT") : t(`%${discountPercent} İNDİRİM`, `${discountPercent}% OFF`, `خصم ${discountPercent}%`, `${discountPercent}% ZBRITJE`)}
              </div>
           )}
         </div>
@@ -126,12 +126,12 @@ export default function ProductCard({ product }: { product: ProductProps }) {
             {dealerPrice != null && product.price != null && product.price > 0 ? (
               <div className="flex flex-col gap-1">
                 <div className="flex items-baseline justify-between text-xs text-foreground/60">
-                  <span>{t('Ürün Fiyatı', 'Product Price', 'سعر المنتج')}</span>
+                  <span>{t('Ürün Fiyatı', 'Product Price', 'سعر المنتج', "Çmimi i produktit")}</span>
                   <span className="line-through font-medium">{money(product.price)}</span>
                 </div>
                 <div className="flex items-baseline justify-between rounded-lg bg-accent-gold/10 border border-accent-gold/30 px-2.5 py-1.5">
                   <span className="text-[10px] md:text-[11px] font-bold text-accent-gold uppercase tracking-wider">
-                    {t('Size Özel Fiyat', 'Special Price', 'سعر خاص لك')}
+                    {t('Size Özel Fiyat', 'Special Price', 'سعر خاص لك', "Çmim i veçantë")}
                   </span>
                   <span className="text-base md:text-lg font-bold text-foreground">{money(dealerPrice)}</span>
                 </div>
@@ -144,18 +144,18 @@ export default function ProductCard({ product }: { product: ProductProps }) {
                 )}
               </span>
             ) : (
-              <span className="text-base md:text-lg font-bold text-foreground">{t('Fiyat Belirlenmedi', 'Price not set', 'السعر غير محدد')}</span>
+              <span className="text-base md:text-lg font-bold text-foreground">{t('Fiyat Belirlenmedi', 'Price not set', 'السعر غير محدد', "Çmimi nuk është përcaktuar")}</span>
             )}
             {!isOutOfStock && product.price && product.price > 0 ? (
               <button 
                 onClick={handleAddToCart}
                 className="w-full py-2 md:py-2.5 rounded border border-foreground text-foreground text-xs md:text-sm font-bold flex items-center justify-center hover:bg-foreground hover:text-background transition-colors"
               >
-                {t('Sepete Ekle', 'Add to Cart', 'أضف إلى السلة')}
+                {t('Sepete Ekle', 'Add to Cart', 'أضف إلى السلة', "Shto në shportë")}
               </button>
             ) : (
               <button disabled className="w-full py-2 md:py-2.5 rounded bg-foreground/10 text-foreground/50 text-xs md:text-sm font-bold cursor-not-allowed">
-                {isOutOfStock ? t('Tükendi', 'Out of Stock', 'نفد من المخزون') : t('Satışa Kapalı', 'Not for sale', 'غير متاح للبيع')}
+                {isOutOfStock ? t('Tükendi', 'Out of Stock', 'نفد من المخزون', "E shitur") : t('Satışa Kapalı', 'Not for sale', 'غير متاح للبيع', "Nuk është në shitje")}
               </button>
             )}
           </div>

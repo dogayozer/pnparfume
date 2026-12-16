@@ -207,31 +207,31 @@ export default function Navbar() {
 
           <nav className="flex flex-col gap-6 text-2xl font-light mt-8">
             <Link href="/katalog" className="border-b border-foreground/10 pb-4">
-              {t('Parfüm Koleksiyonu', 'Perfume Collection', 'مجموعة العطور')}
+              {t('Parfüm Koleksiyonu', 'Perfume Collection', 'مجموعة العطور', "Koleksioni i parfumeve")}
             </Link>
             <Link href="/mix/discovery-set" className="border-b border-foreground/10 pb-4 text-amber-500 font-normal flex items-center justify-between">
-              <span>{t("5'li Keşif Kutusu", 'Discovery Box (5 pcs)', 'صندوق الاكتشاف (5 قطع)')}</span>
-              <span className="text-xs bg-amber-500/20 text-amber-400 px-2.5 py-1 rounded-full font-bold uppercase tracking-wider">{t('Özel Set', 'Special Set', 'مجموعة خاصة')}</span>
+              <span>{t("5'li Keşif Kutusu", 'Discovery Box (5 pcs)', 'صندوق الاكتشاف (5 قطع)', "Kutia e zbulimit (5 copë)")}</span>
+              <span className="text-xs bg-amber-500/20 text-amber-400 px-2.5 py-1 rounded-full font-bold uppercase tracking-wider">{t('Özel Set', 'Special Set', 'مجموعة خاصة', "Komplet i veçantë")}</span>
             </Link>
             <Link href="/kesfet" className="border-b border-foreground/10 pb-4 flex items-center gap-3">
               <Sparkles size={24} className="text-accent-gold" />
-              {t('Koku Rehberi', 'Fragrance Guide', 'دليل العطور')}
+              {t('Koku Rehberi', 'Fragrance Guide', 'دليل العطور', "Udhëzuesi i aromave")}
             </Link>
             <Link href="/kurumsal/girisimcilere-ozel" className="border-b border-foreground/10 pb-4">
-              {t('Kurumsal & Bayilik', 'Corporate & Dealership', 'الشركة والوكالة')}
+              {t('Kurumsal & Bayilik', 'Corporate & Dealership', 'الشركة والوكالة', "Korporatë dhe partneritet")}
             </Link>
             <Link href={isDealer ? '/katalog' : '/bayi-girisi'} className="border-b border-foreground/10 pb-4">
-              {isDealer ? t('Bayi Fiyatları Aktif', 'Dealer Prices Active', 'أسعار الوكلاء مفعّلة') : t('Bayi Girişi', 'Dealer Login', 'دخول الوكلاء')}
+              {isDealer ? t('Bayi Fiyatları Aktif', 'Dealer Prices Active', 'أسعار الوكلاء مفعّلة', "Çmimet e shitësit aktive") : t('Bayi Girişi', 'Dealer Login', 'دخول الوكلاء', "Hyrja e shitësve")}
             </Link>
             {user ? (
               <Link href="/profil" className="border-b border-foreground/10 pb-4 flex items-center gap-3">
                 <User size={24} />
-                {user.name} ({t('Profil', 'Profile', 'الملف الشخصي')})
+                {user.name} ({t('Profil', 'Profile', 'الملف الشخصي', "Profili")})
               </Link>
             ) : (
               <Link href="/hesap" className="border-b border-foreground/10 pb-4 flex items-center gap-3">
                 <User size={24} />
-                {t('Hesabım', 'My Account', 'حسابي')}
+                {t('Hesabım', 'My Account', 'حسابي', "Llogaria ime")}
               </Link>
             )}
           </nav>

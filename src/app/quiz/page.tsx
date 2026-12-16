@@ -36,11 +36,11 @@ const questions = [
   }
 ]
 
-const D: Record<string, [string, string]> = {"Bugün kendini nasıl hissetmek istiyorsun?": ["How do you want to feel today?", "كيف تريد أن تشعر اليوم؟"], "Enerjik & Özgür": ["Energetic & Free", "نشيط وحر"], "Gizemli & Derin": ["Mysterious & Deep", "غامض وعميق"], "Zarif & Klasik": ["Elegant & Classic", "أنيق وكلاسيكي"], "Hangi ortam sana daha çok hitap ediyor?": ["Which setting appeals to you more?", "أي أجواء تروق لك أكثر؟"], "Yağmur Sonrası Orman": ["Forest After Rain", "غابة بعد المطر"], "Loş Bir Jazz Bar": ["A Dimly Lit Jazz Bar", "حانة جاز خافتة الإضاءة"], "Güneşli Bir Sahil": ["A Sunny Beach", "شاطئ مشمس"], "Hangi notalar ruhuna dokunur?": ["Which notes touch your soul?", "أي النوتات تلامس روحك؟"], "Odunsu & Baharatlı": ["Woody & Spicy", "خشبي وتوابل"], "Taze & Çiçeksi": ["Fresh & Floral", "منعش وزهري"], "Tatlı & Oryantal": ["Sweet & Oriental", "حلو وشرقي"]}
+const D: Record<string, [string, string, string]> = {"Bugün kendini nasıl hissetmek istiyorsun?": ["How do you want to feel today?", "كيف تريد أن تشعر اليوم؟", "Si dëshironi të ndiheni sot?"], "Enerjik & Özgür": ["Energetic & Free", "نشيط وحر", "Energjik dhe i lirë"], "Gizemli & Derin": ["Mysterious & Deep", "غامض وعميق", "Misterioz dhe i thellë"], "Zarif & Klasik": ["Elegant & Classic", "أنيق وكلاسيكي", "Elegant dhe klasik"], "Hangi ortam sana daha çok hitap ediyor?": ["Which setting appeals to you more?", "أي أجواء تروق لك أكثر؟", "Cili ambient ju tërheq më shumë?"], "Yağmur Sonrası Orman": ["Forest After Rain", "غابة بعد المطر", "Pylli pas shiut"], "Loş Bir Jazz Bar": ["A Dimly Lit Jazz Bar", "حانة جاز خافتة الإضاءة", "Një bar jazz me drita të zbehta"], "Güneşli Bir Sahil": ["A Sunny Beach", "شاطئ مشمس", "Plazh me diell"], "Hangi notalar ruhuna dokunur?": ["Which notes touch your soul?", "أي النوتات تلامس روحك؟", "Cilat nota ju prekin shpirtin?"], "Odunsu & Baharatlı": ["Woody & Spicy", "خشبي وتوابل", "Drusore dhe me erëza"], "Taze & Çiçeksi": ["Fresh & Floral", "منعش وزهري", "E freskët dhe lulore"], "Tatlı & Oryantal": ["Sweet & Oriental", "حلو وشرقي", "E ëmbël dhe orientale"]}
 
 export default function QuizPage() {
   const t = useT()
-  const tq = (x: string) => (D[x] ? t(x, D[x][0], D[x][1]) : x)
+  const tq = (x: string) => (D[x] ? t(x, D[x][0], D[x][1], D[x][2]) : x)
   const [currentStep, setCurrentStep] = useState(0)
   const [answers, setAnswers] = useState<Record<number, string>>({})
   const [email, setEmail] = useState('')
@@ -76,7 +76,7 @@ export default function QuizPage() {
         {!resultReady && (
           <div className="mb-12">
             <div className="flex justify-between text-xs uppercase tracking-widest text-foreground/40 mb-2">
-              <span>{t("Ruh Haline Göre Koku Bul", "Find a Fragrance by Mood", "اعثر على عطرك حسب مزاجك")}</span>
+              <span>{t("Ruh Haline Göre Koku Bul", "Find a Fragrance by Mood", "اعثر على عطرك حسب مزاجك", "Gjej një aromë sipas humorit")}</span>
               <span>{Math.min(currentStep + 1, questions.length)} / {questions.length}</span>
             </div>
             <div className="h-1 bg-foreground/10 rounded-full overflow-hidden">
@@ -130,9 +130,9 @@ export default function QuizPage() {
             <div className="w-16 h-16 bg-accent-gold/10 rounded-full flex items-center justify-center mx-auto mb-6 text-accent-gold">
               <Sparkles size={32} />
             </div>
-            <h2 className="text-3xl font-light text-foreground mb-4">{t("Profiliniz Analiz Ediliyor", "Analyzing Your Profile", "جارٍ تحليل ملفك")}</h2>
+            <h2 className="text-3xl font-light text-foreground mb-4">{t("Profiliniz Analiz Ediliyor", "Analyzing Your Profile", "جارٍ تحليل ملفك", "Profili juaj po analizohet")}</h2>
             <p className="text-foreground/60 mb-8 font-light leading-relaxed">
-              {t("Verdiğiniz cevaplara göre yapay zeka destekli koku eşleştirme algoritmamız sizin için en kusursuz \"İmza Kokuyu\" buldu. Sonucu görmek ve size özel %15 indirimi almak için e-posta adresinizi girin.", "Based on your answers, our AI-powered fragrance matching algorithm found your most perfect \"Signature Scent\". Enter your email to see the result and get your exclusive 15% discount.", "بناءً على إجاباتك، وجدت خوارزمية مطابقة العطور بالذكاء الاصطناعي \"عطرك المميز\" الأمثل. أدخل بريدك الإلكتروني لرؤية النتيجة والحصول على خصم 15% الخاص بك.")}
+              {t("Verdiğiniz cevaplara göre yapay zeka destekli koku eşleştirme algoritmamız sizin için en kusursuz \"İmza Kokuyu\" buldu. Sonucu görmek ve size özel %15 indirimi almak için e-posta adresinizi girin.", "Based on your answers, our AI-powered fragrance matching algorithm found your most perfect \"Signature Scent\". Enter your email to see the result and get your exclusive 15% discount.", "بناءً على إجاباتك، وجدت خوارزمية مطابقة العطور بالذكاء الاصطناعي \"عطرك المميز\" الأمثل. أدخل بريدك الإلكتروني لرؤية النتيجة والحصول على خصم 15% الخاص بك.", "Bazuar në përgjigjet tuaja, algoritmi ynë i përputhjes së aromave me inteligjencë artificiale gjeti \"Aromën tuaj Personale\" më të përsosur. Vendosni email-in për të parë rezultatin dhe për të marrë zbritjen ekskluzive 15%.")}
             </p>
             
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -141,7 +141,7 @@ export default function QuizPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder={t("E-posta adresiniz", "Your email address", "بريدك الإلكتروني")}
+                placeholder={t("E-posta adresiniz", "Your email address", "بريدك الإلكتروني", "Adresa juaj e email-it")}
                 className="w-full bg-background border border-foreground/20 rounded-md py-4 px-4 text-center focus:outline-none focus:border-accent-gold text-foreground placeholder:text-foreground/30"
               />
               <button 
@@ -149,10 +149,10 @@ export default function QuizPage() {
                 disabled={isSubmitting}
                 className="w-full bg-foreground text-background py-4 uppercase tracking-widest text-sm font-medium hover:bg-accent-gold transition-colors disabled:opacity-70 flex justify-center items-center gap-2"
               >
-                {isSubmitting ? t("Analiz Ediliyor...", "Analyzing...", "جارٍ التحليل...") : t("Sonucumu Göster", "Show My Result", "اعرض نتيجتي")} <ArrowRight size={16} />
+                {isSubmitting ? t("Analiz Ediliyor...", "Analyzing...", "جارٍ التحليل...", "Duke analizuar...") : t("Sonucumu Göster", "Show My Result", "اعرض نتيجتي", "Shfaq rezultatin tim")} <ArrowRight size={16} />
               </button>
               <p className="text-xs text-foreground/40 mt-4">
-                {t("Söz veriyoruz, spam göndermeyeceğiz. Sadece ruhunuza hitap eden notalar.", "We promise no spam. Only notes that speak to your soul.", "نعدك بعدم إرسال رسائل مزعجة. فقط نوتات تخاطب روحك.")}
+                {t("Söz veriyoruz, spam göndermeyeceğiz. Sadece ruhunuza hitap eden notalar.", "We promise no spam. Only notes that speak to your soul.", "نعدك بعدم إرسال رسائل مزعجة. فقط نوتات تخاطب روحك.", "Premtojmë që nuk dërgojmë spam. Vetëm nota që i flasin shpirtit tuaj.")}
               </p>
             </form>
           </div>
@@ -162,10 +162,10 @@ export default function QuizPage() {
         {resultReady && (
           <div className="animate-in fade-in slide-in-from-bottom-8 duration-700 pt-8">
             <div className="text-center mb-12">
-              <span className="text-accent-gold text-sm font-medium tracking-widest uppercase mb-4 block">{t("Eşleşme Oranı: %94", "Match Rate: 94%", "نسبة التطابق: 94%")}</span>
-              <h2 className="text-4xl lg:text-5xl font-light text-foreground mb-4">{t("Sizin İmza Kokunuz: Pera Leather & Amber", "Your Signature Scent: Pera Leather & Amber", "عطرك المميز: Pera Leather & Amber")}</h2>
+              <span className="text-accent-gold text-sm font-medium tracking-widest uppercase mb-4 block">{t("Eşleşme Oranı: %94", "Match Rate: 94%", "نسبة التطابق: 94%", "Përputhja: 94%")}</span>
+              <h2 className="text-4xl lg:text-5xl font-light text-foreground mb-4">{t("Sizin İmza Kokunuz: Pera Leather & Amber", "Your Signature Scent: Pera Leather & Amber", "عطرك المميز: Pera Leather & Amber", "Aroma juaj personale: Pera Leather & Amber")}</h2>
               <p className="text-foreground/60 max-w-2xl mx-auto font-light text-lg">
-                {t("Seçimleriniz derin, karizmatik ve iz bırakan bir ruha sahip olduğunuzu gösteriyor. Derinin asi duruşuyla amberin sıcaklığını birleştiren bu koku tam size göre.", "Your choices show a deep, charismatic soul that leaves a mark. This scent, combining the rebellious stance of leather with the warmth of amber, is made for you.", "تُظهر اختياراتك روحًا عميقة وجذابة تترك أثرًا. هذا العطر الذي يجمع تمرّد الجلد مع دفء العنبر مصنوع لك.")}
+                {t("Seçimleriniz derin, karizmatik ve iz bırakan bir ruha sahip olduğunuzu gösteriyor. Derinin asi duruşuyla amberin sıcaklığını birleştiren bu koku tam size göre.", "Your choices show a deep, charismatic soul that leaves a mark. This scent, combining the rebellious stance of leather with the warmth of amber, is made for you.", "تُظهر اختياراتك روحًا عميقة وجذابة تترك أثرًا. هذا العطر الذي يجمع تمرّد الجلد مع دفء العنبر مصنوع لك.", "Zgjedhjet tuaja tregojnë një shpirt të thellë e karizmatik që lë gjurmë. Kjo aromë, që bashkon karakterin rebel të lëkurës me ngrohtësinë e qelibarit, është krijuar për ju.")}
               </p>
             </div>
 
@@ -177,25 +177,25 @@ export default function QuizPage() {
                 <div>
                   <h3 className="text-2xl font-medium text-foreground mb-2">Pera Leather & Amber</h3>
                   <div className="flex gap-2">
-                    <span className="text-xs bg-foreground/10 px-2 py-1 rounded text-foreground/70 uppercase">{t("Odunsu", "Woody", "خشبي")}</span>
-                    <span className="text-xs bg-foreground/10 px-2 py-1 rounded text-foreground/70 uppercase">{t("Deri", "Leather", "جلد")}</span>
-                    <span className="text-xs bg-foreground/10 px-2 py-1 rounded text-foreground/70 uppercase">{t("Sıcak Baharat", "Warm Spice", "توابل دافئة")}</span>
+                    <span className="text-xs bg-foreground/10 px-2 py-1 rounded text-foreground/70 uppercase">{t("Odunsu", "Woody", "خشبي", "Drusore")}</span>
+                    <span className="text-xs bg-foreground/10 px-2 py-1 rounded text-foreground/70 uppercase">{t("Deri", "Leather", "جلد", "Lëkurë")}</span>
+                    <span className="text-xs bg-foreground/10 px-2 py-1 rounded text-foreground/70 uppercase">{t("Sıcak Baharat", "Warm Spice", "توابل دافئة", "Erëza e ngrohtë")}</span>
                   </div>
                 </div>
 
                 <div className="space-y-4">
                   <div className="p-4 bg-accent-gold/10 border border-accent-gold/20 rounded-lg">
-                    <p className="text-sm text-accent-gold font-medium mb-1">{t("Hoş Geldin Hediyesi", "Welcome Gift", "هدية الترحيب")}</p>
-                    <p className="text-xs text-accent-gold/80">{t("QUIZ15 kodunu sepette kullanarak bu ürüne %15 indirimle sahip olabilirsiniz.", "Use code QUIZ15 in your cart to get 15% off this product.", "استخدم الرمز QUIZ15 في السلة للحصول على خصم 15% على هذا المنتج.")}</p>
+                    <p className="text-sm text-accent-gold font-medium mb-1">{t("Hoş Geldin Hediyesi", "Welcome Gift", "هدية الترحيب", "Dhuratë mirëseardhjeje")}</p>
+                    <p className="text-xs text-accent-gold/80">{t("QUIZ15 kodunu sepette kullanarak bu ürüne %15 indirimle sahip olabilirsiniz.", "Use code QUIZ15 in your cart to get 15% off this product.", "استخدم الرمز QUIZ15 في السلة للحصول على خصم 15% على هذا المنتج.", "Përdorni kodin QUIZ15 në shportë për 15% zbritje në këtë produkt.")}</p>
                   </div>
                 </div>
 
                 <Link href="/urun/pera-leather-amber" className="inline-block w-full text-center bg-foreground text-background py-4 uppercase tracking-widest text-sm font-medium hover:bg-accent-gold transition-colors">
-                  {t("Ürünü İncele", "View Product", "عرض المنتج")}
+                  {t("Ürünü İncele", "View Product", "عرض المنتج", "Shiko produktin")}
                 </Link>
                 
                 <button className="w-full text-center py-4 uppercase tracking-widest text-sm font-medium text-foreground/60 hover:text-foreground transition-colors border border-foreground/20 hover:border-foreground">
-                  {t("Sonucu Paylaş", "Share Result", "مشاركة النتيجة")}
+                  {t("Sonucu Paylaş", "Share Result", "مشاركة النتيجة", "Shpërndaje rezultatin")}
                 </button>
               </div>
             </div>

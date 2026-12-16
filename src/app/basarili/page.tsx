@@ -57,7 +57,7 @@ export default function BasariliPage() {
           transition={{ delay: 0.2 }}
           className="text-xs uppercase tracking-[0.3em] text-accent-gold font-semibold block mb-3"
         >
-          {t("Ödeme Onaylandı & Sipariş Alındı", "Payment Confirmed & Order Received", "تم تأكيد الدفع واستلام الطلب")}
+          {t("Ödeme Onaylandı & Sipariş Alındı", "Payment Confirmed & Order Received", "تم تأكيد الدفع واستلام الطلب", "Pagesa u konfirmua dhe porosia u pranua")}
         </motion.span>
 
         <motion.h1
@@ -66,7 +66,7 @@ export default function BasariliPage() {
           transition={{ delay: 0.3 }}
           className="text-3xl sm:text-4xl font-extralight tracking-wide text-foreground mb-4"
         >
-          {t("İmza Kokunuz", "Your Signature Scent is", "عطرك المميز")} <span className="font-serif italic font-normal text-accent-gold">{t("Hazırlanıyor", "Being Prepared", "قيد التحضير")}</span>
+          {t("İmza Kokunuz", "Your Signature Scent is", "عطرك المميز", "Aroma juaj personale")} <span className="font-serif italic font-normal text-accent-gold">{t("Hazırlanıyor", "Being Prepared", "قيد التحضير", "po përgatitet")}</span>
         </motion.h1>
 
         <motion.p
@@ -75,7 +75,7 @@ export default function BasariliPage() {
           transition={{ delay: 0.4 }}
           className="text-sm text-foreground/70 font-light max-w-lg mx-auto leading-relaxed mb-10"
         >
-          {t("Siparişiniz başarıyla oluşturuldu. Özel PN Parfüm kutunuz özenle paketlenip 24 saat içerisinde kargoya teslim edilecektir.", "Your order has been created successfully. Your special PN Parfüm box will be carefully packed and handed to the courier within 24 hours.", "تم إنشاء طلبك بنجاح. سيتم تغليف علبة PN Parfüm الخاصة بك بعناية وتسليمها لشركة الشحن خلال 24 ساعة.")}
+          {t("Siparişiniz başarıyla oluşturuldu. Özel PN Parfüm kutunuz özenle paketlenip 24 saat içerisinde kargoya teslim edilecektir.", "Your order has been created successfully. Your special PN Parfüm box will be carefully packed and handed to the courier within 24 hours.", "تم إنشاء طلبك بنجاح. سيتم تغليف علبة PN Parfüm الخاصة بك بعناية وتسليمها لشركة الشحن خلال 24 ساعة.", "Porosia juaj u krijua me sukses. Kutia juaj e veçantë PN Parfüm do të paketohet me kujdes dhe do t'i dorëzohet korrierit brenda 24 orëve.")}
         </motion.p>
 
         {/* Info Cards Grid */}
@@ -89,24 +89,24 @@ export default function BasariliPage() {
             <div className="w-8 h-8 rounded-xl bg-accent-gold/10 text-accent-gold flex items-center justify-center mb-3">
               <Truck size={18} />
             </div>
-            <h4 className="text-xs font-semibold text-foreground mb-1">{t("Hızlı & Sigortalı Kargo", "Fast & Insured Shipping", "شحن سريع ومؤمَّن")}</h4>
-            <p className="text-[11px] text-foreground/60 leading-relaxed font-light">{t("Özel korumalı ambalajında güvenle kapınıza gelir.", "Arrives safely at your door in protective packaging.", "يصل إلى بابك بأمان في عبوة واقية.")}</p>
+            <h4 className="text-xs font-semibold text-foreground mb-1">{t("Hızlı & Sigortalı Kargo", "Fast & Insured Shipping", "شحن سريع ومؤمَّن", "Dërgesë e shpejtë dhe e siguruar")}</h4>
+            <p className="text-[11px] text-foreground/60 leading-relaxed font-light">{t("Özel korumalı ambalajında güvenle kapınıza gelir.", "Arrives safely at your door in protective packaging.", "يصل إلى بابك بأمان في عبوة واقية.", "Mbërrin e sigurt te dera juaj në paketim mbrojtës.")}</p>
           </div>
 
           <div className="bg-foreground/[0.03] border border-foreground/10 rounded-2xl p-4">
             <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-3">
               <MessageCircle size={18} />
             </div>
-            <h4 className="text-xs font-semibold text-foreground mb-1">{t("SMS & Takip Bildirimi", "SMS & Tracking Notification", "رسالة نصية وإشعار التتبع")}</h4>
-            <p className="text-[11px] text-foreground/60 leading-relaxed font-light">{t("Kargo takip numaranız SMS ve WhatsApp ile iletilir.", "Your tracking number is sent by SMS and WhatsApp.", "يُرسل رقم تتبع الشحنة عبر الرسائل النصية وواتساب.")}</p>
+            <h4 className="text-xs font-semibold text-foreground mb-1">{t("SMS & Takip Bildirimi", "SMS & Tracking Notification", "رسالة نصية وإشعار التتبع", "Njoftim me SMS dhe gjurmim")}</h4>
+            <p className="text-[11px] text-foreground/60 leading-relaxed font-light">{t("Kargo takip numaranız SMS ve WhatsApp ile iletilir.", "Your tracking number is sent by SMS and WhatsApp.", "يُرسل رقم تتبع الشحنة عبر الرسائل النصية وواتساب.", "Numri i gjurmimit dërgohet me SMS dhe WhatsApp.")}</p>
           </div>
 
           <div className="bg-foreground/[0.03] border border-foreground/10 rounded-2xl p-4">
             <div className="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center mb-3">
               <ShieldCheck size={18} />
             </div>
-            <h4 className="text-xs font-semibold text-foreground mb-1">{t("%100 Memnuniyet", "100% Satisfaction", "رضا بنسبة 100%")}</h4>
-            <p className="text-[11px] text-foreground/60 leading-relaxed font-light">{t("Koku kalıcılığı ve yayılım garantisiyle üretilmiştir.", "Made with a guarantee of fragrance longevity and projection.", "صُنع مع ضمان ثبات العطر وانتشاره.")}</p>
+            <h4 className="text-xs font-semibold text-foreground mb-1">{t("%100 Memnuniyet", "100% Satisfaction", "رضا بنسبة 100%", "100% kënaqësi")}</h4>
+            <p className="text-[11px] text-foreground/60 leading-relaxed font-light">{t("Koku kalıcılığı ve yayılım garantisiyle üretilmiştir.", "Made with a guarantee of fragrance longevity and projection.", "صُنع مع ضمان ثبات العطر وانتشاره.", "E prodhuar me garanci për qëndrueshmëri dhe përhapje të aromës.")}</p>
           </div>
         </motion.div>
 
@@ -121,14 +121,14 @@ export default function BasariliPage() {
             href="/profil"
             className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-foreground text-background font-medium text-xs tracking-wider uppercase hover:bg-accent-gold transition-all duration-300 shadow-xl flex items-center justify-center gap-2"
           >
-            <PackageCheck size={16} /> {t("Siparişlerimi İncele", "View My Orders", "عرض طلباتي")}
+            <PackageCheck size={16} /> {t("Siparişlerimi İncele", "View My Orders", "عرض طلباتي", "Shiko porositë e mia")}
           </Link>
 
           <Link
             href="/katalog"
             className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-foreground/5 hover:bg-foreground/10 text-foreground border border-foreground/15 font-medium text-xs tracking-wider uppercase transition-colors flex items-center justify-center gap-2"
           >
-            <ShoppingBag size={16} /> {t("Koleksiyona Göz At", "Browse the Collection", "تصفح المجموعة")}
+            <ShoppingBag size={16} /> {t("Koleksiyona Göz At", "Browse the Collection", "تصفح المجموعة", "Shfletoni koleksionin")}
           </Link>
         </motion.div>
       </div>

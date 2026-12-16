@@ -39,12 +39,12 @@ const getCachedHomeProducts = unstable_cache(
 )
 
 // Koleksiyon sloganlarının çevirileri (kaynak: collections.ts; eksikse Türkçe kaynağa düşer).
-const TAGLINE_I18N: Record<string, { en: string; ar: string }> = {
-  pn: { en: 'The main PN Parfüm collection', ar: 'مجموعة PN Parfüm الرئيسية' },
-  'pien-creative': { en: 'New-generation character scents', ar: 'عطور بشخصية من الجيل الجديد' },
-  pien: { en: 'The Pien-signed series of PN scents', ar: 'سلسلة عطور PN بتوقيع Pien' },
-  'pien-intense': { en: 'Pien scents with intense essence', ar: 'عطور Pien ذات التركيز العالي' },
-  'pien-luxury': { en: 'Extrait de Parfum, up to 30% essence', ar: 'Extrait de Parfum بتركيز يصل إلى 30%' },
+const TAGLINE_I18N: Record<string, { en: string; ar: string; sq: string }> = {
+  pn: { en: 'The main PN Parfüm collection', ar: 'مجموعة PN Parfüm الرئيسية', sq: 'Koleksioni kryesor PN Parfüm' },
+  'pien-creative': { en: 'New-generation character scents', ar: 'عطور بشخصية من الجيل الجديد', sq: 'Aroma me karakter të gjeneratës së re' },
+  pien: { en: 'The Pien-signed series of PN scents', ar: 'سلسلة عطور PN بتوقيع Pien', sq: 'Seria e aromave PN me firmën Pien' },
+  'pien-intense': { en: 'Pien scents with intense essence', ar: 'عطور Pien ذات التركيز العالي', sq: 'Aroma Pien me esencë intensive' },
+  'pien-luxury': { en: 'Extrait de Parfum, up to 30% essence', ar: 'Extrait de Parfum بتركيز يصل إلى 30%', sq: 'Extrait de Parfum, deri në 30% esencë' },
 }
 
 export const metadata = { alternates: { canonical: 'https://pnparfume.com' } }
@@ -147,13 +147,13 @@ export default async function Home({
       <section className="pt-8 pb-20 px-4 md:px-12 max-w-7xl mx-auto w-full">
         <div className="flex justify-between items-end mb-4 md:mb-12">
           <div>
-            <h2 className="text-lg md:text-4xl font-medium md:font-light mb-2 md:mb-4"><T tr="Çok Satanlar" en="Best Sellers" ar="الأكثر مبيعًا" /></h2>
+            <h2 className="text-lg md:text-4xl font-medium md:font-light mb-2 md:mb-4"><T tr="Çok Satanlar" en="Best Sellers" ar="الأكثر مبيعًا" sq={"Më të shiturat"} /></h2>
             <p className="text-foreground/60 max-w-xl hidden md:block">
-              <T tr="Müşterilerimiz tarafından beğenilen, teninizle en iyi uyumu yakalayacak özel harmanlar." en="Signature blends loved by our customers, made to harmonize best with your skin." ar="مزيجات خاصة أحبها عملاؤنا، تنسجم تمامًا مع بشرتك." />
+              <T tr="Müşterilerimiz tarafından beğenilen, teninizle en iyi uyumu yakalayacak özel harmanlar." en="Signature blends loved by our customers, made to harmonize best with your skin." ar="مزيجات خاصة أحبها عملاؤنا، تنسجم تمامًا مع بشرتك." sq={"Përzierje të veçanta, të pëlqyera nga klientët tanë, të krijuara për t'u harmonizuar sa më mirë me lëkurën tuaj."} />
             </p>
           </div>
           <Link href="/katalog" className="text-[11px] md:text-sm font-medium hover:text-accent-rose transition-colors pb-2 md:pb-0 underline underline-offset-4">
-            <T tr="Tüm Ürünler" en="All Products" ar="جميع المنتجات" /> &rarr;
+            <T tr="Tüm Ürünler" en="All Products" ar="جميع المنتجات" sq={"Të gjitha produktet"} /> &rarr;
           </Link>
         </div>
 
@@ -180,23 +180,23 @@ export default async function Home({
           </div>
         ) : (
           <div className="text-center py-16 bg-foreground/[0.02] rounded-2xl border border-foreground/5">
-            <p className="text-foreground/50 mb-3"><T tr="Seçtiğin filtrelerle eşleşen ürün bulunamadı." en="No products match your filters." ar="لا توجد منتجات تطابق عوامل التصفية." /></p>
+            <p className="text-foreground/50 mb-3"><T tr="Seçtiğin filtrelerle eşleşen ürün bulunamadı." en="No products match your filters." ar="لا توجد منتجات تطابق عوامل التصفية." sq={"Asnjë produkt nuk përputhet me filtrat e zgjedhur."} /></p>
             <Link href="/katalog" className="text-sm font-medium underline underline-offset-4 hover:text-accent-rose">
-              <T tr="Tüm koleksiyonu incele" en="Browse the full collection" ar="تصفح المجموعة الكاملة" />
+              <T tr="Tüm koleksiyonu incele" en="Browse the full collection" ar="تصفح المجموعة الكاملة" sq={"Shfletoni të gjithë koleksionin"} />
             </Link>
           </div>
         )}
 
         <div className="mt-12 text-center md:hidden">
            <Link href="/katalog" className="inline-block border border-foreground text-foreground px-8 py-3 rounded-full text-sm font-medium hover:bg-foreground hover:text-background transition-colors">
-             <T tr="Tümünü Gör" en="View All" ar="عرض الكل" />
+             <T tr="Tümünü Gör" en="View All" ar="عرض الكل" sq={"Shiko të gjitha"} />
            </Link>
         </div>
       </section>
 
       {/* Koleksiyonlar */}
       <section className="pb-16 px-4 md:px-12 max-w-7xl mx-auto w-full">
-        <h2 className="text-lg md:text-4xl font-medium md:font-light mb-4 md:mb-8"><T tr="Koleksiyonlar" en="Collections" ar="المجموعات" /></h2>
+        <h2 className="text-lg md:text-4xl font-medium md:font-light mb-4 md:mb-8"><T tr="Koleksiyonlar" en="Collections" ar="المجموعات" sq={"Koleksionet"} /></h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
           {COLLECTIONS.map((c) => (
             <Link
@@ -204,10 +204,10 @@ export default async function Home({
               href={`/koleksiyonlar/${c.slug}`}
               className="group block rounded-2xl border border-foreground/10 p-6 md:p-8 hover:border-accent-gold transition-colors"
             >
-              <span className="text-accent-gold text-[10px] uppercase tracking-[0.3em]"><T tr="Koleksiyon" en="Collection" ar="مجموعة" /></span>
+              <span className="text-accent-gold text-[10px] uppercase tracking-[0.3em]"><T tr="Koleksiyon" en="Collection" ar="مجموعة" sq={"Koleksion"} /></span>
               <h3 className="text-2xl font-light mt-2 mb-2">{c.name}</h3>
-              <p className="text-sm text-foreground/60 mb-4"><T tr={c.tagline} en={TAGLINE_I18N[c.slug]?.en} ar={TAGLINE_I18N[c.slug]?.ar} /></p>
-              <span className="text-sm underline underline-offset-4 group-hover:text-accent-gold"><T tr="Koleksiyonu gör" en="View collection" ar="عرض المجموعة" /> &rarr;</span>
+              <p className="text-sm text-foreground/60 mb-4"><T tr={c.tagline} en={TAGLINE_I18N[c.slug]?.en} ar={TAGLINE_I18N[c.slug]?.ar} sq={TAGLINE_I18N[c.slug]?.sq} /></p>
+              <span className="text-sm underline underline-offset-4 group-hover:text-accent-gold"><T tr="Koleksiyonu gör" en="View collection" ar="عرض المجموعة" sq={"Shiko koleksionin"} /> &rarr;</span>
             </Link>
           ))}
         </div>

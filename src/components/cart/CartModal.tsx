@@ -24,7 +24,7 @@ export default function CartModal() {
 
   const applyCoupon = async () => {
     setError('')
-    if (!couponCode.trim()) { setError(t('Lütfen bir indirim kodu girin', 'Please enter a discount code', 'يرجى إدخال رمز الخصم')); return }
+    if (!couponCode.trim()) { setError(t('Lütfen bir indirim kodu girin', 'Please enter a discount code', 'يرجى إدخال رمز الخصم', "Ju lutemi shkruani një kod zbritjeje")); return }
     try {
       const res = await fetch('/api/checkout/coupon', {
         method: 'POST',
@@ -42,10 +42,10 @@ export default function CartModal() {
         })
         setCouponCode('')
       } else {
-        setError(data.error || t('Geçersiz kupon kodu', 'Invalid coupon code', 'رمز القسيمة غير صالح'))
+        setError(data.error || t('Geçersiz kupon kodu', 'Invalid coupon code', 'رمز القسيمة غير صالح', "Kod kuponi i pavlefshëm"))
       }
     } catch (e) {
-      setError(t('Bir hata oluştu', 'Something went wrong', 'حدث خطأ'))
+      setError(t('Bir hata oluştu', 'Something went wrong', 'حدث خطأ', "Ndodhi një gabim"))
     }
   }
 
@@ -101,7 +101,7 @@ export default function CartModal() {
             {items.length === 0 ? (
               <div className="flex-1 p-6 flex flex-col items-center justify-center text-foreground/40">
                 <ShoppingBag size={48} className="mb-4 opacity-50" />
-                <p>{t("Sepetiniz şu an boş.", "Your cart is empty.", "سلتك فارغة.")}</p>
+                <p>{t("Sepetiniz şu an boş.", "Your cart is empty.", "سلتك فارغة.", "Shporta juaj është bosh.")}</p>
               </div>
             ) : (
               <>
@@ -153,21 +153,21 @@ export default function CartModal() {
                   {coupon ? (
                     <div className="mb-6">
                       <div className="flex items-center justify-between gap-2 rounded-lg border border-green-600/40 bg-green-600/10 px-4 py-2 text-sm">
-                        <span className="text-green-700 font-medium">✓ {coupon.code} {t('uygulandı', 'applied', 'تم التطبيق')}</span>
+                        <span className="text-green-700 font-medium">✓ {coupon.code} {t('uygulandı', 'applied', 'تم التطبيق', "u aplikua")}</span>
                         <button
                           onClick={() => { setAppliedCoupon(null); setError('') }}
                           className="text-xs text-foreground/60 underline hover:text-accent-rose"
                         >
-                          {t('Vazgeç', 'Remove', 'إزالة')}
+                          {t('Vazgeç', 'Remove', 'إزالة', "Hiq")}
                         </button>
                       </div>
                       {couponAmount === 0 && (
                         <p className="text-xs text-accent-gold font-medium mt-2">
                           {coupon.type === 'bogo'
-                            ? t('1 alana 1 bedava kodunuz hazır: sepetinize bir ürün daha ekleyin, ucuz olan ürün bedava olsun.', 'Your buy 1 get 1 free code is ready: add one more item and the cheaper one is free.', 'رمزك جاهز: أضف منتجًا آخر ويصبح الأرخص مجانًا.')
+                            ? t('1 alana 1 bedava kodunuz hazır: sepetinize bir ürün daha ekleyin, ucuz olan ürün bedava olsun.', 'Your buy 1 get 1 free code is ready: add one more item and the cheaper one is free.', 'رمزك جاهز: أضف منتجًا آخر ويصبح الأرخص مجانًا.', "Kodi juaj 1 blej 1 falas është gati: shtoni edhe një produkt në shportë dhe produkti më i lirë do të jetë falas.")
                             : isDealer
-                              ? t('Bayi fiyatlarında indirim kodu uygulanmaz.', 'Discount codes do not apply to dealer prices.', 'لا تُطبَّق رموز الخصم على أسعار الوكلاء.')
-                              : t('Bu kod mevcut sepetinize indirim sağlamıyor.', 'This code gives no discount on your current cart.', 'هذا الرمز لا يمنح خصمًا على سلتك الحالية.')}
+                              ? t('Bayi fiyatlarında indirim kodu uygulanmaz.', 'Discount codes do not apply to dealer prices.', 'لا تُطبَّق رموز الخصم على أسعار الوكلاء.', "Kodet e zbritjes nuk vlejnë për çmimet e shitësve.")
+                              : t('Bu kod mevcut sepetinize indirim sağlamıyor.', 'This code gives no discount on your current cart.', 'هذا الرمز لا يمنح خصمًا على سلتك الحالية.', "Ky kod nuk jep zbritje për shportën tuaj aktuale.")}
                         </p>
                       )}
                     </div>
@@ -176,7 +176,7 @@ export default function CartModal() {
                   <div className="flex gap-2 mb-6">
                     <input 
                       type="text" 
-                      placeholder={t('İndirim Kodu (Yapay Zeka vb.)', 'Discount code', 'رمز الخصم')} 
+                      placeholder={t('İndirim Kodu (Yapay Zeka vb.)', 'Discount code', 'رمز الخصم', "Kodi i zbritjes")} 
                       value={couponCode}
                       onChange={e => setCouponCode(e.target.value)}
                       className="flex-1 bg-background border border-foreground/10 rounded-lg px-4 py-2 text-sm focus:outline-none focus:border-accent-gold"
@@ -185,7 +185,7 @@ export default function CartModal() {
                       onClick={applyCoupon}
                       className="px-4 py-2 bg-foreground text-background text-sm font-medium rounded-lg hover:bg-accent-gold transition-colors"
                     >
-                      {t("Uygula", "Apply", "تطبيق")}
+                      {t("Uygula", "Apply", "تطبيق", "Apliko")}
                     </button>
                   </div>
                   {error && <p className="text-accent-rose text-xs mt-[-16px] mb-4">{error}</p>}
@@ -204,41 +204,41 @@ export default function CartModal() {
                     >
                       <Percent size={18} className="text-accent-gold flex-shrink-0" />
                       <span className="text-xs leading-snug text-foreground">
-                        <strong>{t("2. ürün %50 indirimli!", "2nd item 50% off!", "المنتج الثاني بخصم 50%!")}</strong>{' '}
-                        {t(`Sepetinize bir ürün daha ekleyin, en fazla ${money(maxPotentialSaving)} tasarruf edin.`, `Add one more item and save up to ${money(maxPotentialSaving)}.`, `أضف منتجًا آخر ووفّر حتى ${money(maxPotentialSaving)}.`)}
+                        <strong>{t("2. ürün %50 indirimli!", "2nd item 50% off!", "المنتج الثاني بخصم 50%!", "50% zbritje për produktin e dytë!")}</strong>{' '}
+                        {t(`Sepetinize bir ürün daha ekleyin, en fazla ${money(maxPotentialSaving)} tasarruf edin.`, `Add one more item and save up to ${money(maxPotentialSaving)}.`, `أضف منتجًا آخر ووفّر حتى ${money(maxPotentialSaving)}.`, `Shtoni edhe një produkt në shportë dhe kurseni deri në ${money(maxPotentialSaving)}.`)}
                       </span>
                     </Link>
                   )}
 
                   <div className="space-y-2 mb-6">
                     <div className="flex justify-between text-foreground/60">
-                      <span>{t("Ara Toplam", "Subtotal", "المجموع الفرعي")}</span>
+                      <span>{t("Ara Toplam", "Subtotal", "المجموع الفرعي", "Nëntotali")}</span>
                       <span>{money(totalAmount)}</span>
                     </div>
                     {multiItemDiscount > 0 && (
                       <div className="flex justify-between text-green-600 font-medium">
-                        <span className="flex items-center gap-2"><Percent size={14} /> {t("2. Ürün %50 İndirim", "2nd item 50% off", "خصم 50% على المنتج الثاني")}</span>
+                        <span className="flex items-center gap-2"><Percent size={14} /> {t("2. Ürün %50 İndirim", "2nd item 50% off", "خصم 50% على المنتج الثاني", "50% zbritje për produktin e dytë")}</span>
                         <span>-{money(multiItemDiscount)}</span>
                       </div>
                     )}
                     {FREE_SHIPPING_FOR_ALL && lang === 'tr' && (
                       <div className="flex justify-between text-foreground/60">
-                        <span>{t("Kargo", "Shipping", "الشحن")}</span>
-                        <span className="text-accent-gold font-medium flex items-center gap-1"><Truck size={14} /> {t("ÜCRETSİZ", "FREE", "مجاني")}</span>
+                        <span>{t("Kargo", "Shipping", "الشحن", "Dërgesa")}</span>
+                        <span className="text-accent-gold font-medium flex items-center gap-1"><Truck size={14} /> {t("ÜCRETSİZ", "FREE", "مجاني", "FALAS")}</span>
                       </div>
                     )}
                     {couponAmount > 0 && (
                       <div className="flex justify-between text-green-600 font-medium">
-                        <span>{coupon?.type === 'bogo' ? t('1 Alana 1 Bedava', 'Buy 1 Get 1 Free', 'اشترِ 1 واحصل على 1 مجانًا') : coupon?.type === 'percentage' ? `${t('İndirim', 'Discount', 'خصم')} (%${coupon.value})` : t('İndirim', 'Discount', 'خصم')}</span>
+                        <span>{coupon?.type === 'bogo' ? t('1 Alana 1 Bedava', 'Buy 1 Get 1 Free', 'اشترِ 1 واحصل على 1 مجانًا', "Blej 1, merr 1 falas") : coupon?.type === 'percentage' ? `${t('İndirim', 'Discount', 'خصم', "Zbritje")} (%${coupon.value})` : t('İndirim', 'Discount', 'خصم', "Zbritje")}</span>
                         <span>-{money(couponAmount)}</span>
                       </div>
                     )}
                     <div className="flex justify-between text-lg font-medium pt-2 border-t border-foreground/10">
-                      <span>{t("Toplam", "Total", "الإجمالي")}</span>
+                      <span>{t("Toplam", "Total", "الإجمالي", "Totali")}</span>
                       <span>{money(finalAmount)}</span>
                     </div>
                     {multiItemDiscount > 0 && (
-                      <p className="text-xs text-green-600 font-medium text-right">{t(`Bu siparişte ${money(multiItemDiscount)} tasarruf ediyorsunuz`, `You save ${money(multiItemDiscount)} on this order`, `توفّر ${money(multiItemDiscount)} في هذا الطلب`)}</p>
+                      <p className="text-xs text-green-600 font-medium text-right">{t(`Bu siparişte ${money(multiItemDiscount)} tasarruf ediyorsunuz`, `You save ${money(multiItemDiscount)} on this order`, `توفّر ${money(multiItemDiscount)} في هذا الطلب`, `Me këtë porosi kurseni ${money(multiItemDiscount)}`)}</p>
                     )}
                   </div>
 
@@ -246,7 +246,7 @@ export default function CartModal() {
                     onClick={checkout}
                     className="w-full py-4 bg-foreground text-background rounded-full font-medium tracking-wide hover:bg-accent-gold transition-colors flex items-center justify-center gap-2"
                   >
-                    {t("Sepete Git ve Ödemeye Geç", "Go to Cart & Checkout", "انتقل إلى السلة والدفع")}
+                    {t("Sepete Git ve Ödemeye Geç", "Go to Cart & Checkout", "انتقل إلى السلة والدفع", "Shko te shporta dhe paguaj")}
                   </button>
                 </div>
               </>
