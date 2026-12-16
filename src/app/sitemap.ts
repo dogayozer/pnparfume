@@ -14,6 +14,7 @@ const GROUPS: Record<string, { tr?: string; en: string; ar: string }> = {
   entrepreneurs: { tr: '/kurumsal/girisimcilere-ozel', en: '/en/entrepreneurs', ar: '/ar/entrepreneurs' },
   about: { tr: '/kurumsal/kurumsal-kimlik', en: '/en/about', ar: '/ar/about' },
   contact: { tr: '/kurumsal/iletisim', en: '/en/contact', ar: '/ar/contact' },
+  catalogue: { tr: '/kurumsal/bayi-katalogu', en: '/en/catalogue', ar: '/en/catalogue' },
   privateLabel: { en: '/en/private-label', ar: '/ar/private-label' },
   wholesale: { en: '/en/wholesale', ar: '/ar/wholesale' },
 }
@@ -100,8 +101,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/kurumsal/bayilik/dijital',
     '/kurumsal/bayi-katalogu',
     '/kendi-parfum-markani-yarat',
+    '/mix',
     '/mix/b2b',
     '/mix/discovery-set',
+    '/mix/engine',
     '/quiz',
     '/en/wholesale',
     '/en/private-label',
