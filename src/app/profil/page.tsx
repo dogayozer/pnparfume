@@ -25,6 +25,10 @@ export default function ProfilePage() {
   const [productListLoading, setProductListLoading] = useState(false)
   const [productListSearch, setProductListSearch] = useState('')
   const [productListSeries, setProductListSeries] = useState<'all' | 'pn' | 'pien' | 'intense' | 'creative' | 'luxury'>('all')
+  const [productListGender, setProductListGender] = useState('all')
+  const [productListMood, setProductListMood] = useState('all')
+  const [productListOccasion, setProductListOccasion] = useState('all')
+  const [productListFamily, setProductListFamily] = useState('all')
   const [mediaFilter, setMediaFilter] = useState<'all' | 'bulletin' | 'campaign' | 'ad_tool'>('all')
   const [refundAmount, setRefundAmount] = useState('')
   const [refundNote, setRefundNote] = useState('')
@@ -1468,33 +1472,13 @@ export default function ProfilePage() {
                     </button>
                   </div>
                 ) : (
-                  <div className="bg-background border border-foreground/10 rounded-3xl p-6 space-y-4">
-                    <div className="flex flex-col sm:flex-row gap-3 justify-between">
-                      <div className="relative flex-1">
-                        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/40" />
-                        <input
-                          type="text"
-                          value={productListSearch}
-                          onChange={e => setProductListSearch(e.target.value)}
-                          placeholder={t("SKU, ürün adı veya koku profili ara...", "Search SKU, product or scent profile...", "ابحث بالرمز أو الاسم...")}
-                          className="w-full bg-foreground/5 border border-foreground/10 rounded-xl pl-10 pr-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-accent-gold"
-                        />
-                      </div>
-                      <select
-                        value={productListSeries}
-                        onChange={e => setProductListSeries(e.target.value as any)}
-                        className="bg-foreground/5 border border-foreground/10 rounded-xl px-3 py-2.5 text-xs font-medium text-foreground"
-                      >
-                        <option value="all">{t("Tüm Seriler", "All Series", "جميع الفئات")}</option>
-                        <option value="pn">PN Serisi</option>
-                        <option value="pien">Pien Serisi</option>
-                        <option value="intense">Pien Intense</option>
-                        <option value="creative">Creative (CS-*)</option>
-                        <option value="luxury">Luxury (Pien LUX)</option>
-                      </select>
-                    </div>
-
+                  <div className="bg-background border border-foreground/10 rounded-3xl p-6 space-y-5">
                     {(() => {
+                      const moods = Array.from(new Set(dealerProductList.map((p: any) => p.moodTag).filter(Boolean))).sort()
+                      const occasions = Array.from(new Set(dealerProductList.map((p: any) => p.occasionTag).filter(Boolean))).sort()
+                      const families = Array.from(new Set(dealerProductList.flatMap((p: any) => p.families || []).filter(Boolean))).sort()
+                      const genders = Array.from(new Set(dealerProductList.map((p: any) => p.gender).filter((g: string) => g && g !== '-'))).sort()
+
                       const q = productListSearch.trim().toLowerCase()
                       const filtered = dealerProductList.filter((p: any) => {
                         if (productListSeries === 'pn' && !/^[MW][ 0-9]/i.test(p.sku)) return false
@@ -1502,51 +1486,197 @@ export default function ProfilePage() {
                         if (productListSeries === 'intense' && !/^Pien Intense/i.test(p.sku)) return false
                         if (productListSeries === 'creative' && !/^CS-/i.test(p.sku)) return false
                         if (productListSeries === 'luxury' && !/^Pien LUX/i.test(p.sku)) return false
+                        if (productListGender !== 'all' && p.gender !== productListGender) return false
+                        if (productListMood !== 'all' && p.moodTag !== productListMood) return false
+                        if (productListOccasion !== 'all' && p.occasionTag !== productListOccasion) return false
+                        if (productListFamily !== 'all' && !(p.families || []).includes(productListFamily)) return false
                         if (!q) return true
                         return (
                           p.sku.toLowerCase().includes(q) ||
                           (p.originalName || '').toLowerCase().includes(q) ||
-                          (p.seoName || '').toLowerCase().includes(q)
+                          (p.seoName || '').toLowerCase().includes(q) ||
+                          (p.topNotes || '').toLowerCase().includes(q) ||
+                          (p.heartNotes || '').toLowerCase().includes(q) ||
+                          (p.baseNotes || '').toLowerCase().includes(q) ||
+                          (p.moodTag || '').toLowerCase().includes(q) ||
+                          (p.occasionTag || '').toLowerCase().includes(q) ||
+                          (p.families || []).some((f: string) => f.toLowerCase().includes(q))
                         )
                       })
+
                       return (
-                        <div className="overflow-x-auto max-h-[540px] overflow-y-auto">
-                          <table className="w-full text-xs">
-                            <thead className="sticky top-0 bg-background">
-                              <tr className="border-b border-foreground/10 text-left text-[11px] text-foreground/50 uppercase">
-                                <th className="py-2.5 pr-3">SKU</th>
-                                <th className="py-2.5 px-3">{t("Benzer Koku Profili", "Similar Scent Profile", "ملف الرائحة المشابه")}</th>
-                                <th className="py-2.5 px-3">{t("Cinsiyet / Aile", "Gender / Family", "الجنس / العائلة")}</th>
-                                <th className="py-2.5 px-3 text-right">{t("Ürün Fiyatı", "Retail Price", "سعر التجزئة")}</th>
-                                <th className="py-2.5 pl-3 text-right">{t("Size Özel Fiyat", "Your Price", "سعرك الخاص")}</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {filtered.map((p: any) => (
-                                <tr key={p.sku} className="border-b border-foreground/5 last:border-0 hover:bg-foreground/[0.02]">
-                                  <td className="py-2.5 pr-3 font-mono font-semibold text-foreground">{p.sku}</td>
-                                  <td className="py-2.5 px-3 text-foreground/90 font-medium">{p.originalName}</td>
-                                  <td className="py-2.5 px-3 text-foreground/60">
-                                    {p.gender} {p.families?.length ? `· ${p.families.slice(0, 2).join(', ')}` : ''}
-                                  </td>
-                                  <td className="py-2.5 px-3 text-right text-foreground/50 line-through">
-                                    {p.retailPrice > 0 ? `${p.retailPrice.toLocaleString('tr-TR')} TL` : '-'}
-                                  </td>
-                                  <td className="py-2.5 pl-3 text-right font-semibold text-accent-gold">
-                                    {p.dealerPrice > 0 ? `${p.dealerPrice.toLocaleString('tr-TR')} TL` : '-'}
-                                  </td>
-                                </tr>
-                              ))}
-                              {filtered.length === 0 && (
-                                <tr>
-                                  <td colSpan={5} className="py-8 text-center text-foreground/40">
-                                    {t("Eşleşen ürün bulunamadı.", "No matching products found.", "لم يتم العثور على منتجات مطابقة.")}
-                                  </td>
-                                </tr>
+                        <>
+                          {/* Koku Arama Motoru & Filtreler */}
+                          <div className="space-y-3">
+                            <div className="relative">
+                              <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-accent-gold" />
+                              <input
+                                type="text"
+                                value={productListSearch}
+                                onChange={e => setProductListSearch(e.target.value)}
+                                placeholder={t(
+                                  "Marka, model, SKU, nota (ör. bergamot, oud, vanilya), duygu veya mekan ara...",
+                                  "Search brand, model, SKU, notes, mood or occasion...",
+                                  "ابحث بالعلامة التجارية أو الموديل أو النوتة..."
+                                )}
+                                className="w-full bg-foreground/5 border border-foreground/15 rounded-2xl pl-11 pr-4 py-3 text-sm text-foreground focus:outline-none focus:border-accent-gold"
+                              />
+                            </div>
+
+                            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+                              <select
+                                value={productListSeries}
+                                onChange={e => setProductListSeries(e.target.value as any)}
+                                className="bg-foreground/5 border border-foreground/10 rounded-xl px-3 py-2 text-xs font-medium text-foreground"
+                              >
+                                <option value="all">{t("Tüm Seriler", "All Series", "جميع الفئات")}</option>
+                                <option value="pn">PN Serisi</option>
+                                <option value="pien">Pien Serisi</option>
+                                <option value="intense">Pien Intense</option>
+                                <option value="creative">Creative (CS-*)</option>
+                                <option value="luxury">Luxury (Pien LUX)</option>
+                              </select>
+
+                              <select
+                                value={productListGender}
+                                onChange={e => setProductListGender(e.target.value)}
+                                className="bg-foreground/5 border border-foreground/10 rounded-xl px-3 py-2 text-xs font-medium text-foreground"
+                              >
+                                <option value="all">{t("Cinsiyet: Tümü", "Gender: All", "الجنس: الكل")}</option>
+                                {genders.map(g => <option key={g} value={g}>{g}</option>)}
+                              </select>
+
+                              <select
+                                value={productListFamily}
+                                onChange={e => setProductListFamily(e.target.value)}
+                                className="bg-foreground/5 border border-foreground/10 rounded-xl px-3 py-2 text-xs font-medium text-foreground"
+                              >
+                                <option value="all">{t("Koku Ailesi: Tümü", "Family: All", "العائلة: الكل")}</option>
+                                {families.map(f => <option key={f} value={f}>{f}</option>)}
+                              </select>
+
+                              <select
+                                value={productListOccasion}
+                                onChange={e => setProductListOccasion(e.target.value)}
+                                className="bg-foreground/5 border border-foreground/10 rounded-xl px-3 py-2 text-xs font-medium text-foreground"
+                              >
+                                <option value="all">{t("Kullanım Mekanı: Tümü", "Occasion: All", "المناسبة: الكل")}</option>
+                                {occasions.map(o => <option key={o} value={o}>{o}</option>)}
+                              </select>
+
+                              <select
+                                value={productListMood}
+                                onChange={e => setProductListMood(e.target.value)}
+                                className="bg-foreground/5 border border-foreground/10 rounded-xl px-3 py-2 text-xs font-medium text-foreground"
+                              >
+                                <option value="all">{t("Duygu: Tümü", "Mood: All", "المزاج: الكل")}</option>
+                                {moods.map(m => <option key={m} value={m}>{m}</option>)}
+                              </select>
+                            </div>
+
+                            <div className="flex items-center justify-between text-xs text-foreground/50">
+                              <span>
+                                <strong className="text-foreground">{filtered.length}</strong> {t("ürün eşleşti", "products matched", "منتج مطابق")}
+                              </span>
+                              {(productListSearch || productListSeries !== 'all' || productListGender !== 'all' || productListMood !== 'all' || productListOccasion !== 'all' || productListFamily !== 'all') && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setProductListSearch('')
+                                    setProductListSeries('all')
+                                    setProductListGender('all')
+                                    setProductListMood('all')
+                                    setProductListOccasion('all')
+                                    setProductListFamily('all')
+                                  }}
+                                  className="text-accent-gold hover:underline font-medium"
+                                >
+                                  {t("Filtreleri Temizle", "Clear Filters", "مسح الفلاتر")}
+                                </button>
                               )}
-                            </tbody>
-                          </table>
-                        </div>
+                            </div>
+                          </div>
+
+                          {/* Eşleşen Ürünler Listesi */}
+                          <div className="space-y-3 max-h-[620px] overflow-y-auto pr-1">
+                            {filtered.map((p: any) => (
+                              <Link
+                                key={p.sku}
+                                href={`/urun/${encodeURIComponent(p.sku)}`}
+                                className="block rounded-2xl border border-foreground/10 bg-foreground/[0.015] hover:border-accent-gold/50 hover:bg-accent-gold/[0.04] transition-all p-4 group"
+                              >
+                                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                  <div className="space-y-1.5 min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-lg bg-foreground text-background">
+                                        {p.sku}
+                                      </span>
+                                      <span className="text-sm font-medium text-foreground group-hover:text-accent-gold transition-colors">
+                                        {p.originalName}
+                                      </span>
+                                      <span className="text-[11px] px-2 py-0.5 rounded-full bg-foreground/5 text-foreground/70 border border-foreground/10">
+                                        {p.gender}
+                                      </span>
+                                    </div>
+
+                                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                                      {(p.families || []).map((f: string) => (
+                                        <span key={f} className="px-2 py-0.5 rounded-full bg-accent-gold/10 text-accent-gold border border-accent-gold/25 font-medium">
+                                          {f}
+                                        </span>
+                                      ))}
+                                      {p.occasionTag && (
+                                        <span className="px-2 py-0.5 rounded-full bg-foreground/5 text-foreground/75">
+                                          {t("Mekan", "Occasion", "المكان")}: {p.occasionTag}
+                                        </span>
+                                      )}
+                                      {p.moodTag && (
+                                        <span className="px-2 py-0.5 rounded-full bg-foreground/5 text-foreground/75">
+                                          {t("Duygu", "Mood", "الشعور")}: {p.moodTag}
+                                        </span>
+                                      )}
+                                      {p.seasonTag && (
+                                        <span className="px-2 py-0.5 rounded-full bg-foreground/5 text-foreground/60">
+                                          {p.seasonTag}{p.timeOfDayTag ? ` · ${p.timeOfDayTag}` : ''}
+                                        </span>
+                                      )}
+                                    </div>
+
+                                    {(p.topNotes || p.heartNotes || p.baseNotes) && (
+                                      <div className="text-[11px] text-foreground/60 line-clamp-1">
+                                        {p.topNotes ? `Üst: ${p.topNotes}` : ''}
+                                        {p.heartNotes ? ` · Kalp: ${p.heartNotes}` : ''}
+                                        {p.baseNotes ? ` · Dip: ${p.baseNotes}` : ''}
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  <div className="flex items-center justify-between md:justify-end gap-4 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-foreground/10">
+                                    <div className="text-left md:text-right">
+                                      {p.retailPrice > 0 && (
+                                        <div className="text-[11px] text-foreground/45 line-through">
+                                          {p.retailPrice.toLocaleString('tr-TR')} TL
+                                        </div>
+                                      )}
+                                      <div className="text-base font-bold text-accent-gold">
+                                        {p.dealerPrice > 0 ? `${p.dealerPrice.toLocaleString('tr-TR')} TL` : '-'}
+                                      </div>
+                                    </div>
+                                    <span className="inline-flex items-center gap-1 text-xs font-medium text-foreground/70 group-hover:text-accent-gold">
+                                      {t("Ürüne Git", "View", "عرض")} <ChevronRight size={15} />
+                                    </span>
+                                  </div>
+                                </div>
+                              </Link>
+                            ))}
+
+                            {filtered.length === 0 && (
+                              <div className="py-10 text-center text-foreground/40 text-sm">
+                                {t("Aramanızla eşleşen ürün bulunamadı.", "No matching products found.", "لم يتم العثور على منتجات مطابقة.")}
+                              </div>
+                            )}
+                          </div>
+                        </>
                       )
                     })()}
                   </div>
