@@ -914,8 +914,8 @@ export default function ProfilePage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div className="bg-background border border-accent-gold/30 rounded-3xl p-6">
                     <div className="text-xs font-bold uppercase tracking-widest text-accent-gold mb-2">{t("Bayi Sınıfınız", "Dealer Tier", "فئة الوكيل")}</div>
-                    <div className="text-xl font-medium text-foreground">{dealerTerms?.dealerTierLabel || '3. Sınıf Satış Noktası'}</div>
-                    <p className="text-xs text-foreground/50 mt-2">{t("Admin panelinden tanımlı aktif bayi grubunuz.", "Your active dealer tier.", "فئة الوكيل النشطة لحسابك.")}</p>
+                    <div className="text-xl font-medium text-foreground">{dealerTerms?.dealerTierLabel || 'Dijital Bayilik'}</div>
+                    <p className="text-xs text-foreground/50 mt-2">{t("Hesabınıza tanımlı aktif bayi grubunuz.", "Your active dealer group.", "مجموعة الوكيل النشطة لحسابك.")}</p>
                   </div>
 
                   <div className="bg-background border border-accent-gold/30 rounded-3xl p-6">

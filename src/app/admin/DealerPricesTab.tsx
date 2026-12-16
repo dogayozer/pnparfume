@@ -519,7 +519,7 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
           <div>
             <h3 className="font-semibold text-gray-900 mb-1">Bayi Sınıfları & İskonto Oranları</h3>
             <p className="text-xs text-gray-500">
-              Bayi statüsü verildiğinde varsayılan olarak <strong>3. Sınıf Satış Noktası (%40 iskonto)</strong> atanır. Bayi fiyatı hiçbir zaman ürün maliyetinin altına inmez.
+              Bayi statüsü verildiğinde varsayılan olarak <strong>Dijital Bayilik (%40 iskonto)</strong> atanır. Bayi fiyatı hiçbir zaman ürün maliyetinin altına inmez.
             </p>
           </div>
           <button
@@ -1101,7 +1101,7 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
 
         {nonDealerMatches.length > 0 && (
           <div className="bg-indigo-50/60 border border-indigo-200 rounded-xl p-2.5 space-y-1.5">
-            <div className="text-[11px] font-semibold text-indigo-800">Bayi Statüsü Ver (Varsayılan: 3. Sınıf Satış Noktası - %{tierDiscounts.tier3_sales_point})</div>
+            <div className="text-[11px] font-semibold text-indigo-800">Bayi Statüsü Ver (Varsayılan: Dijital Bayilik - %{tierDiscounts.tier3_sales_point})</div>
             <div className="flex flex-wrap gap-2">
               {nonDealerMatches.map(c => (
                 <button

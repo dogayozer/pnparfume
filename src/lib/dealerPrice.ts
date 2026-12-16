@@ -69,9 +69,9 @@ export function summarizeDealerDeposits(entries: DealerDepositEntry[]) {
 export const DEFAULT_DEALER_TIER: DealerTierKey = 'tier3_sales_point'
 
 export const DEALER_TIER_META: Record<DealerTierKey, { label: string; shortLabel: string; defaultDiscount: number; ruleKey: string }> = {
-  tier1_store: { label: '1. Sınıf Mağaza', shortLabel: '1. Sınıf Mağaza', defaultDiscount: 50, ruleKey: 'DEALER_DISCOUNT_TIER1' },
-  tier2_digital: { label: '2. Sınıf Dijital Bayi', shortLabel: '2. Sınıf Dijital Bayi', defaultDiscount: 45, ruleKey: 'DEALER_DISCOUNT_TIER2' },
-  tier3_sales_point: { label: '3. Sınıf Satış Noktası', shortLabel: '3. Sınıf Satış Noktası', defaultDiscount: 40, ruleKey: 'DEALER_DISCOUNT_TIER3' },
+  tier1_store: { label: 'Pien Mağaza', shortLabel: 'Pien Mağaza', defaultDiscount: 50, ruleKey: 'DEALER_DISCOUNT_TIER1' },
+  tier2_digital: { label: 'Satış Noktası', shortLabel: 'Satış Noktası', defaultDiscount: 45, ruleKey: 'DEALER_DISCOUNT_TIER2' },
+  tier3_sales_point: { label: 'Dijital Bayilik', shortLabel: 'Dijital Bayilik', defaultDiscount: 40, ruleKey: 'DEALER_DISCOUNT_TIER3' },
 }
 
 export function normalizeDealerTier(tier?: string | null): DealerTierKey {

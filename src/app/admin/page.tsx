@@ -1129,7 +1129,7 @@ export default function AdminDashboard() {
   const handleToggleDealer = async (c: Customer) => {
     const next = !c.is_dealer
     if (!confirm(next
-      ? `${c.name || c.email} hesabına 3. Sınıf Satış Noktası (%40 iskonto) bayi statüsü verilsin mi?`
+      ? `${c.name || c.email} hesabına Dijital Bayilik (%40 iskonto) statüsü verilsin mi?`
       : `${c.name || c.email} hesabının bayi statüsü kaldırılsın mı?`)) return
     setSavingId(`dealer_${c.id}`)
     try {
@@ -1141,7 +1141,7 @@ export default function AdminDashboard() {
       })
       if (!res.ok) throw new Error()
       setCustomers(prev => prev.map(x => x.id === c.id ? { ...x, is_dealer: next, dealer_tier: nextTier } : x))
-      showMsg('success', next ? 'Bayi statüsü verildi (3. Sınıf Satış Noktası).' : 'Bayi statüsü kaldırıldı.')
+      showMsg('success', next ? 'Bayi statüsü verildi (Dijital Bayilik).' : 'Bayi statüsü kaldırıldı.')
     } catch {
       showMsg('error', 'Bayi statüsü güncellenemedi.')
     } finally {
@@ -2591,7 +2591,7 @@ export default function AdminDashboard() {
                                         checked={!!c.is_dealer}
                                         disabled={savingId === `dealer_${c.id}`}
                                         onChange={() => handleToggleDealer(c)}
-                                        title={c.is_dealer ? 'Bayi statüsünü kaldır' : 'Bayi statüsü ver (3. Sınıf)'}
+                                        title={c.is_dealer ? 'Bayi statüsünü kaldır' : 'Bayi statüsü ver (Dijital Bayilik)'}
                                         className="w-4 h-4 accent-indigo-600 cursor-pointer disabled:opacity-40"
                                       />
                                       {c.is_dealer && (
@@ -2601,9 +2601,9 @@ export default function AdminDashboard() {
                                           onChange={e => handleChangeDealerTier(c, e.target.value)}
                                           className="text-[10px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-md px-1.5 py-0.5 cursor-pointer"
                                         >
-                                          <option value="tier1_store">1. Sınıf Mağaza</option>
-                                          <option value="tier2_digital">2. Sınıf Dijital</option>
-                                          <option value="tier3_sales_point">3. Sınıf Satış N.</option>
+                                          <option value="tier1_store">Pien Mağaza</option>
+                                          <option value="tier2_digital">Satış Noktası</option>
+                                          <option value="tier3_sales_point">Dijital Bayilik</option>
                                         </select>
                                       )}
                                     </div>

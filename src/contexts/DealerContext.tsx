@@ -42,7 +42,7 @@ export function DealerProvider({ children }: { children: React.ReactNode }) {
             dealerTerms: {
               discountPercent: Number(data.discountPercent ?? 40),
               dealerTier: String(data.dealerTier || 'tier3_sales_point'),
-              dealerTierLabel: String(data.dealerTierLabel || '3. Sınıf Satış Noktası'),
+              dealerTierLabel: String(data.dealerTierLabel || 'Dijital Bayilik'),
               freeShippingMinQty: Number(data.freeShippingMinQty ?? 10),
               freeShippingMinAmount: Number(data.freeShippingMinAmount ?? 4000),
               shippingCost: Number(data.shippingCost ?? 120),
