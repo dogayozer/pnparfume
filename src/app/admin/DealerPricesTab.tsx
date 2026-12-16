@@ -1,13 +1,17 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Search, Save, RotateCcw, Users, UserPlus, Sparkles, Plus, Trash2, Calculator, Package, Megaphone } from 'lucide-react'
+import { Search, Save, RotateCcw, Users, UserPlus, Sparkles, Plus, Trash2, Calculator, Package, Megaphone, Wallet } from 'lucide-react'
 import {
   computeDealerPrice,
   DEALER_TIER_META,
   DEFAULT_DEALER_TIER,
   normalizeDealerTier,
+  summarizeDealerDeposits,
   type DealerCampaign,
+  type DealerDepositEntry,
+  type DealerLedgerStatus,
+  type DealerLedgerType,
   type DealerMediaCategory,
   type DealerMediaItem,
   type DealerTierKey,
@@ -79,6 +83,16 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
     description: '',
   })
 
+  // Bayi Teminat & İade Yönetimi
+  const [depositEntries, setDepositEntries] = useState<DealerDepositEntry[]>([])
+  const [newDeposit, setNewDeposit] = useState({
+    customerId: '',
+    type: 'deposit_in' as DealerLedgerType,
+    amountTL: '',
+    status: 'active' as DealerLedgerStatus,
+    description: '',
+  })
+
   const percent = tierDiscounts[previewTier]
 
   useEffect(() => {
@@ -143,6 +157,13 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
       .then(res => (res.ok ? res.json() : []))
       .then((list: any[]) => {
         if (Array.isArray(list)) setMediaItems(list)
+      })
+      .catch(() => {})
+
+    adminFetch('/api/admin/dealer-deposits')
+      .then(res => (res.ok ? res.json() : []))
+      .then((list: any[]) => {
+        if (Array.isArray(list)) setDepositEntries(list)
       })
       .catch(() => {})
   }, [adminFetch])
@@ -317,6 +338,48 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
     }
     await saveMediaItems([item, ...mediaItems])
     setNewMedia({ category: 'ad_tool', title: '', fileUrl: '', fileType: 'Görsel / Banner', targetTier: 'all', description: '' })
+  }
+
+  const saveDeposits = async (nextList: DealerDepositEntry[]) => {
+    setSaving('deposits')
+    try {
+      const res = await adminFetch('/api/admin/dealer-deposits', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ entries: nextList }),
+      })
+      if (!res.ok) throw new Error()
+      setDepositEntries(nextList)
+      showMsg('success', 'Bayi teminat ve iade kayıtları güncellendi.')
+    } catch {
+      showMsg('error', 'Teminat kayıtları kaydedilemedi.')
+    } finally {
+      setSaving(null)
+    }
+  }
+
+  const handleAddDeposit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const amount = parseFloat(newDeposit.amountTL)
+    if (!newDeposit.customerId || isNaN(amount) || amount <= 0) {
+      showMsg('error', 'Bayi seçimi ve geçerli bir TL tutarı zorunludur.')
+      return
+    }
+    const cust = customers.find(c => c.id === newDeposit.customerId)
+    const entry: DealerDepositEntry = {
+      id: 'dep_' + Date.now(),
+      customerId: newDeposit.customerId,
+      customerName: cust?.name || cust?.email || '-',
+      customerEmail: cust?.email,
+      type: newDeposit.type,
+      amountTL: amount,
+      status: newDeposit.type === 'overcharge_refund' && newDeposit.status === 'active' ? 'pending_refund' : newDeposit.status,
+      description: newDeposit.description.trim() || undefined,
+      createdBy: 'admin',
+      createdAt: new Date().toISOString(),
+    }
+    await saveDeposits([entry, ...depositEntries])
+    setNewDeposit({ customerId: '', type: 'deposit_in', amountTL: '', status: 'active', description: '' })
   }
 
   const selectedCollectionCost = useMemo(() => {
@@ -729,6 +792,171 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
           </div>
         )}
       </div>
+
+      {/* Bayi Teminat, Ön Ödeme & Fazla Çekim İade Yönetimi */}
+      {(() => {
+        const depSummary = summarizeDealerDeposits(depositEntries)
+        return (
+          <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Wallet size={16} className="text-emerald-600" />
+                <div>
+                  <h4 className="font-semibold text-gray-900 text-sm">Bayi Teminat, Ön Ödeme &amp; Fazla Çekim İade Yönetimi</h4>
+                  <p className="text-[11px] text-gray-500">Bayilerin ön ödemelerini, teminat bakiyelerini ve fazla çekilen kredi kartı iade taleplerini buradan yönetin.</p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-3 text-xs">
+                <span className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold">
+                  Aktif Teminat: ₺{depSummary.activeDeposit.toLocaleString('tr-TR')}
+                </span>
+                <span className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 font-semibold">
+                  İade Bekleyen: ₺{depSummary.pendingRefund.toLocaleString('tr-TR')}
+                </span>
+              </div>
+            </div>
+
+            <form onSubmit={handleAddDeposit} className="grid grid-cols-1 md:grid-cols-6 gap-2 bg-gray-50 p-3 rounded-xl border border-gray-200">
+              <select
+                value={newDeposit.customerId}
+                onChange={e => setNewDeposit(p => ({ ...p, customerId: e.target.value }))}
+                className="md:col-span-2 bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-semibold"
+              >
+                <option value="">Bayi Seçin...</option>
+                {dealerCustomers.map(c => (
+                  <option key={c.id} value={c.id}>{c.name || c.email} ({c.email})</option>
+                ))}
+              </select>
+              <select
+                value={newDeposit.type}
+                onChange={e => {
+                  const t = e.target.value as DealerLedgerType
+                  setNewDeposit(p => ({
+                    ...p,
+                    type: t,
+                    status: t === 'overcharge_refund' ? 'pending_refund' : t === 'deposit_deduct' ? 'settled' : 'active',
+                  }))
+                }}
+                className="bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-semibold"
+              >
+                <option value="deposit_in">Ön Ödeme / Teminat (+)</option>
+                <option value="overcharge_refund">Fazla Kart Çekimi İadesi</option>
+                <option value="deposit_deduct">Cari Mahsup / Kesinti (-)</option>
+              </select>
+              <input
+                type="number"
+                step="any"
+                min={0}
+                placeholder="Tutar (TL)"
+                value={newDeposit.amountTL}
+                onChange={e => setNewDeposit(p => ({ ...p, amountTL: e.target.value }))}
+                className="bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs"
+              />
+              <select
+                value={newDeposit.status}
+                onChange={e => setNewDeposit(p => ({ ...p, status: e.target.value as DealerLedgerStatus }))}
+                className="bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs"
+              >
+                <option value="active">Aktif / Cari</option>
+                <option value="pending_refund">İade Bekliyor</option>
+                <option value="refunded">İade Edildi</option>
+                <option value="settled">Mahsup Edildi</option>
+              </select>
+              <button
+                type="submit"
+                disabled={saving === 'deposits'}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg px-3 py-1.5 text-xs font-semibold inline-flex items-center justify-center gap-1 disabled:opacity-40"
+              >
+                <Plus size={14} /> Kayıt Ekle
+              </button>
+              <input
+                type="text"
+                placeholder="Açıklama / Sipariş No / Dekont Notu (ops.)"
+                value={newDeposit.description}
+                onChange={e => setNewDeposit(p => ({ ...p, description: e.target.value }))}
+                className="md:col-span-6 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs"
+              />
+            </form>
+
+            {depositEntries.length === 0 ? (
+              <div className="text-xs text-gray-400 py-2">Henüz teminat veya fazla çekim iade kaydı yok.</div>
+            ) : (
+              <div className="overflow-x-auto max-h-[280px] overflow-y-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="border-b border-gray-200 text-left text-[11px] text-gray-500 uppercase">
+                      <th className="px-3 py-2">Bayi</th>
+                      <th className="px-3 py-2">İşlem Türü</th>
+                      <th className="px-3 py-2">Açıklama</th>
+                      <th className="px-3 py-2 text-right">Tutar</th>
+                      <th className="px-3 py-2">Durum</th>
+                      <th className="px-3 py-2 text-right">Tarih / Sil</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {depositEntries.map(dep => {
+                      const typeLabel =
+                        dep.type === 'deposit_in' ? 'Ön Ödeme / Teminat'
+                        : dep.type === 'overcharge_refund' ? 'Fazla Kart Çekimi İadesi'
+                        : 'Cari Mahsup'
+                      const typeCls =
+                        dep.type === 'deposit_in' ? 'bg-emerald-50 text-emerald-700'
+                        : dep.type === 'overcharge_refund' ? 'bg-amber-50 text-amber-800'
+                        : 'bg-gray-100 text-gray-700'
+                      return (
+                        <tr key={dep.id} className="border-b border-gray-100 last:border-0">
+                          <td className="px-3 py-2 font-semibold text-gray-900">
+                            {dep.customerName || dep.customerEmail || '-'}
+                            {dep.createdBy === 'dealer' && (
+                              <span className="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">Bayi Talebi</span>
+                            )}
+                          </td>
+                          <td className="px-3 py-2">
+                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${typeCls}`}>{typeLabel}</span>
+                          </td>
+                          <td className="px-3 py-2 text-gray-600 max-w-[220px] truncate">{dep.description || '-'}</td>
+                          <td className="px-3 py-2 text-right font-bold text-gray-900">
+                            {dep.type === 'deposit_deduct' ? '-' : '+'}₺{Number(dep.amountTL || 0).toLocaleString('tr-TR')}
+                          </td>
+                          <td className="px-3 py-2">
+                            <select
+                              value={dep.status}
+                              disabled={saving === 'deposits'}
+                              onChange={e => saveDeposits(depositEntries.map(x => x.id === dep.id ? { ...x, status: e.target.value as DealerLedgerStatus } : x))}
+                              className="bg-gray-50 border border-gray-200 rounded-lg px-2 py-1 text-[11px] font-semibold"
+                            >
+                              <option value="active">Aktif / Cari</option>
+                              <option value="pending_refund">İade Bekliyor</option>
+                              <option value="refunded">İade Edildi</option>
+                              <option value="settled">Mahsup Edildi</option>
+                            </select>
+                          </td>
+                          <td className="px-3 py-2 text-right">
+                            <div className="inline-flex items-center gap-2">
+                              <span className="text-gray-400">
+                                {new Date(dep.createdAt).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                              </span>
+                              <button
+                                type="button"
+                                disabled={saving === 'deposits'}
+                                onClick={() => saveDeposits(depositEntries.filter(x => x.id !== dep.id))}
+                                className="p-1 rounded text-gray-400 hover:text-rose-600 hover:bg-rose-50"
+                                title="Sil"
+                              >
+                                <Trash2 size={13} />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )
+      })()}
 
       {/* Bayi Statü ve Sınıf Yönetimi */}
       <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-3">

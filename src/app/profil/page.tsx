@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useT } from '@/lib/i18n'
 import { useDealer } from '@/contexts/DealerContext'
+import { summarizeDealerDeposits } from '@/lib/dealerPrice'
 import DealerCatalogCard from '@/components/DealerCatalogCard'
 import Link from 'next/link'
 import { 
@@ -17,8 +18,13 @@ export default function ProfilePage() {
   const t = useT()
   const { isDealer, dealerTerms } = useDealer()
   const [user, setUser] = useState<any>(null)
-  const [activeTab, setActiveTab] = useState<'ozet' | 'kuponlar' | 'siparisler' | 'b2b' | 'calisma' | 'bayi-medya' | 'ayarlar'>('ozet')
+  const [activeTab, setActiveTab] = useState<'ozet' | 'kuponlar' | 'siparisler' | 'b2b' | 'calisma' | 'bayi-medya' | 'bayi-teminat' | 'ayarlar'>('ozet')
   const [mediaFilter, setMediaFilter] = useState<'all' | 'bulletin' | 'campaign' | 'ad_tool'>('all')
+  const [refundAmount, setRefundAmount] = useState('')
+  const [refundNote, setRefundNote] = useState('')
+  const [refundLoading, setRefundLoading] = useState(false)
+  const [refundMsg, setRefundMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const [localDeposits, setLocalDeposits] = useState<any[]>([])
   const [apiRequestNote, setApiRequestNote] = useState('')
   const [apiRequestLoading, setApiRequestLoading] = useState(false)
   const [apiRequestMsg, setApiRequestMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
@@ -385,6 +391,12 @@ export default function ProfilePage() {
                     className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left text-sm ${activeTab === 'bayi-medya' ? 'bg-accent-gold/15 text-accent-gold font-medium border border-accent-gold/20' : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'}`}
                   >
                     <Megaphone size={18} className="text-accent-gold" /> {t("Bülten, Kampanya & Reklamlar", "Bulletins & Ad Tools", "النشرات وأدوات الإعلان")}
+                  </button>
+                  <button 
+                    onClick={() => setActiveTab('bayi-teminat')}
+                    className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left text-sm ${activeTab === 'bayi-teminat' ? 'bg-accent-gold/15 text-accent-gold font-medium border border-accent-gold/20' : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'}`}
+                  >
+                    <Wallet size={18} className="text-accent-gold" /> {t("Teminat & İade Yönetimi", "Deposits & Refunds", "الضمانات والمرتجعات")}
                   </button>
                 </>
               )}
@@ -1162,6 +1174,156 @@ export default function ProfilePage() {
                 })()}
               </div>
             )}
+
+            {/* ==================== BAYI TEMINAT & IADE YONETIMI ==================== */}
+            {activeTab === 'bayi-teminat' && (isDealer || displayUser?.is_dealer) && (() => {
+              const allEntries = [...localDeposits, ...(dealerTerms?.depositEntries || [])]
+              const summary = summarizeDealerDeposits(allEntries)
+              return (
+                <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                  <div>
+                    <h2 className="text-2xl font-light mb-2 text-foreground">{t("Teminat & İade Yönetimi", "Dealer Deposits & Refund Requests", "إدارة الضمانات والمرتجعات")}</h2>
+                    <p className="text-foreground/60 text-sm font-light">
+                      {t("Ön ödemeleriniz, aktif teminat bakiyeniz ve fazla çekilen kredi kartı iade talepleriniz burada takip edilir.", "Track your advance payments, active deposits, and card overcharge refund requests here.", "تابع مدفوعاتك المسبقة ورصيد الضمان وطلبات استرداد البطاقات هنا.")}
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="bg-background border border-emerald-500/30 rounded-3xl p-6">
+                      <div className="text-xs font-bold uppercase tracking-widest text-emerald-400 mb-2">{t("Aktif Teminat / Ön Ödeme", "Active Deposit", "الضمان النشط")}</div>
+                      <div className="text-3xl font-light text-foreground">{summary.activeDeposit.toLocaleString('tr-TR')} TL</div>
+                    </div>
+                    <div className="bg-background border border-amber-500/30 rounded-3xl p-6">
+                      <div className="text-xs font-bold uppercase tracking-widest text-amber-400 mb-2">{t("İade Bekleyen Tutar", "Pending Refunds", "مبالغ قيد الاسترداد")}</div>
+                      <div className="text-3xl font-light text-foreground">{summary.pendingRefund.toLocaleString('tr-TR')} TL</div>
+                    </div>
+                    <div className="bg-background border border-foreground/10 rounded-3xl p-6">
+                      <div className="text-xs font-bold uppercase tracking-widest text-foreground/60 mb-2">{t("Tamamlanan İadeler", "Completed Refunds", "المبالغ المستردة")}</div>
+                      <div className="text-3xl font-light text-foreground">{summary.totalRefunded.toLocaleString('tr-TR')} TL</div>
+                    </div>
+                  </div>
+
+                  <div className="bg-background border border-accent-gold/30 rounded-3xl p-6 space-y-4">
+                    <div>
+                      <h3 className="text-lg font-medium text-foreground">{t("Fazla Kart Çekimi / İade Talebi Bildir", "Report Overcharge / Refund Request", "الإبلاغ عن خصم زائد / طلب استرداد")}</h3>
+                      <p className="text-xs text-foreground/60 mt-1">
+                        {t("Fazla çekildiğini düşündüğünüz kredi kartı tutarını sipariş numarası veya açıklamayla iletebilirsiniz.", "Submit any overcharged card amount with your order number or note.", "أرسل أي مبلغ مخصوم بالزيادة مع رقم الطلب أو ملاحظة.")}
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                      <input
+                        type="number"
+                        step="any"
+                        min={0}
+                        value={refundAmount}
+                        onChange={e => setRefundAmount(e.target.value)}
+                        placeholder={t("Tutar (TL)", "Amount (TL)", "المبلغ (ليرة)")}
+                        className="bg-foreground/5 border border-foreground/10 rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-accent-gold"
+                      />
+                      <input
+                        type="text"
+                        value={refundNote}
+                        onChange={e => setRefundNote(e.target.value)}
+                        placeholder={t("Sipariş no veya açıklama...", "Order no or description...", "رقم الطلب أو الوصف...")}
+                        className="sm:col-span-2 bg-foreground/5 border border-foreground/10 rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-accent-gold"
+                      />
+                      <button
+                        type="button"
+                        disabled={refundLoading}
+                        onClick={async () => {
+                          setRefundMsg(null)
+                          const amt = parseFloat(refundAmount)
+                          if (!amt || amt <= 0) {
+                            setRefundMsg({ type: 'error', text: t('Geçerli bir tutar giriniz.', 'Enter a valid amount.', 'أدخل مبلغًا صالحًا.') })
+                            return
+                          }
+                          setRefundLoading(true)
+                          try {
+                            const token = localStorage.getItem('pn_session')
+                            const res = await fetch('/api/dealer/deposit-request', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                              body: JSON.stringify({ amountTL: amt, description: refundNote }),
+                            })
+                            const data = await res.json()
+                            if (!res.ok) throw new Error(data.error)
+                            if (data.entry) setLocalDeposits(prev => [data.entry, ...prev])
+                            setRefundAmount('')
+                            setRefundNote('')
+                            setRefundMsg({ type: 'success', text: t('İade talebiniz kaydedildi ve muhasebe/bayi ekibine iletildi.', 'Refund request submitted.', 'تم إرسال طلب الاسترداد.') })
+                          } catch {
+                            setRefundMsg({ type: 'error', text: t('Talep gönderilemedi, lütfen tekrar deneyin.', 'Could not submit request.', 'تعذر إرسال الطلب.') })
+                          } finally {
+                            setRefundLoading(false)
+                          }
+                        }}
+                        className="px-5 py-2.5 rounded-xl bg-accent-gold text-background text-xs font-semibold hover:opacity-90 disabled:opacity-50"
+                      >
+                        {refundLoading ? t('Gönderiliyor...', 'Sending...', 'جارٍ الإرسال...') : t('İade Talebi Gönder', 'Submit Request', 'إرسال الطلب')}
+                      </button>
+                    </div>
+                    {refundMsg && (
+                      <div className={`text-xs px-4 py-2.5 rounded-xl border ${refundMsg.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-400'}`}>
+                        {refundMsg.text}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="bg-background border border-foreground/10 rounded-3xl p-6 space-y-3">
+                    <h3 className="text-lg font-medium text-foreground">{t("Teminat & İade Hareketleri", "Deposit & Refund Ledger", "سجل الضمانات والمرتجعات")}</h3>
+                    {allEntries.length === 0 ? (
+                      <div className="text-center py-8 text-foreground/40 text-sm font-light bg-foreground/5 rounded-2xl">
+                        {t("Henüz teminat veya iade hareketiniz bulunmuyor.", "No deposit or refund entries yet.", "لا توجد حركات ضمان أو استرداد بعد.")}
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-xs">
+                          <thead>
+                            <tr className="border-b border-foreground/10 text-left text-[11px] text-foreground/50 uppercase">
+                              <th className="py-2 pr-3">{t("Tarih", "Date", "التاريخ")}</th>
+                              <th className="py-2 px-3">{t("İşlem Türü", "Type", "النوع")}</th>
+                              <th className="py-2 px-3">{t("Açıklama", "Note", "ملاحظة")}</th>
+                              <th className="py-2 px-3 text-right">{t("Tutar", "Amount", "المبلغ")}</th>
+                              <th className="py-2 pl-3 text-right">{t("Durum", "Status", "الحالة")}</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {allEntries.map((dep: any) => {
+                              const typeLabel =
+                                dep.type === 'deposit_in' ? t('Ön Ödeme / Teminat', 'Advance / Deposit', 'دفعة مقدمة')
+                                : dep.type === 'overcharge_refund' ? t('Fazla Kart Çekimi İadesi', 'Card Overcharge Refund', 'استرداد خصم زائد')
+                                : t('Cari Mahsup', 'Settlement', 'تسوية')
+                              const stLabel =
+                                dep.status === 'active' ? t('Aktif / Cari', 'Active', 'نشط')
+                                : dep.status === 'pending_refund' ? t('İade Bekliyor', 'Pending Refund', 'قيد الاسترداد')
+                                : dep.status === 'refunded' ? t('İade Edildi', 'Refunded', 'تم الاسترداد')
+                                : t('Mahsup Edildi', 'Settled', 'تمت التسوية')
+                              return (
+                                <tr key={dep.id} className="border-b border-foreground/5 last:border-0">
+                                  <td className="py-2.5 pr-3 text-foreground/60">
+                                    {new Date(dep.createdAt).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                                  </td>
+                                  <td className="py-2.5 px-3 font-medium text-foreground">{typeLabel}</td>
+                                  <td className="py-2.5 px-3 text-foreground/70">{dep.description || '-'}</td>
+                                  <td className="py-2.5 px-3 text-right font-semibold text-foreground">
+                                    {dep.type === 'deposit_deduct' ? '-' : '+'}{Number(dep.amountTL || 0).toLocaleString('tr-TR')} TL
+                                  </td>
+                                  <td className="py-2.5 pl-3 text-right">
+                                    <span className="px-2 py-0.5 rounded-full text-[10px] bg-foreground/5 text-foreground/80 border border-foreground/10">
+                                      {stLabel}
+                                    </span>
+                                  </td>
+                                </tr>
+                              )
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )
+            })()}
 
             {/* ==================== AYARLAR & GUVENLIK ==================== */}
             {activeTab === 'ayarlar' && (

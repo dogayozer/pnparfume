@@ -31,6 +31,41 @@ export interface DealerMediaItem {
   createdAt: string
 }
 
+export type DealerLedgerType = 'deposit_in' | 'overcharge_refund' | 'deposit_deduct'
+export type DealerLedgerStatus = 'active' | 'pending_refund' | 'refunded' | 'settled'
+
+export interface DealerDepositEntry {
+  id: string
+  customerId: string
+  customerName?: string
+  customerEmail?: string
+  type: DealerLedgerType
+  amountTL: number
+  status: DealerLedgerStatus
+  description?: string
+  createdBy?: string
+  createdAt: string
+}
+
+export function summarizeDealerDeposits(entries: DealerDepositEntry[]) {
+  let activeDeposit = 0
+  let pendingRefund = 0
+  let totalRefunded = 0
+  for (const e of entries) {
+    const amt = Number(e.amountTL) || 0
+    if (e.type === 'deposit_in' && e.status === 'active') activeDeposit += amt
+    else if (e.type === 'deposit_deduct' && e.status !== 'refunded') activeDeposit -= amt
+    else if (e.type === 'overcharge_refund' && e.status === 'pending_refund') pendingRefund += amt
+    else if (e.type === 'overcharge_refund' && e.status === 'active') activeDeposit += amt
+    else if (e.status === 'refunded') totalRefunded += amt
+  }
+  return {
+    activeDeposit: Math.max(0, activeDeposit),
+    pendingRefund,
+    totalRefunded,
+  }
+}
+
 export const DEFAULT_DEALER_TIER: DealerTierKey = 'tier3_sales_point'
 
 export const DEALER_TIER_META: Record<DealerTierKey, { label: string; shortLabel: string; defaultDiscount: number; ruleKey: string }> = {

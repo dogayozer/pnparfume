@@ -14,11 +14,12 @@ export async function GET(req: Request) {
   if (!customer?.is_dealer) return NextResponse.json({ error: 'Bayi değil' }, { status: 403 })
 
   const dealerTier = normalizeDealerTier(customer.dealer_tier)
-  const [percent, shippingRules, campaignRule, mediaRule, products] = await Promise.all([
+  const [percent, shippingRules, campaignRule, mediaRule, depositRule, products] = await Promise.all([
     getDealerDiscountPercent(dealerTier),
     getDealerShippingRules(),
     prisma.scenarioRule.findUnique({ where: { rule_key: 'DEALER_CAMPAIGNS' } }),
     prisma.scenarioRule.findUnique({ where: { rule_key: 'DEALER_MEDIA_KIT' } }),
+    prisma.scenarioRule.findUnique({ where: { rule_key: 'DEALER_DEPOSITS_LEDGER' } }),
     prisma.product.findMany({
       where: { publish_status: { not: 'DRAFT' } },
       select: {
@@ -50,6 +51,14 @@ export async function GET(req: Request) {
     }
   } catch {}
 
+  let depositEntries: any[] = []
+  try {
+    const parsedDeposits = depositRule?.description ? JSON.parse(depositRule.description) : []
+    if (Array.isArray(parsedDeposits)) {
+      depositEntries = parsedDeposits.filter((d: any) => d?.customerId === auth.id)
+    }
+  } catch {}
+
   const prices: Record<string, number> = {}
   for (const p of products) {
     const retail = p.marketplaceListings[0]?.price || p.base_cost
@@ -67,5 +76,6 @@ export async function GET(req: Request) {
     shippingCost: shippingRules.shippingCost,
     campaigns,
     mediaItems,
+    depositEntries,
   }, { headers: { 'Cache-Control': 'private, no-store' } })
 }
