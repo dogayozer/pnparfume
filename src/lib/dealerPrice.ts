@@ -17,6 +17,20 @@ export interface DealerCampaign {
   createdAt: string
 }
 
+export type DealerMediaCategory = 'bulletin' | 'campaign' | 'ad_tool'
+
+export interface DealerMediaItem {
+  id: string
+  category: DealerMediaCategory
+  title: string
+  description?: string
+  fileUrl: string
+  fileType?: string
+  targetTier: 'all' | DealerTierKey
+  isActive: boolean
+  createdAt: string
+}
+
 export const DEFAULT_DEALER_TIER: DealerTierKey = 'tier3_sales_point'
 
 export const DEALER_TIER_META: Record<DealerTierKey, { label: string; shortLabel: string; defaultDiscount: number; ruleKey: string }> = {

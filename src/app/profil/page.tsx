@@ -10,14 +10,15 @@ import {
   ShieldCheck, Info, Lock, AlertCircle, Eye, EyeOff, Share2, 
   MessageCircle, TrendingUp, Sparkles, Award, DollarSign, 
   RefreshCw, Send, CheckCircle2, ChevronRight, ExternalLink, Tag, LogOut,
-  Truck, FileText
+  Truck, FileText, Download, Megaphone
 } from 'lucide-react'
 
 export default function ProfilePage() {
   const t = useT()
   const { isDealer, dealerTerms } = useDealer()
   const [user, setUser] = useState<any>(null)
-  const [activeTab, setActiveTab] = useState<'ozet' | 'kuponlar' | 'siparisler' | 'b2b' | 'calisma' | 'ayarlar'>('ozet')
+  const [activeTab, setActiveTab] = useState<'ozet' | 'kuponlar' | 'siparisler' | 'b2b' | 'calisma' | 'bayi-medya' | 'ayarlar'>('ozet')
+  const [mediaFilter, setMediaFilter] = useState<'all' | 'bulletin' | 'campaign' | 'ad_tool'>('all')
   const [apiRequestNote, setApiRequestNote] = useState('')
   const [apiRequestLoading, setApiRequestLoading] = useState(false)
   const [apiRequestMsg, setApiRequestMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
@@ -372,12 +373,20 @@ export default function ProfilePage() {
                 <Gift size={18} /> {t("Ayrıcalık & Kuponlar", "Privileges & Coupons", "المزايا والقسائم")}
               </button>
               {(isDealer || displayUser?.is_dealer) && (
-                <button 
-                  onClick={() => setActiveTab('calisma')}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left text-sm ${activeTab === 'calisma' ? 'bg-accent-gold/15 text-accent-gold font-medium border border-accent-gold/20' : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'}`}
-                >
-                  <FileText size={18} className="text-accent-gold" /> {t("Bayinin Çalışma Koşulları", "Dealer Terms & Conditions", "شروط عمل الوكيل")}
-                </button>
+                <>
+                  <button 
+                    onClick={() => setActiveTab('calisma')}
+                    className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left text-sm ${activeTab === 'calisma' ? 'bg-accent-gold/15 text-accent-gold font-medium border border-accent-gold/20' : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'}`}
+                  >
+                    <FileText size={18} className="text-accent-gold" /> {t("Bayinin Çalışma Koşulları", "Dealer Terms & Conditions", "شروط عمل الوكيل")}
+                  </button>
+                  <button 
+                    onClick={() => setActiveTab('bayi-medya')}
+                    className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left text-sm ${activeTab === 'bayi-medya' ? 'bg-accent-gold/15 text-accent-gold font-medium border border-accent-gold/20' : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'}`}
+                  >
+                    <Megaphone size={18} className="text-accent-gold" /> {t("Bülten, Kampanya & Reklamlar", "Bulletins & Ad Tools", "النشرات وأدوات الإعلان")}
+                  </button>
+                </>
               )}
               <button 
                 onClick={() => setActiveTab('ayarlar')}
@@ -1068,6 +1077,89 @@ export default function ProfilePage() {
                     </div>
                   )}
                 </div>
+              </div>
+            )}
+
+            {/* ==================== BULTEN, KAMPANYA & REKLAM ARACLARI ==================== */}
+            {activeTab === 'bayi-medya' && (isDealer || displayUser?.is_dealer) && (
+              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <div>
+                  <h2 className="text-2xl font-light mb-2 text-foreground">{t("Bültenler, Kampanyalar & Reklam Araçları", "Bulletins, Campaigns & Ad Tools", "النشرات والعروض وأدوات الإعلان")}</h2>
+                  <p className="text-foreground/60 text-sm font-light">
+                    {t("Merkez tarafından yayınlanan güncel kampanya duyuruları, ürün tanıtımları ve indirilebilir reklam materyalleri.", "Official announcements, product intros, and downloadable ad creatives from HQ.", "إعلانات الحملات الرسمية والمواد الإعلانية القابلة للتنزيل.")}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { k: 'all' as const, l: t('Tümü', 'All', 'الكل') },
+                    { k: 'bulletin' as const, l: t('Bültenler', 'Bulletins', 'النشرات') },
+                    { k: 'campaign' as const, l: t('Kampanyalar', 'Campaigns', 'العروض') },
+                    { k: 'ad_tool' as const, l: t('Reklam Araçları', 'Ad Tools', 'أدوات الإعلان') },
+                  ].map(tab => (
+                    <button
+                      key={tab.k}
+                      onClick={() => setMediaFilter(tab.k)}
+                      className={`px-4 py-2 rounded-xl text-xs font-medium border transition-colors ${mediaFilter === tab.k ? 'bg-accent-gold text-background border-accent-gold' : 'bg-foreground/5 text-foreground/70 border-foreground/10 hover:text-foreground'}`}
+                    >
+                      {tab.l}
+                    </button>
+                  ))}
+                </div>
+
+                {(() => {
+                  const list = (dealerTerms?.mediaItems || []).filter(m => mediaFilter === 'all' || m.category === mediaFilter)
+                  if (list.length === 0) {
+                    return (
+                      <div className="text-center py-12 text-foreground/40 text-sm font-light bg-foreground/5 rounded-3xl border border-foreground/10">
+                        {t("Bu kategoride henüz yayınlanmış içerik bulunmuyor.", "No materials published in this category yet.", "لا توجد مواد منشورة في هذه الفئة بعد.")}
+                      </div>
+                    )
+                  }
+                  return (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {list.map(item => {
+                        const catLabel = item.category === 'bulletin'
+                          ? t('Bülten', 'Bulletin', 'نشرة')
+                          : item.category === 'campaign'
+                            ? t('Kampanya', 'Campaign', 'عرض')
+                            : t('Reklam Aracı', 'Ad Tool', 'أداة إعلان')
+                        return (
+                          <div key={item.id} className="bg-background border border-foreground/10 rounded-3xl p-6 flex flex-col justify-between gap-4 hover:border-accent-gold/40 transition-colors">
+                            <div className="space-y-2">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-accent-gold/15 text-accent-gold border border-accent-gold/30">
+                                  {catLabel}
+                                </span>
+                                {item.fileType && (
+                                  <span className="text-[11px] text-foreground/50">{item.fileType}</span>
+                                )}
+                              </div>
+                              <h3 className="text-lg font-medium text-foreground">{item.title}</h3>
+                              {item.description && (
+                                <p className="text-xs text-foreground/70 leading-relaxed">{item.description}</p>
+                              )}
+                            </div>
+                            <div className="flex items-center justify-between pt-3 border-t border-foreground/10">
+                              <span className="text-[11px] text-foreground/40">
+                                {new Date(item.createdAt).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                              </span>
+                              <a
+                                href={item.fileUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                download
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-accent-gold text-background text-xs font-semibold hover:opacity-90 transition-opacity"
+                              >
+                                <Download size={14} /> {t("İndir / Aç", "Download / Open", "تنزيل / فتح")}
+                              </a>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )
+                })()}
               </div>
             )}
 

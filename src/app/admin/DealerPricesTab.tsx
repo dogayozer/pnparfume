@@ -1,13 +1,15 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Search, Save, RotateCcw, Users, UserPlus, Sparkles, Plus, Trash2, Calculator, Package } from 'lucide-react'
+import { Search, Save, RotateCcw, Users, UserPlus, Sparkles, Plus, Trash2, Calculator, Package, Megaphone } from 'lucide-react'
 import {
   computeDealerPrice,
   DEALER_TIER_META,
   DEFAULT_DEALER_TIER,
   normalizeDealerTier,
   type DealerCampaign,
+  type DealerMediaCategory,
+  type DealerMediaItem,
   type DealerTierKey,
 } from '@/lib/dealerPrice'
 import { computeCollection } from './CostCalculatorTab'
@@ -63,6 +65,17 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
     minQty: '',
     minAmountTL: '',
     extraDiscountPct: '',
+    description: '',
+  })
+
+  // Bayi Bülten, Kampanya & Reklam Araçları
+  const [mediaItems, setMediaItems] = useState<DealerMediaItem[]>([])
+  const [newMedia, setNewMedia] = useState({
+    category: 'ad_tool' as DealerMediaCategory,
+    title: '',
+    fileUrl: '',
+    fileType: 'Görsel / Banner',
+    targetTier: 'all' as 'all' | DealerTierKey,
     description: '',
   })
 
@@ -123,6 +136,13 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
       .then(res => (res.ok ? res.json() : []))
       .then((list: any[]) => {
         if (Array.isArray(list)) setDealerOrders(list)
+      })
+      .catch(() => {})
+
+    adminFetch('/api/admin/dealer-media')
+      .then(res => (res.ok ? res.json() : []))
+      .then((list: any[]) => {
+        if (Array.isArray(list)) setMediaItems(list)
       })
       .catch(() => {})
   }, [adminFetch])
@@ -258,6 +278,45 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
     }
     await saveCampaigns([item, ...campaigns])
     setNewCampaign({ title: '', targetTier: 'all', minQty: '', minAmountTL: '', extraDiscountPct: '', description: '' })
+  }
+
+  const saveMediaItems = async (nextList: DealerMediaItem[]) => {
+    setSaving('media')
+    try {
+      const res = await adminFetch('/api/admin/dealer-media', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: nextList }),
+      })
+      if (!res.ok) throw new Error()
+      setMediaItems(nextList)
+      showMsg('success', 'Bayi bülten ve reklam araçları güncellendi.')
+    } catch {
+      showMsg('error', 'İçerikler kaydedilemedi.')
+    } finally {
+      setSaving(null)
+    }
+  }
+
+  const handleAddMedia = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!newMedia.title.trim() || !newMedia.fileUrl.trim()) {
+      showMsg('error', 'Başlık ve dosya / indirme URL adresi zorunludur.')
+      return
+    }
+    const item: DealerMediaItem = {
+      id: 'dm_' + Date.now(),
+      category: newMedia.category,
+      title: newMedia.title.trim(),
+      fileUrl: newMedia.fileUrl.trim(),
+      fileType: newMedia.fileType,
+      targetTier: newMedia.targetTier,
+      description: newMedia.description.trim() || undefined,
+      isActive: true,
+      createdAt: new Date().toISOString(),
+    }
+    await saveMediaItems([item, ...mediaItems])
+    setNewMedia({ category: 'ad_tool', title: '', fileUrl: '', fileType: 'Görsel / Banner', targetTier: 'all', description: '' })
   }
 
   const selectedCollectionCost = useMemo(() => {
@@ -547,6 +606,126 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
                 </div>
               </div>
             ))}
+          </div>
+        )}
+      </div>
+
+      {/* Bayi Bülten, Kampanya & Reklam Araçları Yönetimi */}
+      <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+        <div className="flex items-center gap-2">
+          <Megaphone size={16} className="text-indigo-600" />
+          <div>
+            <h4 className="font-semibold text-gray-900 text-sm">Bayi Bülten, Kampanya &amp; Reklam Araçları ({mediaItems.length})</h4>
+            <p className="text-[11px] text-gray-500">Merkez duyuruları, ürün tanıtım PDF&apos;leri, afiş ve reklam görsellerini buradan yayınlayın; bayiler hesaplarından indirsin.</p>
+          </div>
+        </div>
+
+        <form onSubmit={handleAddMedia} className="grid grid-cols-1 md:grid-cols-6 gap-2 bg-gray-50 p-3 rounded-xl border border-gray-200">
+          <select
+            value={newMedia.category}
+            onChange={e => setNewMedia(p => ({ ...p, category: e.target.value as DealerMediaCategory }))}
+            className="bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-semibold"
+          >
+            <option value="bulletin">Bülten</option>
+            <option value="campaign">Kampanya Duyurusu</option>
+            <option value="ad_tool">Reklam Aracı</option>
+          </select>
+          <input
+            type="text"
+            placeholder="Başlık (ör. Kış Koleksiyonu Reels Kiti)"
+            value={newMedia.title}
+            onChange={e => setNewMedia(p => ({ ...p, title: e.target.value }))}
+            className="md:col-span-2 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs"
+          />
+          <select
+            value={newMedia.fileType}
+            onChange={e => setNewMedia(p => ({ ...p, fileType: e.target.value }))}
+            className="bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs"
+          >
+            <option value="Görsel / Banner">Görsel / Banner</option>
+            <option value="Video / Reels">Video / Reels</option>
+            <option value="PDF Katalog">PDF Katalog</option>
+            <option value="Sunum / Metin">Sunum / Metin</option>
+          </select>
+          <select
+            value={newMedia.targetTier}
+            onChange={e => setNewMedia(p => ({ ...p, targetTier: e.target.value as 'all' | DealerTierKey }))}
+            className="bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-semibold"
+          >
+            <option value="all">Tüm Bayiler</option>
+            {TIER_ORDER.map(k => (
+              <option key={k} value={k}>{DEALER_TIER_META[k].label}</option>
+            ))}
+          </select>
+          <button
+            type="submit"
+            disabled={saving === 'media'}
+            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-3 py-1.5 text-xs font-semibold inline-flex items-center justify-center gap-1 disabled:opacity-40"
+          >
+            <Plus size={14} /> Yayınla
+          </button>
+          <input
+            type="text"
+            placeholder="Dosya / İndirme Linki (https://... veya /images/...)"
+            value={newMedia.fileUrl}
+            onChange={e => setNewMedia(p => ({ ...p, fileUrl: e.target.value }))}
+            className="md:col-span-3 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs"
+          />
+          <input
+            type="text"
+            placeholder="Kısa açıklama / kullanım notu (ops.)"
+            value={newMedia.description}
+            onChange={e => setNewMedia(p => ({ ...p, description: e.target.value }))}
+            className="md:col-span-3 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs"
+          />
+        </form>
+
+        {mediaItems.length > 0 && (
+          <div className="space-y-2">
+            {mediaItems.map(item => {
+              const catLabel = item.category === 'bulletin' ? 'Bülten' : item.category === 'campaign' ? 'Kampanya' : 'Reklam Aracı'
+              const catCls =
+                item.category === 'bulletin' ? 'bg-blue-50 text-blue-700'
+                : item.category === 'campaign' ? 'bg-amber-50 text-amber-800'
+                : 'bg-purple-50 text-purple-700'
+              return (
+                <div key={item.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border border-gray-200 bg-white">
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${catCls}`}>{catLabel}</span>
+                      <span className="font-semibold text-xs text-gray-900">{item.title}</span>
+                      {item.fileType && <span className="text-[10px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">{item.fileType}</span>}
+                      <span className="text-[10px] text-indigo-600 font-medium">
+                        {item.targetTier === 'all' ? 'Tüm Bayiler' : DEALER_TIER_META[item.targetTier]?.shortLabel}
+                      </span>
+                    </div>
+                    {item.description && <p className="text-[11px] text-gray-500">{item.description}</p>}
+                    <a href={item.fileUrl} target="_blank" rel="noopener noreferrer" className="text-[10px] text-indigo-600 hover:underline truncate block">
+                      {item.fileUrl}
+                    </a>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      disabled={saving === 'media'}
+                      onClick={() => saveMediaItems(mediaItems.map(x => x.id === item.id ? { ...x, isActive: !x.isActive } : x))}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${item.isActive ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-gray-100 border-gray-200 text-gray-500'}`}
+                    >
+                      {item.isActive ? 'Yayında' : 'Gizli'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving === 'media'}
+                      onClick={() => saveMediaItems(mediaItems.filter(x => x.id !== item.id))}
+                      className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50"
+                      title="Sil"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
           </div>
         )}
       </div>

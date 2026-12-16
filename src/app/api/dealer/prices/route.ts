@@ -14,10 +14,11 @@ export async function GET(req: Request) {
   if (!customer?.is_dealer) return NextResponse.json({ error: 'Bayi değil' }, { status: 403 })
 
   const dealerTier = normalizeDealerTier(customer.dealer_tier)
-  const [percent, shippingRules, campaignRule, products] = await Promise.all([
+  const [percent, shippingRules, campaignRule, mediaRule, products] = await Promise.all([
     getDealerDiscountPercent(dealerTier),
     getDealerShippingRules(),
     prisma.scenarioRule.findUnique({ where: { rule_key: 'DEALER_CAMPAIGNS' } }),
+    prisma.scenarioRule.findUnique({ where: { rule_key: 'DEALER_MEDIA_KIT' } }),
     prisma.product.findMany({
       where: { publish_status: { not: 'DRAFT' } },
       select: {
@@ -39,6 +40,16 @@ export async function GET(req: Request) {
     }
   } catch {}
 
+  let mediaItems: any[] = []
+  try {
+    const parsedMedia = mediaRule?.description ? JSON.parse(mediaRule.description) : []
+    if (Array.isArray(parsedMedia)) {
+      mediaItems = parsedMedia.filter(
+        (m: any) => m?.isActive && (m.targetTier === 'all' || m.targetTier === dealerTier)
+      )
+    }
+  } catch {}
+
   const prices: Record<string, number> = {}
   for (const p of products) {
     const retail = p.marketplaceListings[0]?.price || p.base_cost
@@ -55,5 +66,6 @@ export async function GET(req: Request) {
     freeShippingMinAmount: shippingRules.minAmount,
     shippingCost: shippingRules.shippingCost,
     campaigns,
+    mediaItems,
   }, { headers: { 'Cache-Control': 'private, no-store' } })
 }
