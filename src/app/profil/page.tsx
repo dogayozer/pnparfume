@@ -28,6 +28,8 @@ export default function ProfilePage() {
   const [apiRequestNote, setApiRequestNote] = useState('')
   const [apiRequestLoading, setApiRequestLoading] = useState(false)
   const [apiRequestMsg, setApiRequestMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const [barcodeReqLoading, setBarcodeReqLoading] = useState(false)
+  const [barcodeReqMsg, setBarcodeReqMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [orderSubTab, setOrderSubTab] = useState<'aktif' | 'gecmis'>('aktif')
   
   // Address Update State
@@ -912,10 +914,57 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <div className="bg-background border border-accent-gold/30 rounded-3xl p-6">
-                    <div className="text-xs font-bold uppercase tracking-widest text-accent-gold mb-2">{t("Bayi Sınıfınız", "Dealer Tier", "فئة الوكيل")}</div>
-                    <div className="text-xl font-medium text-foreground">{dealerTerms?.dealerTierLabel || 'Dijital Bayilik'}</div>
-                    <p className="text-xs text-foreground/50 mt-2">{t("Hesabınıza tanımlı aktif bayi grubunuz.", "Your active dealer group.", "مجموعة الوكيل النشطة لحسابك.")}</p>
+                  <div className="bg-background border border-accent-gold/30 rounded-3xl p-6 flex flex-col justify-between">
+                    <div>
+                      <div className="text-xs font-bold uppercase tracking-widest text-accent-gold mb-2">{t("Bayi Sınıfınız", "Dealer Tier", "فئة الوكيل")}</div>
+                      <div className="text-xl font-medium text-foreground">{dealerTerms?.dealerTierLabel || 'Dijital Bayilik'}</div>
+                      <p className="text-xs text-foreground/50 mt-2">{t("Hesabınıza tanımlı aktif bayi grubunuz.", "Your active dealer group.", "مجموعة الوكيل النشطة لحسابك.")}</p>
+                    </div>
+                    {(dealerTerms?.dealerTier === 'tier1_store' || dealerTerms?.dealerTier === 'tier2_digital') && (
+                      <div className="mt-4 pt-4 border-t border-foreground/10 space-y-2">
+                        <button
+                          type="button"
+                          disabled={barcodeReqLoading}
+                          onClick={async () => {
+                            setBarcodeReqMsg(null)
+                            setBarcodeReqLoading(true)
+                            try {
+                              const token = localStorage.getItem('pn_session')
+                              const res = await fetch('/api/dealer/barcode-module-request', {
+                                method: 'POST',
+                                headers: { Authorization: `Bearer ${token}` },
+                              })
+                              if (!res.ok) throw new Error()
+                              setBarcodeReqMsg({
+                                type: 'success',
+                                text: t(
+                                  'Barkodlu Satış Modülü başvurunuz muhasebe@pienparfume.com.tr adresine iletildi.',
+                                  'Your Barcode Sales Module application has been sent to muhasebe@pienparfume.com.tr.',
+                                  'تم إرسال طلب وحدة البيع بالباركود إلى muhasebe@pienparfume.com.tr.'
+                                ),
+                              })
+                            } catch {
+                              setBarcodeReqMsg({
+                                type: 'error',
+                                text: t('Başvuru gönderilemedi, lütfen tekrar deneyin.', 'Could not submit application.', 'تعذر إرسال الطلب.'),
+                              })
+                            } finally {
+                              setBarcodeReqLoading(false)
+                            }
+                          }}
+                          className="w-full px-4 py-2.5 rounded-xl bg-accent-gold text-background text-xs font-semibold hover:opacity-90 transition-opacity disabled:opacity-50"
+                        >
+                          {barcodeReqLoading
+                            ? t('Gönderiliyor...', 'Sending...', 'جارٍ الإرسال...')
+                            : t('Barkodlu Satış Modülü Başvur', 'Apply for Barcode Sales Module', 'التقديم لوحدة البيع بالباركود')}
+                        </button>
+                        {barcodeReqMsg && (
+                          <div className={`text-[11px] px-3 py-2 rounded-xl border ${barcodeReqMsg.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-rose-500/10 border-rose-500/30 text-rose-400'}`}>
+                            {barcodeReqMsg.text}
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   <div className="bg-background border border-accent-gold/30 rounded-3xl p-6">
