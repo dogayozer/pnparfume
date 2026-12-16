@@ -157,7 +157,7 @@ export async function GET(req: Request) {
   const admin = requireAdmin(req)
   if (!admin) return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
   const allowed = await getUserAllowedTabs(admin.id)
-  if (allowed !== null && !allowed.includes('cost-calc')) {
+  if (allowed !== null && !allowed.includes('cost-calc') && !allowed.includes('dealer')) {
     return NextResponse.json({ error: 'Maliyet Hesaplama sekmesine erişim yetkiniz yok' }, { status: 403 })
   }
   const live = await fetchLiveUsdTryRate()
@@ -199,7 +199,7 @@ export async function PUT(req: Request) {
   const admin = requireAdmin(req)
   if (!admin) return NextResponse.json({ error: 'Yetkisiz erişim' }, { status: 401 })
   const allowed = await getUserAllowedTabs(admin.id)
-  if (allowed !== null && !allowed.includes('cost-calc')) {
+  if (allowed !== null && !allowed.includes('cost-calc') && !allowed.includes('dealer')) {
     return NextResponse.json({ error: 'Maliyet Hesaplama sekmesine erişim yetkiniz yok' }, { status: 403 })
   }
   try {

@@ -929,6 +929,27 @@ export default function ProfilePage() {
                   </ul>
                 </div>
 
+                {dealerTerms?.campaigns && dealerTerms.campaigns.length > 0 && (
+                  <div className="bg-background border border-accent-gold/30 rounded-3xl p-6 space-y-3">
+                    <div className="font-medium text-foreground flex items-center gap-2">
+                      <Sparkles size={16} className="text-accent-gold" /> {t("Size Özel Aktif Bayi Kampanyaları", "Active Dealer Campaigns", "عروض الوكلاء النشطة")}
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {dealerTerms.campaigns.map(cp => (
+                        <div key={cp.id} className="p-4 rounded-2xl bg-accent-gold/5 border border-accent-gold/20 space-y-1">
+                          <div className="font-medium text-sm text-foreground">{cp.title}</div>
+                          {cp.description && <p className="text-xs text-foreground/70">{cp.description}</p>}
+                          <div className="flex flex-wrap gap-2 pt-1 text-[11px] text-accent-gold font-medium">
+                            {cp.extraDiscountPct ? <span>+{cp.extraDiscountPct}% {t("Ek İskonto", "Extra Off", "خصم إضافي")}</span> : null}
+                            {cp.minQty ? <span>{t("Min.", "Min", "الحد الأدنى")} {cp.minQty} {t("adet", "pcs", "قطعة")}</span> : null}
+                            {cp.minAmountTL ? <span>{t("Min.", "Min", "الحد الأدنى")} {cp.minAmountTL.toLocaleString('tr-TR')} TL</span> : null}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 <div className="bg-background border border-accent-gold/30 rounded-3xl p-6 space-y-4">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>

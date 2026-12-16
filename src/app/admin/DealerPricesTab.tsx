@@ -1,14 +1,17 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { Search, Save, RotateCcw, Users, UserPlus } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Search, Save, RotateCcw, Users, UserPlus, Sparkles, Plus, Trash2, Calculator } from 'lucide-react'
 import {
   computeDealerPrice,
   DEALER_TIER_META,
   DEFAULT_DEALER_TIER,
   normalizeDealerTier,
+  type DealerCampaign,
   type DealerTierKey,
 } from '@/lib/dealerPrice'
+import { computeCollection } from './CostCalculatorTab'
+import type { CostCollection, LaborSettings } from '@/lib/costCalculator'
 
 type AdminFetch = (url: string, options?: RequestInit) => Promise<Response>
 
@@ -42,8 +45,25 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
   const [customers, setCustomers] = useState<any[]>([])
   const [dealerSearch, setDealerSearch] = useState('')
   const [search, setSearch] = useState('')
+  const [seriesFilter, setSeriesFilter] = useState<'all' | 'pn' | 'pien' | 'intense' | 'creative' | 'luxury'>('all')
   const [drafts, setDrafts] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState<string | null>(null)
+
+  // Koleksiyon / Ürün Grubu Maliyet Referansı (KDV Dahil)
+  const [costCollections, setCostCollections] = useState<CostCollection[]>([])
+  const [costLabor, setCostLabor] = useState<LaborSettings | null>(null)
+  const [selectedCollectionId, setSelectedCollectionId] = useState<string>('')
+
+  // Bayiye Özel Kampanyalar
+  const [campaigns, setCampaigns] = useState<DealerCampaign[]>([])
+  const [newCampaign, setNewCampaign] = useState({
+    title: '',
+    targetTier: 'all' as 'all' | DealerTierKey,
+    minQty: '',
+    minAmountTL: '',
+    extraDiscountPct: '',
+    description: '',
+  })
 
   const percent = tierDiscounts[previewTier]
 
@@ -77,6 +97,24 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
       .then(res => (res.ok ? res.json() : []))
       .then((list: any[]) => {
         if (Array.isArray(list)) setCustomers(list)
+      })
+      .catch(() => {})
+
+    adminFetch('/api/admin/cost-collections')
+      .then(res => (res.ok ? res.json() : null))
+      .then((data: any) => {
+        if (data?.collections?.length) {
+          setCostCollections(data.collections)
+          setCostLabor(data.labor || null)
+          setSelectedCollectionId(data.collections[0].id)
+        }
+      })
+      .catch(() => {})
+
+    adminFetch('/api/admin/dealer-campaigns')
+      .then(res => (res.ok ? res.json() : []))
+      .then((list: any[]) => {
+        if (Array.isArray(list)) setCampaigns(list)
       })
       .catch(() => {})
   }, [adminFetch])
@@ -175,6 +213,57 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
     }
   }
 
+  const saveCampaigns = async (nextList: DealerCampaign[]) => {
+    setSaving('campaigns')
+    try {
+      const res = await adminFetch('/api/admin/dealer-campaigns', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ campaigns: nextList }),
+      })
+      if (!res.ok) throw new Error()
+      setCampaigns(nextList)
+      showMsg('success', 'Bayi kampanyaları güncellendi.')
+    } catch {
+      showMsg('error', 'Kampanyalar kaydedilemedi.')
+    } finally {
+      setSaving(null)
+    }
+  }
+
+  const handleAddCampaign = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!newCampaign.title.trim()) {
+      showMsg('error', 'Kampanya başlığı zorunludur.')
+      return
+    }
+    const item: DealerCampaign = {
+      id: 'dc_' + Date.now(),
+      title: newCampaign.title.trim(),
+      targetTier: newCampaign.targetTier,
+      minQty: newCampaign.minQty ? Number(newCampaign.minQty) : null,
+      minAmountTL: newCampaign.minAmountTL ? Number(newCampaign.minAmountTL) : null,
+      extraDiscountPct: newCampaign.extraDiscountPct ? Number(newCampaign.extraDiscountPct) : null,
+      description: newCampaign.description.trim() || undefined,
+      isActive: true,
+      createdAt: new Date().toISOString(),
+    }
+    await saveCampaigns([item, ...campaigns])
+    setNewCampaign({ title: '', targetTier: 'all', minQty: '', minAmountTL: '', extraDiscountPct: '', description: '' })
+  }
+
+  const selectedCollectionCost = useMemo(() => {
+    if (!costLabor || costCollections.length === 0) return null
+    const col = costCollections.find(c => c.id === selectedCollectionId) || costCollections[0]
+    if (!col) return null
+    const calc = computeCollection(col, costLabor)
+    const kdvRate = col.costKdvOrani ?? 20
+    const costExclVatTL = calc.totalCostTL
+    const kdvTL = costExclVatTL * (kdvRate / 100)
+    const costInclVatTL = costExclVatTL + kdvTL
+    return { col, costExclVatTL, kdvRate, kdvTL, costInclVatTL }
+  }, [costCollections, costLabor, selectedCollectionId])
+
   const dealerCustomers = customers.filter(c => c.is_dealer)
   const nonDealerMatches = dealerSearch.trim()
     ? customers.filter(c =>
@@ -186,10 +275,16 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
     : []
 
   const q = search.toLowerCase()
-  const rows = products.filter((p: any) =>
-    p.publish_status !== 'DRAFT' &&
-    (!q || p.sku.toLowerCase().includes(q) || (p.seo_name || p.original_name || '').toLowerCase().includes(q))
-  )
+  const rows = products.filter((p: any) => {
+    if (p.publish_status === 'DRAFT') return false
+    if (seriesFilter === 'pn' && !/^[MW][ 0-9]/i.test(p.sku)) return false
+    if (seriesFilter === 'pien' && (!/^Pien /i.test(p.sku) || /^Pien (Intense|LUX)/i.test(p.sku))) return false
+    if (seriesFilter === 'intense' && !/^Pien Intense/i.test(p.sku)) return false
+    if (seriesFilter === 'creative' && !/^CS-/i.test(p.sku)) return false
+    if (seriesFilter === 'luxury' && !/^Pien LUX/i.test(p.sku)) return false
+    if (!q) return true
+    return p.sku.toLowerCase().includes(q) || (p.seo_name || p.original_name || '').toLowerCase().includes(q)
+  })
 
   return (
     <div className="space-y-4">
@@ -282,6 +377,170 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Ürün Grubu / Koleksiyon KDV Dahil Maliyet Referansı */}
+      {selectedCollectionCost && (
+        <div className="bg-white p-5 rounded-2xl border border-indigo-200 shadow-sm space-y-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Calculator size={17} className="text-indigo-600" />
+              <div>
+                <h4 className="font-semibold text-gray-900 text-sm">Ürün Grubu Maliyet Referansı (KDV Dahil)</h4>
+                <p className="text-[11px] text-gray-500">İskonto verirken KDV dahil maliyeti buradan anlık görün.</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {costCollections.map(col => (
+                <button
+                  key={col.id}
+                  type="button"
+                  onClick={() => setSelectedCollectionId(col.id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${selectedCollectionCost.col.id === col.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'}`}
+                >
+                  {col.name} ({col.ml} ml)
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+            <div className="p-3 rounded-xl bg-gray-50 border border-gray-200">
+              <div className="text-[11px] text-gray-500">Maliyet (KDV Hariç)</div>
+              <div className="text-base font-bold text-gray-800 mt-0.5">₺{selectedCollectionCost.costExclVatTL.toLocaleString('tr-TR', { maximumFractionDigits: 2 })}</div>
+            </div>
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
+              <div className="text-[11px] text-amber-800 font-semibold">Maliyet (%{selectedCollectionCost.kdvRate} KDV Dahil)</div>
+              <div className="text-base font-bold text-amber-950 mt-0.5">₺{selectedCollectionCost.costInclVatTL.toLocaleString('tr-TR', { maximumFractionDigits: 2 })}</div>
+            </div>
+            {TIER_ORDER.map(tk => {
+              const disc = tierDiscounts[tk]
+              const retail = selectedCollectionCost.col.satisFiyati || 0
+              const dealerSell = Math.round(retail * (1 - disc / 100))
+              const netVsVatCost = dealerSell - selectedCollectionCost.costInclVatTL
+              return (
+                <div key={tk} className="p-3 rounded-xl bg-indigo-50/50 border border-indigo-200">
+                  <div className="text-[11px] text-indigo-800 font-semibold truncate">{DEALER_TIER_META[tk].shortLabel} (%{disc})</div>
+                  <div className="text-base font-bold text-indigo-950 mt-0.5">₺{dealerSell.toLocaleString('tr-TR')}</div>
+                  <div className={`text-[10px] font-semibold mt-0.5 ${netVsVatCost >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
+                    KDV dahil kâr: {netVsVatCost >= 0 ? '+' : ''}₺{netVsVatCost.toLocaleString('tr-TR', { maximumFractionDigits: 0 })}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Bayiye Özel Kampanya Tanımları */}
+      <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+        <div className="flex items-center gap-2">
+          <Sparkles size={16} className="text-amber-600" />
+          <div>
+            <h4 className="font-semibold text-gray-900 text-sm">Bayiye Özel Kampanya Tanımları ({campaigns.length})</h4>
+            <p className="text-[11px] text-gray-500">Aktif kampanyalar bayilerin hesap yönetimindeki &quot;Bayinin Çalışma Koşulları&quot; sekmesinde görünür.</p>
+          </div>
+        </div>
+
+        <form onSubmit={handleAddCampaign} className="grid grid-cols-1 md:grid-cols-6 gap-2 bg-gray-50 p-3 rounded-xl border border-gray-200">
+          <input
+            type="text"
+            placeholder="Kampanya başlığı (ör. 20+ Adet Ek %5)"
+            value={newCampaign.title}
+            onChange={e => setNewCampaign(p => ({ ...p, title: e.target.value }))}
+            className="md:col-span-2 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs"
+          />
+          <select
+            value={newCampaign.targetTier}
+            onChange={e => setNewCampaign(p => ({ ...p, targetTier: e.target.value as 'all' | DealerTierKey }))}
+            className="bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-xs font-semibold"
+          >
+            <option value="all">Tüm Bayi Sınıfları</option>
+            {TIER_ORDER.map(k => (
+              <option key={k} value={k}>{DEALER_TIER_META[k].label}</option>
+            ))}
+          </select>
+          <input
+            type="number"
+            min={0}
+            placeholder="Min. Adet (ops.)"
+            value={newCampaign.minQty}
+            onChange={e => setNewCampaign(p => ({ ...p, minQty: e.target.value }))}
+            className="bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs"
+          />
+          <input
+            type="number"
+            min={0}
+            placeholder="Ek İskonto % (ops.)"
+            value={newCampaign.extraDiscountPct}
+            onChange={e => setNewCampaign(p => ({ ...p, extraDiscountPct: e.target.value }))}
+            className="bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs"
+          />
+          <button
+            type="submit"
+            disabled={saving === 'campaigns'}
+            className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-3 py-1.5 text-xs font-semibold inline-flex items-center justify-center gap-1 disabled:opacity-40"
+          >
+            <Plus size={14} /> Kampanya Ekle
+          </button>
+          <input
+            type="number"
+            min={0}
+            placeholder="Min. Sepet TL (ops.)"
+            value={newCampaign.minAmountTL}
+            onChange={e => setNewCampaign(p => ({ ...p, minAmountTL: e.target.value }))}
+            className="bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs"
+          />
+          <input
+            type="text"
+            placeholder="Kampanya açıklaması / koşulu (ops.)"
+            value={newCampaign.description}
+            onChange={e => setNewCampaign(p => ({ ...p, description: e.target.value }))}
+            className="md:col-span-5 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs"
+          />
+        </form>
+
+        {campaigns.length > 0 && (
+          <div className="space-y-2">
+            {campaigns.map(cp => (
+              <div key={cp.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border border-gray-200 bg-white">
+                <div className="space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold text-xs text-gray-900">{cp.title}</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold">
+                      {cp.targetTier === 'all' ? 'Tüm Bayiler' : DEALER_TIER_META[cp.targetTier]?.label}
+                    </span>
+                    {cp.extraDiscountPct ? (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">+{cp.extraDiscountPct}% İskonto</span>
+                    ) : null}
+                    {cp.minQty ? <span className="text-[10px] text-gray-500">Min {cp.minQty} adet</span> : null}
+                    {cp.minAmountTL ? <span className="text-[10px] text-gray-500">Min {cp.minAmountTL.toLocaleString('tr-TR')} TL</span> : null}
+                  </div>
+                  {cp.description && <p className="text-[11px] text-gray-500">{cp.description}</p>}
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={saving === 'campaigns'}
+                    onClick={() => saveCampaigns(campaigns.map(x => x.id === cp.id ? { ...x, isActive: !x.isActive } : x))}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${cp.isActive ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-gray-100 border-gray-200 text-gray-500'}`}
+                  >
+                    {cp.isActive ? 'Aktif' : 'Pasif'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving === 'campaigns'}
+                    onClick={() => saveCampaigns(campaigns.filter(x => x.id !== cp.id))}
+                    className="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50"
+                    title="Kampanyayı Sil"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Bayi Statü ve Sınıf Yönetimi */}
@@ -385,6 +644,18 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
               className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-10 pr-4 py-2.5 text-sm"
             />
           </div>
+          <select
+            value={seriesFilter}
+            onChange={e => setSeriesFilter(e.target.value as any)}
+            className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-semibold text-gray-700"
+          >
+            <option value="all">Tüm Ürün Grupları</option>
+            <option value="pn">PN Serisi (W/M)</option>
+            <option value="pien">Pien Serisi</option>
+            <option value="intense">Pien Intense</option>
+            <option value="creative">Creative (CS-*)</option>
+            <option value="luxury">Luxury (Pien LUX)</option>
+          </select>
           <div className="text-xs text-gray-600">
             Tablo önizlemesi: <strong className="text-indigo-700">{DEALER_TIER_META[previewTier].label} (%{percent})</strong>
           </div>
@@ -397,7 +668,7 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
                 <th className="px-3 py-2">SKU</th>
                 <th className="px-3 py-2">Ürün</th>
                 <th className="px-3 py-2 text-right">Satış Fiyatı</th>
-                <th className="px-3 py-2 text-right">Maliyet</th>
+                <th className="px-3 py-2 text-right">Maliyet (KDV Dahil)</th>
                 <th className="px-3 py-2 text-right">Bayi Fiyatı</th>
                 <th className="px-3 py-2">Özel Bayi Fiyatı</th>
               </tr>
@@ -410,12 +681,28 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
                 const draft = drafts[p.sku]
                 const draftNum = draft !== undefined ? parseFloat(draft) : NaN
                 const margin = retail > 0 ? Math.round((1 - effective / retail) * 100) : 0
+                const baseExcl = Number(p.base_cost || 0)
+                const baseInclVat = Math.round(baseExcl * 1.2)
                 return (
                   <tr key={p.sku} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/50">
                     <td className="px-3 py-2 font-mono font-bold text-gray-800">{p.sku}</td>
                     <td className="px-3 py-2 text-gray-600 truncate max-w-[220px]">{p.seo_name || p.original_name}</td>
                     <td className="px-3 py-2 text-right text-gray-700">{retail} TL</td>
-                    <td className="px-3 py-2 text-right text-gray-400">{p.base_cost} TL</td>
+                    <td className="px-3 py-2 text-right">
+                      {baseExcl > 0 ? (
+                        <div>
+                          <span className="font-semibold text-amber-800">{baseInclVat} TL</span>
+                          <span className="block text-[10px] text-gray-400">{baseExcl} TL + %20 KDV</span>
+                        </div>
+                      ) : selectedCollectionCost ? (
+                        <div>
+                          <span className="font-semibold text-amber-800">~{Math.round(selectedCollectionCost.costInclVatTL)} TL</span>
+                          <span className="block text-[10px] text-gray-400">{selectedCollectionCost.col.name} ref.</span>
+                        </div>
+                      ) : (
+                        <span className="text-gray-400">-</span>
+                      )}
+                    </td>
                     <td className="px-3 py-2 text-right">
                       <span className="font-bold text-indigo-700">{effective} TL</span>
                       <span className="block text-[10px] text-gray-400">

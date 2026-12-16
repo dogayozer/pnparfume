@@ -273,7 +273,7 @@ const CHANGELOG = [
 ]
 
 export default function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState<'scenarios' | 'ai' | 'orders' | 'customers' | 'notifications' | 'reports' | 'api' | 'products' | 'growth-sim' | 'cost-calc' | 'coupons' | 'integrations' | 'reviews' | 'bank-accounts' | 'trendyol' | 'brand-advisor' | 'users'>('orders')
+  const [activeTab, setActiveTab] = useState<'scenarios' | 'ai' | 'orders' | 'customers' | 'dealer' | 'notifications' | 'reports' | 'api' | 'products' | 'growth-sim' | 'cost-calc' | 'coupons' | 'integrations' | 'reviews' | 'bank-accounts' | 'trendyol' | 'brand-advisor' | 'users'>('orders')
   const [loading, setLoading] = useState(false)
   const [savingId, setSavingId] = useState<string | null>(null)
   const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null)
@@ -682,6 +682,7 @@ export default function AdminDashboard() {
       fetchTrendyolAllOrders()
     }
     else if (activeTab === 'customers') fetchData('/api/admin/customers', setCustomers)
+    else if (activeTab === 'dealer') fetchData('/api/admin/products', setProducts)
     else if (activeTab === 'notifications') fetchData('/api/admin/notifications', setNotifications)
     else if (activeTab === 'products') fetchData('/api/admin/products', setProducts)
     else if (activeTab === 'reports') fetchData('/api/admin/reports', setReports)
@@ -1816,6 +1817,17 @@ export default function AdminDashboard() {
             </button>
             )}
 
+            {canSeeTab('dealer') && (
+            <button 
+              onClick={() => setActiveTab('dealer')} 
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'dealer' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+            >
+              <div className="flex items-center gap-3">
+                <Tag size={18} /> Bayi Yönetimi
+              </div>
+            </button>
+            )}
+
             {canSeeTab('notifications') && (
             <button 
               onClick={() => setActiveTab('notifications')} 
@@ -2004,6 +2016,7 @@ export default function AdminDashboard() {
             <h1 className="font-semibold text-gray-900 text-sm md:text-lg truncate">
               {activeTab === 'orders' && 'Sipariş Yönetimi & Lojistik'}
               {activeTab === 'customers' && 'Müşteriler, Elçiler & Cüzdan Yönetimi'}
+              {activeTab === 'dealer' && 'Bayi Yönetimi (Sınıflar, Kargo, Kampanyalar & Maliyet)'}
               {activeTab === 'notifications' && 'Bildirim & SMS Merkezi'}
               {activeTab === 'scenarios' && 'Senaryo Kuralları'}
               {activeTab === 'growth-sim' && 'Kârlılık Simülatörü'}
@@ -2047,6 +2060,7 @@ export default function AdminDashboard() {
                   fetchTrendyolAllOrders()
                 }
                 else if (activeTab === 'customers') fetchData('/api/admin/customers', setCustomers)
+    else if (activeTab === 'dealer') fetchData('/api/admin/products', setProducts)
                 else if (activeTab === 'scenarios' || activeTab === 'growth-sim') fetchData('/api/admin/scenarios', setRules)
                 else if (activeTab === 'reports') fetchData('/api/admin/reports', setReports)
                 else if (activeTab === 'reviews') fetchData('/api/admin/reviews', setReviews)
@@ -2650,6 +2664,18 @@ export default function AdminDashboard() {
                     </div>
                   </div>
                 </div>
+              )}
+
+              {/* ===================== BAYI YONETIMI ===================== */}
+              {activeTab === 'dealer' && (
+                <DealerPricesTab
+                  products={products}
+                  adminFetch={adminFetch}
+                  showMsg={showMsg}
+                  onDealerPriceSaved={(sku, dealerPrice) =>
+                    setProducts((prev: any[]) => prev.map((p: any) => p.sku === sku ? { ...p, dealer_price: dealerPrice } : p))
+                  }
+                />
               )}
 
               {/* ===================== BILDIRIM & SMS YONETIMI ===================== */}

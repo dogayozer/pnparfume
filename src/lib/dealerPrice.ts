@@ -5,6 +5,18 @@
 
 export type DealerTierKey = 'tier1_store' | 'tier2_digital' | 'tier3_sales_point'
 
+export interface DealerCampaign {
+  id: string
+  title: string
+  targetTier: 'all' | DealerTierKey
+  minQty?: number | null
+  minAmountTL?: number | null
+  extraDiscountPct?: number | null
+  description?: string
+  isActive: boolean
+  createdAt: string
+}
+
 export const DEFAULT_DEALER_TIER: DealerTierKey = 'tier3_sales_point'
 
 export const DEALER_TIER_META: Record<DealerTierKey, { label: string; shortLabel: string; defaultDiscount: number; ruleKey: string }> = {

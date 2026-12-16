@@ -2,6 +2,7 @@ export const ADMIN_TABS = [
   { key: 'orders', label: 'Sipariş Yönetimi', description: 'Tüm siparişler, kargo, fatura ve etiket basımı' },
   { key: 'trendyol', label: 'Pazaryeri', description: 'Trendyol ve pazaryeri siparişleri, eşitleme, işleme alma' },
   { key: 'customers', label: 'Müşteriler & Elçiler', description: 'Müşteri listesi, cüzdan ve bayi onayları' },
+  { key: 'dealer', label: 'Bayi Yönetimi', description: 'Bayi sınıfları, iskontolar, kargo baremleri, kampanyalar ve KDV dahil maliyetler' },
   { key: 'notifications', label: 'Bildirim & SMS', description: 'SMS ve bildirim geçmişi, özel SMS gönderimi' },
   { key: 'scenarios', label: 'Senaryo Kuralları', description: 'Ücretsiz kargo barajı, komisyon ve iskonto kuralları' },
   { key: 'growth-sim', label: 'Kârlılık Simülatörü', description: 'Büyüme ve günlük satış simülasyonu' },

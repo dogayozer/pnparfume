@@ -14,9 +14,10 @@ export async function GET(req: Request) {
   if (!customer?.is_dealer) return NextResponse.json({ error: 'Bayi değil' }, { status: 403 })
 
   const dealerTier = normalizeDealerTier(customer.dealer_tier)
-  const [percent, shippingRules, products] = await Promise.all([
+  const [percent, shippingRules, campaignRule, products] = await Promise.all([
     getDealerDiscountPercent(dealerTier),
     getDealerShippingRules(),
+    prisma.scenarioRule.findUnique({ where: { rule_key: 'DEALER_CAMPAIGNS' } }),
     prisma.product.findMany({
       where: { publish_status: { not: 'DRAFT' } },
       select: {
@@ -27,6 +28,16 @@ export async function GET(req: Request) {
       }
     })
   ])
+
+  let campaigns: any[] = []
+  try {
+    const parsed = campaignRule?.description ? JSON.parse(campaignRule.description) : []
+    if (Array.isArray(parsed)) {
+      campaigns = parsed.filter(
+        (c: any) => c?.isActive && (c.targetTier === 'all' || c.targetTier === dealerTier)
+      )
+    }
+  } catch {}
 
   const prices: Record<string, number> = {}
   for (const p of products) {
@@ -43,5 +54,6 @@ export async function GET(req: Request) {
     freeShippingMinQty: shippingRules.minQty,
     freeShippingMinAmount: shippingRules.minAmount,
     shippingCost: shippingRules.shippingCost,
+    campaigns,
   }, { headers: { 'Cache-Control': 'private, no-store' } })
 }

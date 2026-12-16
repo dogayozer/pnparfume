@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState } from 'react'
+import type { DealerCampaign } from '@/lib/dealerPrice'
 
 export interface DealerTerms {
   discountPercent: number
@@ -9,6 +10,7 @@ export interface DealerTerms {
   freeShippingMinQty: number
   freeShippingMinAmount: number
   shippingCost: number
+  campaigns: DealerCampaign[]
 }
 
 interface DealerState {
@@ -42,6 +44,7 @@ export function DealerProvider({ children }: { children: React.ReactNode }) {
               freeShippingMinQty: Number(data.freeShippingMinQty ?? 10),
               freeShippingMinAmount: Number(data.freeShippingMinAmount ?? 4000),
               shippingCost: Number(data.shippingCost ?? 120),
+              campaigns: Array.isArray(data.campaigns) ? data.campaigns : [],
             },
           })
         }
