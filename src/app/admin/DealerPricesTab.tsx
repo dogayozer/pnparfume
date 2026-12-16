@@ -33,8 +33,10 @@ const retailOf = (p: any): number =>
   p.marketplaceListings?.find((l: any) => l.platform === 'trendyol')?.price || p.base_cost || 0
 
 const TIER_ORDER: DealerTierKey[] = ['tier1_store', 'tier2_digital', 'tier3_sales_point']
+type DealerSubTab = 'overview' | 'dealers' | 'orders' | 'deposits' | 'marketing' | 'prices'
 
 export default function DealerPricesTab({ products, adminFetch, showMsg, onDealerPriceSaved }: Props) {
+  const [subTab, setSubTab] = useState<DealerSubTab>('overview')
   const [tierDiscounts, setTierDiscounts] = useState<Record<DealerTierKey, number>>({
     tier1_store: DEALER_TIER_META.tier1_store.defaultDiscount,
     tier2_digital: DEALER_TIER_META.tier2_digital.defaultDiscount,
@@ -416,8 +418,47 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
     return p.sku.toLowerCase().includes(q) || (p.seo_name || p.original_name || '').toLowerCase().includes(q)
   })
 
+  const pendingRefundCount = depositEntries.filter(d => d.status === 'pending_refund').length
+
   return (
     <div className="space-y-4">
+      {/* Modern Alt Menü Çubuğu */}
+      <div className="bg-white p-2 rounded-2xl border border-gray-200 shadow-sm flex flex-wrap items-center gap-1.5">
+        {[
+          { k: 'overview' as const, l: 'Sınıflar, Kargo & Maliyet', icon: Calculator },
+          { k: 'dealers' as const, l: `Bayiler (${dealerCustomers.length})`, icon: Users },
+          { k: 'orders' as const, l: `Sipariş Hareketleri (${dealerOrders.length})`, icon: Package },
+          { k: 'deposits' as const, l: 'Teminat & İadeler', icon: Wallet, badge: pendingRefundCount },
+          { k: 'marketing' as const, l: `Kampanya & Bültenler (${campaigns.length + mediaItems.length})`, icon: Megaphone },
+          { k: 'prices' as const, l: 'Bayi Ürün Fiyatları', icon: Sparkles },
+        ].map(tab => {
+          const Icon = tab.icon
+          const active = subTab === tab.k
+          return (
+            <button
+              key={tab.k}
+              type="button"
+              onClick={() => setSubTab(tab.k)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-2 ${
+                active
+                  ? 'bg-gray-900 text-white shadow-sm'
+                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+              }`}
+            >
+              <Icon size={14} />
+              <span>{tab.l}</span>
+              {tab.badge ? (
+                <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${active ? 'bg-amber-400 text-gray-900' : 'bg-amber-100 text-amber-800'}`}>
+                  {tab.badge}
+                </span>
+              ) : null}
+            </button>
+          )
+        })}
+      </div>
+
+      {subTab === 'overview' && (
+      <>
       <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
@@ -563,6 +604,11 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
       )}
 
       {/* Bayiye Özel Kampanya Tanımları */}
+      </>
+      )}
+
+      {subTab === 'marketing' && (
+      <>
       <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-4">
         <div className="flex items-center gap-2">
           <Sparkles size={16} className="text-amber-600" />
@@ -794,7 +840,10 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
       </div>
 
       {/* Bayi Teminat, Ön Ödeme & Fazla Çekim İade Yönetimi */}
-      {(() => {
+      </>
+      )}
+
+      {subTab === 'deposits' && (() => {
         const depSummary = summarizeDealerDeposits(depositEntries)
         return (
           <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-4">
@@ -959,6 +1008,7 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
       })()}
 
       {/* Bayi Statü ve Sınıf Yönetimi */}
+      {subTab === 'dealers' && (
       <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -1046,8 +1096,10 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
           </div>
         )}
       </div>
+      )}
 
       {/* Bayi Sipariş Hareketleri */}
+      {subTab === 'orders' && (
       <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -1122,6 +1174,9 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
         )}
       </div>
 
+      )}
+
+      {subTab === 'prices' && (
       <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
           <div className="relative flex-1">
@@ -1239,6 +1294,7 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
           </table>
         </div>
       </div>
+      )}
     </div>
   )
 }
