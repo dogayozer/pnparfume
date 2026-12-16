@@ -415,7 +415,11 @@ export default function ProfilePage() {
                     <Wallet size={18} className="text-accent-gold" /> {t("Teminat & İade Yönetimi", "Deposits & Refunds", "الضمانات والمرتجعات")}
                   </button>
                   <button 
-                    onClick={() => setActiveTab('urun-listeleri')}
+                    onClick={() => {
+                      setProductListAccepted(false)
+                      setProductListAgreed(false)
+                      setActiveTab('urun-listeleri')
+                    }}
                     className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-left text-sm ${activeTab === 'urun-listeleri' ? 'bg-accent-gold/15 text-accent-gold font-medium border border-accent-gold/20' : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'}`}
                   >
                     <ClipboardList size={18} className="text-accent-gold" /> {t("Ürün Listeleri", "Product Lists", "قوائم المنتجات")}
