@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Search, Save, RotateCcw, Users, UserPlus, Sparkles, Plus, Trash2, Calculator } from 'lucide-react'
+import { Search, Save, RotateCcw, Users, UserPlus, Sparkles, Plus, Trash2, Calculator, Package } from 'lucide-react'
 import {
   computeDealerPrice,
   DEALER_TIER_META,
@@ -43,6 +43,7 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
   const [minQtyDraft, setMinQtyDraft] = useState('10')
   const [minAmountDraft, setMinAmountDraft] = useState('4000')
   const [customers, setCustomers] = useState<any[]>([])
+  const [dealerOrders, setDealerOrders] = useState<any[]>([])
   const [dealerSearch, setDealerSearch] = useState('')
   const [search, setSearch] = useState('')
   const [seriesFilter, setSeriesFilter] = useState<'all' | 'pn' | 'pien' | 'intense' | 'creative' | 'luxury'>('all')
@@ -115,6 +116,13 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
       .then(res => (res.ok ? res.json() : []))
       .then((list: any[]) => {
         if (Array.isArray(list)) setCampaigns(list)
+      })
+      .catch(() => {})
+
+    adminFetch('/api/admin/dealer-orders')
+      .then(res => (res.ok ? res.json() : []))
+      .then((list: any[]) => {
+        if (Array.isArray(list)) setDealerOrders(list)
       })
       .catch(() => {})
   }, [adminFetch])
@@ -622,6 +630,81 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
                         >
                           Bayiliği Kaldır
                         </button>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Bayi Sipariş Hareketleri */}
+      <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Package size={16} className="text-indigo-600" />
+            <h4 className="font-semibold text-gray-900 text-sm">Bayi Sipariş Hareketleri ({dealerOrders.length})</h4>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-xs text-gray-600">
+            <span>
+              Toplam Ciro:{' '}
+              <strong className="text-gray-900">
+                ₺{dealerOrders.filter(o => o.status !== 'cancelled').reduce((s, o) => s + Number(o.totalAmount || 0), 0).toLocaleString('tr-TR', { maximumFractionDigits: 2 })}
+              </strong>
+            </span>
+          </div>
+        </div>
+
+        {dealerOrders.length === 0 ? (
+          <div className="text-xs text-gray-400 py-2">Henüz bayi siparişi bulunmuyor.</div>
+        ) : (
+          <div className="overflow-x-auto max-h-[280px] overflow-y-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="border-b border-gray-200 text-left text-[11px] text-gray-500 uppercase">
+                  <th className="px-3 py-2">Sipariş No</th>
+                  <th className="px-3 py-2">Bayi / Sınıf</th>
+                  <th className="px-3 py-2">Ürünler</th>
+                  <th className="px-3 py-2 text-right">Tutar</th>
+                  <th className="px-3 py-2 text-center">Durum</th>
+                  <th className="px-3 py-2 text-right">Tarih</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dealerOrders.map((o: any) => {
+                  const itemsArr = Array.isArray(o.items) ? o.items : []
+                  const totalQty = itemsArr.reduce((s: number, it: any) => s + (Number(it?.quantity) || 1), 0)
+                  const tierLabel = DEALER_TIER_META[normalizeDealerTier(o.customer?.dealer_tier)]?.shortLabel
+                  const statusMap: Record<string, { label: string; cls: string }> = {
+                    paid: { label: 'Hazırlanıyor', cls: 'bg-blue-50 text-blue-700' },
+                    shipped: { label: 'Kargoda', cls: 'bg-purple-50 text-purple-700' },
+                    delivered: { label: 'Teslim Edildi', cls: 'bg-emerald-50 text-emerald-700' },
+                    awaiting_transfer: { label: 'Havale Bekliyor', cls: 'bg-amber-50 text-amber-700' },
+                    pending: { label: 'Ödeme Bekliyor', cls: 'bg-gray-100 text-gray-600' },
+                    cancelled: { label: 'İptal', cls: 'bg-rose-50 text-rose-700' },
+                  }
+                  const st = statusMap[o.status] || { label: o.status, cls: 'bg-gray-100 text-gray-600' }
+                  return (
+                    <tr key={o.id} className="border-b border-gray-100 last:border-0">
+                      <td className="px-3 py-2 font-mono font-bold text-gray-900">{o.orderNumber}</td>
+                      <td className="px-3 py-2">
+                        <div className="font-semibold text-gray-800">{o.customer?.name || o.customerName || o.customer?.email || '-'}</div>
+                        <div className="text-[10px] text-indigo-600 font-medium">{tierLabel}</div>
+                      </td>
+                      <td className="px-3 py-2 text-gray-600">{totalQty} adet ({itemsArr.length} kalem)</td>
+                      <td className="px-3 py-2 text-right font-semibold text-gray-900">
+                        ₺{Number(o.totalAmount || 0).toLocaleString('tr-TR')}
+                        <span className="block text-[10px] text-gray-400 font-normal">
+                          {Number(o.shippingFee || 0) === 0 ? 'Ücretsiz Kargo' : `Kargo: ₺${o.shippingFee}`}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2 text-center">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${st.cls}`}>{st.label}</span>
+                      </td>
+                      <td className="px-3 py-2 text-right text-gray-500">
+                        {new Date(o.createdAt).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
                       </td>
                     </tr>
                   )

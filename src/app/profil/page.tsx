@@ -1000,6 +1000,74 @@ export default function ProfilePage() {
                     </div>
                   )}
                 </div>
+
+                {/* Bayi Sipariş Hareketlerim */}
+                <div className="bg-background border border-foreground/10 rounded-3xl p-6 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Package size={18} className="text-accent-gold" />
+                      <h3 className="text-lg font-medium text-foreground">{t("Bayi Sipariş Hareketlerim", "My Dealer Order History", "سجل طلبات الوكيل")}</h3>
+                    </div>
+                    <div className="text-xs text-foreground/60">
+                      {t("Toplam", "Total", "الإجمالي")}: <strong className="text-foreground">{orders.length}</strong> {t("sipariş", "orders", "طلبات")} ·{' '}
+                      <strong className="text-accent-gold">
+                        {orders.filter((o: any) => o.status !== 'cancelled').reduce((s: number, o: any) => s + Number(o.totalAmount || 0), 0).toLocaleString('tr-TR')} TL
+                      </strong>
+                    </div>
+                  </div>
+
+                  {orders.length === 0 ? (
+                    <div className="text-center py-8 text-foreground/40 text-sm font-light bg-foreground/5 rounded-2xl">
+                      {t("Henüz bayi siparişiniz bulunmuyor.", "You have no dealer orders yet.", "لا توجد طلبات وكيل بعد.")}
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-xs">
+                        <thead>
+                          <tr className="border-b border-foreground/10 text-left text-[11px] text-foreground/50 uppercase">
+                            <th className="py-2 pr-3">{t("Sipariş No", "Order No", "رقم الطلب")}</th>
+                            <th className="py-2 px-3">{t("Tarih", "Date", "التاريخ")}</th>
+                            <th className="py-2 px-3">{t("Ürün / Adet", "Items / Qty", "المنتجات")}</th>
+                            <th className="py-2 px-3 text-right">{t("Tutar", "Amount", "المبلغ")}</th>
+                            <th className="py-2 pl-3 text-right">{t("Durum", "Status", "الحالة")}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {orders.map((o: any) => {
+                            const itemsArr = Array.isArray(o.items) ? o.items : []
+                            const qty = itemsArr.reduce((s: number, it: any) => s + (Number(it?.quantity) || 1), 0)
+                            const stText =
+                              o.status === 'delivered' ? t('Teslim Edildi', 'Delivered', 'تم التسليم')
+                              : o.status === 'shipped' ? t('Kargoda', 'Shipped', 'تم الشحن')
+                              : o.status === 'paid' ? t('Hazırlanıyor', 'Preparing', 'قيد التجهيز')
+                              : o.status === 'cancelled' ? t('İptal', 'Cancelled', 'ملغى')
+                              : t('Beklemede', 'Pending', 'قيد الانتظار')
+                            return (
+                              <tr key={o.id} className="border-b border-foreground/5 last:border-0">
+                                <td className="py-2.5 pr-3 font-mono font-medium text-foreground">{o.orderNumber}</td>
+                                <td className="py-2.5 px-3 text-foreground/60">
+                                  {new Date(o.createdAt).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                                </td>
+                                <td className="py-2.5 px-3 text-foreground/70">{qty} {t("adet", "pcs", "قطعة")}</td>
+                                <td className="py-2.5 px-3 text-right font-medium text-foreground">
+                                  {Number(o.totalAmount || 0).toLocaleString('tr-TR')} TL
+                                  <span className="block text-[10px] text-foreground/40">
+                                    {Number(o.shippingFee || 0) === 0 ? t('Ücretsiz Kargo', 'Free Shipping', 'شحن مجاني') : `${o.shippingFee} TL`}
+                                  </span>
+                                </td>
+                                <td className="py-2.5 pl-3 text-right">
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] bg-foreground/5 text-foreground/80 border border-foreground/10">
+                                    {stText}
+                                  </span>
+                                </td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
