@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Search, Save, RotateCcw, Users, UserPlus, Sparkles, Plus, Trash2, Calculator, Package, Megaphone, Wallet } from 'lucide-react'
+import { Search, Save, RotateCcw, Users, UserPlus, Sparkles, Plus, Trash2, Calculator, Package, Megaphone, Wallet, Upload } from 'lucide-react'
 import {
   computeDealerPrice,
   DEALER_TIER_META,
@@ -318,6 +318,43 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
       showMsg('error', 'İçerikler kaydedilemedi.')
     } finally {
       setSaving(null)
+    }
+  }
+
+  const [uploadingMedia, setUploadingMedia] = useState(false)
+
+  const handleMediaFileUpload = async (file: File) => {
+    setUploadingMedia(true)
+    try {
+      const fd = new FormData()
+      fd.append('file', file)
+      const res = await adminFetch('/api/admin/dealer-media/upload', {
+        method: 'POST',
+        body: fd,
+      })
+      const data = await res.json()
+      if (!res.ok || !data?.url) throw new Error(data?.error || 'Dosya yüklenemedi')
+
+      const lower = file.name.toLowerCase()
+      const detectedType = lower.endsWith('.pdf')
+        ? 'PDF Katalog'
+        : /\.(mp4|mov|webm|m4v)$/.test(lower)
+          ? 'Video / Reels'
+          : /\.(png|jpe?g|webp|gif|svg)$/.test(lower)
+            ? 'Görsel / Banner'
+            : newMedia.fileType
+
+      setNewMedia(p => ({
+        ...p,
+        fileUrl: data.url,
+        fileType: detectedType,
+        title: p.title.trim() ? p.title : file.name.replace(/\.[^.]+$/, ''),
+      }))
+      showMsg('success', `"${file.name}" yüklendi.`)
+    } catch (err: any) {
+      showMsg('error', err?.message || 'Dosya yüklenemedi.')
+    } finally {
+      setUploadingMedia(false)
     }
   }
 
@@ -791,13 +828,30 @@ export default function DealerPricesTab({ products, adminFetch, showMsg, onDeale
           >
             <Plus size={14} /> Yayınla
           </button>
-          <input
-            type="text"
-            placeholder="Dosya / İndirme Linki (https://... veya /images/...)"
-            value={newMedia.fileUrl}
-            onChange={e => setNewMedia(p => ({ ...p, fileUrl: e.target.value }))}
-            className="md:col-span-3 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs"
-          />
+          <div className="md:col-span-3 flex items-center gap-2">
+            <input
+              type="text"
+              placeholder="Dosya / İndirme Linki (veya sağdan dosya yükleyin)"
+              value={newMedia.fileUrl}
+              onChange={e => setNewMedia(p => ({ ...p, fileUrl: e.target.value }))}
+              className="flex-1 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs"
+            />
+            <label className={`px-3 py-1.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors ${uploadingMedia ? 'bg-gray-100 text-gray-400 border-gray-200 cursor-wait' : 'bg-white border-indigo-200 text-indigo-700 hover:bg-indigo-50'}`}>
+              <Upload size={13} />
+              <span>{uploadingMedia ? 'Yükleniyor...' : 'Dosya Yükle'}</span>
+              <input
+                type="file"
+                disabled={uploadingMedia}
+                accept="image/*,.pdf,video/*,.zip,.pptx,.docx,.xlsx"
+                className="hidden"
+                onChange={e => {
+                  const f = e.target.files?.[0]
+                  if (f) handleMediaFileUpload(f)
+                  e.target.value = ''
+                }}
+              />
+            </label>
+          </div>
           <input
             type="text"
             placeholder="Kısa açıklama / kullanım notu (ops.)"
