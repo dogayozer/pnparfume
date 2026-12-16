@@ -317,15 +317,50 @@ NETGSM_HEADER="PN PARFUM"
 # Yapay Zeka (Aura Assistant)
 OPENAI_API_KEY="sk-xxxxxx"
 # opsiyonel: GEMINI_API_KEY veya VERCEL_AI_GATEWAY
+
+# Google OAuth 2.0 & Vercel Blob
+GOOGLE_CLIENT_ID="xxxxxx.apps.googleusercontent.com"
+GOOGLE_CLIENT_SECRET="xxxxxx"
+BLOB_READ_WRITE_TOKEN="vercel_blob_rw_xxxxxx"
 ```
 
 ---
 
-## 6. 🚀 Yeni Özellik Geliştirme Önerileri (Future Roadmap)
+## 6. 🚀 Yeni Özellik Geliştirme Önerileri (Tamamlananlar & Yol Haritası)
 
-1. **5'li Discovery Set (Keşif Kutusu):** Müşterilerin 5 adet 10ml deneme boyu seçip tek bir sabit indirimli paket ürün olarak sepete eklemesi.
-2. **Mix Engine Stüdyosu:** Kendi koku kombinasyonunu (örneğin %60 Odunsu + %40 Vanilya) oluşturan özel kişiselleştirilmiş şişe siparişi.
-3. **Kargo Entegrasyon Webhook'u:** Yurtiçi/Aras/MNG Kargo API'sinden gelen "Teslim Edildi" webhook'u ile anında otomatik teslimat statüsü güncelleme.
+1. **5'li Discovery Set (Keşif Kutusu):** `/mix/discovery-set` üzerinden yayında. `690 TL` Keşif Kutusu kuponunda marj koruması için `Coupon.min_order_amount = 2300` (100 ml Extrait / 2.300 TL+ sepet şartı) aktiftir.
+2. **Mix Engine Stüdyosu:** `/mix/engine` üzerinden yayında.
+3. **Kargo Entegrasyon Webhook'u:** Yurtiçi/Aras/MNG Kargo API'sinden gelen "Teslim Edildi" webhook'u ile otomatik teslimat statüsü güncelleme.
 
 ---
-*Bu doküman PN Parfüm v2.7.0 sürümü temel alınarak hazırlanmıştır.*
+
+## 7. 🧩 Güncel Modüller & Mimari Eklemeler (v2.9+)
+
+### A. Google OAuth 2.0 & Ayrılmış Perakende / Bayi Girişi
+- **Rotalar:** `/api/auth/google`, `/api/auth/google/callback`, `/api/auth/login`
+- **Giriş Ayrımı (`loginChannel: 'retail' | 'dealer'`):**
+  - Onaylı bayiler (`/hesap` normal girişten veya Google ile girmeye çalışırlarsa) `"Lütfen Bayi Girişinden giriş yapınız"` uyarısıyla `/bayi-girisi` sayfasına yönlendirilir.
+  - `/bayi-girisi` üzerinden (e-posta/şifre ve Google ile giriş) yalnızca `is_dealer = true` hesaplar oturum açabilir ve doğrudan `/profil` (Hesap Yönetimi) ekranına geçer.
+
+### B. 3 Sınıflı B2B Bayi Sistemi & Bayi Portalı
+- **Bayi Grupları (`Customer.dealer_tier` — [src/lib/dealerPrice.ts](src/lib/dealerPrice.ts)):**
+  - `tier1_store` → **Pien Mağaza** (varsayılan `%50` iskonto)
+  - `tier2_digital` → **Satış Noktası** (varsayılan `%45` iskonto)
+  - `tier3_sales_point` → **Dijital Bayilik** (varsayılan `%40` iskonto — yeni bayilere otomatik atanır)
+- **Vitrin Fiyat Gösterimi:** [ProductCard.tsx](src/components/ProductCard.tsx) ve [ProductActions.tsx](src/components/ProductActions.tsx) bayilere üstte **Ürün Fiyatı**, altta ayrı kutuda **Size Özel Fiyat** gösterir.
+- **Bayi Ücretsiz Kargo Baremleri ([dynamicShipping.ts](src/lib/dynamicShipping.ts)):** Sepette `10 adet+` (`DEALER_FREE_SHIPPING_MIN_QTY`) **veya** `4.000 TL+` (`DEALER_FREE_SHIPPING_MIN_AMOUNT`) sağlandığında kargo ücretsizdir.
+- **`/profil` Bayi Sekmeleri:**
+  - **Bayinin Çalışma Koşulları:** İskonto oranı, kargo baremleri, aktif bayi kampanyaları, XML/API Talebi (`/api/dealer/api-request`), *Pien Mağaza* ve *Satış Noktası* için **Barkodlu Satış Modülü** başvurusu (`/api/dealer/barcode-module-request` → `muhasebe@pienparfume.com.tr`) ve bayi sipariş hareketleri.
+  - **Bülten, Kampanya & Reklamlar:** Merkezden yayınlanan indirilebilir materyaller (`/api/admin/dealer-media`, Vercel Blob `/api/admin/dealer-media/upload`).
+  - **Teminat & İade Yönetimi:** Ön ödemeler, aktif teminat bakiyesi ve fazla kart çekimi iade talepleri (`/api/dealer/deposit-request`, `/api/admin/dealer-deposits`).
+  - **Ürün Listeleri:** Her girişte zorunlu *Bilgilendirme, Marka Hakları ve Gizlilik Sözleşmesi* onayı; onay sonrası koku arama motoru (marka/model, seri, cinsiyet, koku ailesi, mekan, duygu, notalar), ürün detay linki ve sağda **Adet + Sipariş Listesine Ekle** (`/api/dealer/product-list`).
+  - **Toplu Sipariş:** Koleksiyon / SKU / Adet tablosu, alt satırda otomatik koleksiyon devri, otomatik tarih, **Listeyi Kaydet** (`/api/dealer/saved-lists`) ve tek tıkla sepete aktarım.
+- **Admin Panel → Bayi Yönetimi (`dealer` sekmesi — [DealerPricesTab.tsx](src/app/admin/DealerPricesTab.tsx)):** Alt sekmeli B2B yönetimi, koleksiyon bazlı KDV dahil maliyet referansı (`/api/admin/cost-collections`), kampanyalar, bülten/dosya yükleme, teminat/iade ve bayi sipariş hareketleri (`/api/admin/dealer-orders`).
+
+### C. Maliyet Hesaplama (KDV/ÖTV), Pazaryeri & Çoklu Dil (5 Dil)
+- **Maliyet Hesaplama ([CostCalculatorTab.tsx](src/app/admin/CostCalculatorTab.tsx)):** Koleksiyon üretim maliyeti altında `(KDV Dahil Değildir)` uyarısı, düzenlenebilir **KDV (`%20`)**, **ÖTV (`%20`)** ve **Maliyet + KDV + ÖTV Toplam Tutar** satırları; Fason Üretim Teklifleri.
+- **Sipariş & Yetki Yönetimi:** Birleşik Web + Pazaryeri (Trendyol & Hepsiburada) `Kargolanmayanlar / Kargolananlar / Tümü` filtresi; [AdminUsersTab.tsx](src/app/admin/AdminUsersTab.tsx) içinde `dealer` dahil tüm sekmeler varsayılan işaretli gelir.
+- **Çoklu Dil (`src/lib/i18n.tsx`, `vocab.tsx`, `LanguageSwitcher.tsx`):** `tr` (Türkçe), `en` (English), `ar` (العربية), `sq` (Shqip), `ru` (Русский) dilleri desteklenir.
+
+---
+*Bu doküman PN Parfüm güncel mimarisi temel alınarak güncellenmiştir.*
