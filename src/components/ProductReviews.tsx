@@ -68,7 +68,7 @@ export default function ProductReviews({ sku, productName: rawName }: { sku: str
       })
       const data = await res.json()
       if (res.ok) {
-        setSuccessMessage(t("Değerlendirmeniz için teşekkür ederiz! Yorumunuz incelendikten sonra yayınlanacaktır.", "Thank you for your review! It will be published after it is reviewed.", "شكرًا لتقييمك! سيتم نشر تعليقك بعد مراجعته."))
+        setSuccessMessage(t("Değerlendirmeniz için teşekkür ederiz! Yorumunuz incelendikten sonra yayınlanacaktır.", "Thank you for your review! It will be published after it is reviewed.", "شكرًا لتقييمك! سيتم نشر تعليقك بعد مراجعته.", "Faleminderit për vlerësimin! Komenti juaj do të publikohet pasi të shqyrtohet."))
         setTimeout(() => {
           setIsModalOpen(false)
           setSuccessMessage('')
@@ -77,10 +77,10 @@ export default function ProductReviews({ sku, productName: rawName }: { sku: str
           setRating(5)
         }, 2500)
       } else {
-        alert(data.error || t("Yorum gönderilemedi", "The review could not be submitted", "تعذّر إرسال التعليق"))
+        alert(data.error || t("Yorum gönderilemedi", "The review could not be submitted", "تعذّر إرسال التعليق", "Komenti nuk u dërgua"))
       }
     } catch (err) {
-      alert(t("Bir hata oluştu. Lütfen tekrar deneyin.", "An error occurred. Please try again.", "حدث خطأ. يرجى المحاولة مرة أخرى."))
+      alert(t("Bir hata oluştu. Lütfen tekrar deneyin.", "An error occurred. Please try again.", "حدث خطأ. يرجى المحاولة مرة أخرى.", "Ndodhi një gabim. Ju lutemi provoni përsëri."))
     } finally {
       setSubmitting(false)
     }
@@ -92,10 +92,10 @@ export default function ProductReviews({ sku, productName: rawName }: { sku: str
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mb-8">
         <div>
           <h2 className="text-2xl md:text-3xl font-serif font-light text-foreground mb-2 flex items-center gap-2">
-            <MessageSquare className="text-accent-gold" size={24} /> {t("Müşteri Yorumları & Deneyimleri", "Customer Reviews & Experiences", "تعليقات العملاء وتجاربهم")}
+            <MessageSquare className="text-accent-gold" size={24} /> {t("Müşteri Yorumları & Deneyimleri", "Customer Reviews & Experiences", "تعليقات العملاء وتجاربهم", "Komente dhe përvoja të klientëve")}
           </h2>
           <p className="text-base text-foreground/60">
-            {t(`${productName} hakkında gerçek kullanıcı değerlendirmeleri ve koku deneyimleri.`, `Real user reviews and fragrance experiences about ${productName}.`, `تقييمات حقيقية للمستخدمين وتجارب العطر حول ${productName}.`)}
+            {t(`${productName} hakkında gerçek kullanıcı değerlendirmeleri ve koku deneyimleri.`, `Real user reviews and fragrance experiences about ${productName}.`, `تقييمات حقيقية للمستخدمين وتجارب العطر حول ${productName}.`, `Vlerësime reale të përdoruesve dhe përvoja me aromën për ${productName}.`)}
           </p>
         </div>
 
@@ -111,33 +111,33 @@ export default function ProductReviews({ sku, productName: rawName }: { sku: str
               ))}
             </div>
             <span className="font-bold text-sm text-foreground">{avgRating} / 5</span>
-            <span className="text-sm text-foreground/40 font-light">({totalCount} {t('Yorum','Reviews','تعليق')})</span>
+            <span className="text-sm text-foreground/40 font-light">({totalCount} {t('Yorum','Reviews','تعليق', "Komente")})</span>
           </div>
 
           <button
             onClick={() => setIsModalOpen(true)}
             className="px-5 py-2.5 bg-foreground text-background hover:bg-accent-gold transition-colors rounded-xl text-sm font-bold uppercase tracking-wider shadow-sm"
           >
-            {t('+ Yorum Yaz','+ Write a Review','+ اكتب تعليقًا')}
+            {t('+ Yorum Yaz','+ Write a Review','+ اكتب تعليقًا', "+ Shkruaj një koment")}
           </button>
         </div>
       </div>
 
       {/* Reviews List */}
       {loading ? (
-        <div className="py-12 text-center text-foreground/40 text-sm">{t("Yorumlar yükleniyor...", "Loading reviews...", "جارٍ تحميل التعليقات...")}</div>
+        <div className="py-12 text-center text-foreground/40 text-sm">{t("Yorumlar yükleniyor...", "Loading reviews...", "جارٍ تحميل التعليقات...", "Komentet po ngarkohen...")}</div>
       ) : reviews.length === 0 ? (
         <div className="py-12 px-6 bg-foreground/[0.02] border border-foreground/10 rounded-2xl text-center">
           <Sparkles className="mx-auto text-accent-gold mb-2" size={24} />
-          <h3 className="font-medium text-foreground text-sm mb-1">{t("İlk Değerlendiren Siz Olun!", "Be the First to Review!", "كن أول من يقيّم!")}</h3>
+          <h3 className="font-medium text-foreground text-sm mb-1">{t("İlk Değerlendiren Siz Olun!", "Be the First to Review!", "كن أول من يقيّم!", "Bëhuni i pari që vlerëson!")}</h3>
           <p className="text-xs text-foreground/60 max-w-md mx-auto mb-4">
-            {t("Bu koku hakkındaki ilk izlenimlerinizi paylaşarak koku meraklılarına ilham verin.", "Inspire fragrance lovers by sharing your first impressions of this scent.", "ألهم محبي العطور بمشاركة انطباعاتك الأولى عن هذا العطر.")}
+            {t("Bu koku hakkındaki ilk izlenimlerinizi paylaşarak koku meraklılarına ilham verin.", "Inspire fragrance lovers by sharing your first impressions of this scent.", "ألهم محبي العطور بمشاركة انطباعاتك الأولى عن هذا العطر.", "Ndani përshtypjet tuaja të para për këtë aromë dhe frymëzoni adhuruesit e parfumeve.")}
           </p>
           <button
             onClick={() => setIsModalOpen(true)}
             className="px-6 py-2 bg-foreground text-background hover:bg-accent-gold transition-colors rounded-xl text-sm font-bold uppercase tracking-wider"
           >
-            {t('Yorum Yap','Write a Review','اكتب تعليقًا')}
+            {t('Yorum Yap','Write a Review','اكتب تعليقًا', "Shkruaj një koment")}
           </button>
         </div>
       ) : (
@@ -154,7 +154,7 @@ export default function ProductReviews({ sku, productName: rawName }: { sku: str
                       <div className="text-sm font-medium text-foreground flex items-center gap-1.5">
                         {rev.customerName}
                         <span className="text-[10px] text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5 bg-emerald-500/10 px-1.5 py-0.5 rounded font-normal">
-                          <CheckCircle2 size={10} /> {t("Doğrulanmış", "Verified", "موثّق")}
+                          <CheckCircle2 size={10} /> {t("Doğrulanmış", "Verified", "موثّق", "I verifikuar")}
                         </span>
                       </div>
                       <div className="text-[10px] text-foreground/40">
@@ -191,10 +191,10 @@ export default function ProductReviews({ sku, productName: rawName }: { sku: str
             </button>
 
             <h3 className="text-xl font-serif font-light text-foreground mb-1">
-              {t(`${productName} Değerlendirmesi`, `${productName} Review`, `تقييم ${productName}`)}
+              {t(`${productName} Değerlendirmesi`, `${productName} Review`, `تقييم ${productName}`, `Vlerësim për ${productName}`)}
             </h3>
             <p className="text-xs text-foreground/60 mb-6">
-              {t("Koku yayılımı, kalıcılık ve hissettirdiği duyguları puanlayın.", "Rate the projection, longevity and the feelings the scent gives.", "قيّم انتشار العطر وثباته والمشاعر التي يمنحها.")}
+              {t("Koku yayılımı, kalıcılık ve hissettirdiği duyguları puanlayın.", "Rate the projection, longevity and the feelings the scent gives.", "قيّم انتشار العطر وثباته والمشاعر التي يمنحها.", "Vlerësoni përhapjen, qëndrueshmërinë dhe ndjesitë që ju jep aroma.")}
             </p>
 
             {successMessage ? (
@@ -207,7 +207,7 @@ export default function ProductReviews({ sku, productName: rawName }: { sku: str
                 {/* Rating Stars */}
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-foreground/70 mb-2">
-                    {t("Puanınız", "Your Rating", "تقييمك")}
+                    {t("Puanınız", "Your Rating", "تقييمك", "Vlerësimi juaj")}
                   </label>
                   <div className="flex items-center gap-2">
                     {[1, 2, 3, 4, 5].map((star) => (
@@ -226,7 +226,7 @@ export default function ProductReviews({ sku, productName: rawName }: { sku: str
                       </button>
                     ))}
                     <span className="text-xs font-bold text-foreground/60 ml-2">
-                      {rating === 5 ? t("Mükemmel", "Excellent", "ممتاز") : rating === 4 ? t("Çok İyi", "Very Good", "جيد جدًا") : rating === 3 ? t("İyi", "Good", "جيد") : rating === 2 ? t("Orta", "Fair", "متوسط") : t("Geliştirilmeli", "Needs Improvement", "يحتاج إلى تحسين")}
+                      {rating === 5 ? t("Mükemmel", "Excellent", "ممتاز", "Shkëlqyeshëm") : rating === 4 ? t("Çok İyi", "Very Good", "جيد جدًا", "Shumë mirë") : rating === 3 ? t("İyi", "Good", "جيد", "Mirë") : rating === 2 ? t("Orta", "Fair", "متوسط", "Mesatare") : t("Geliştirilmeli", "Needs Improvement", "يحتاج إلى تحسين", "Duhet përmirësuar")}
                     </span>
                   </div>
                 </div>
@@ -234,14 +234,14 @@ export default function ProductReviews({ sku, productName: rawName }: { sku: str
                 {/* Name */}
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-foreground/70 mb-1">
-                    {t("Adınız Soyadınız", "Your Full Name", "الاسم الكامل")}
+                    {t("Adınız Soyadınız", "Your Full Name", "الاسم الكامل", "Emri dhe mbiemri juaj")}
                   </label>
                   <input
                     type="text"
                     required
                     value={customerName}
                     onChange={e => setCustomerName(e.target.value)}
-                    placeholder={t("Örn: Caner D.", "e.g. John D.", "مثال: أحمد د.")}
+                    placeholder={t("Örn: Caner D.", "e.g. John D.", "مثال: أحمد د.", "P.sh. Arben K.")}
                     className="w-full px-4 py-2.5 bg-foreground/[0.03] border border-foreground/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent-gold"
                   />
                 </div>
@@ -249,14 +249,14 @@ export default function ProductReviews({ sku, productName: rawName }: { sku: str
                 {/* Comment */}
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-foreground/70 mb-1">
-                    {t('Yorumunuz & Deneyiminiz','Your Review & Experience','تعليقك وتجربتك')}
+                    {t('Yorumunuz & Deneyiminiz','Your Review & Experience','تعليقك وتجربتك', "Komenti dhe përvoja juaj")}
                   </label>
                   <textarea
                     required
                     rows={4}
                     value={comment}
                     onChange={e => setComment(e.target.value)}
-                    placeholder={t("Kalıcılığı nasıl buldunuz? Hangi ortamlara yakışıyor? Detaylı anlatın...", "How was the longevity? What occasions does it suit? Please describe in detail...", "كيف وجدت الثبات؟ لأي مناسبات يناسب؟ اشرح بالتفصيل...")}
+                    placeholder={t("Kalıcılığı nasıl buldunuz? Hangi ortamlara yakışıyor? Detaylı anlatın...", "How was the longevity? What occasions does it suit? Please describe in detail...", "كيف وجدت الثبات؟ لأي مناسبات يناسب؟ اشرح بالتفصيل...", "Si ju duk qëndrueshmëria? Për cilat raste shkon? Përshkruani me hollësi...")}
                     className="w-full px-4 py-2.5 bg-foreground/[0.03] border border-foreground/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-accent-gold resize-none"
                   />
                 </div>
@@ -266,7 +266,7 @@ export default function ProductReviews({ sku, productName: rawName }: { sku: str
                   disabled={submitting}
                   className="w-full py-3.5 bg-foreground text-background hover:bg-accent-gold transition-colors rounded-xl text-sm font-bold uppercase tracking-wider flex items-center justify-center gap-2"
                 >
-                  {submitting ? t("Gönderiliyor...", "Submitting...", "جارٍ الإرسال...") : t("Yorumu Yayınlanmak Üzere Gönder", "Submit Review for Publication", "أرسل التعليق للنشر")}
+                  {submitting ? t("Gönderiliyor...", "Submitting...", "جارٍ الإرسال...", "Duke u dërguar...") : t("Yorumu Yayınlanmak Üzere Gönder", "Submit Review for Publication", "أرسل التعليق للنشر", "Dërgo komentin për publikim")}
                 </button>
               </form>
             )}

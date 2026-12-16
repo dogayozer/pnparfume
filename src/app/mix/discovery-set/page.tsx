@@ -54,11 +54,11 @@ const CURATED_PACKS = [
   }
 ]
 
-const PACK_I18N: Record<string, { en: [string, string]; ar: [string, string] }> = {
-  bestsellers: { en: ["🏆 Top 5 Signature Bestsellers", "The 5 most-loved iconic scents of PN Parfüm"], ar: ["🏆 أفضل 5 عطور مميزة مبيعًا", "أكثر 5 عطور أيقونية محبوبة من PN Parfüm"] },
-  charismatic: { en: ["💼 Charismatic & Office", "Fresh citrus and sophisticated woody compositions"], ar: ["💼 جذّاب ومكتبي", "تركيبات حمضية منعشة وخشبية راقية"] },
-  night_allure: { en: ["🌙 Night & Special Occasion", "Lasting amber, vanilla and seductive spicy scents"], ar: ["🌙 الليل والمناسبات الخاصة", "عنبر ثابت وفانيليا وروائح توابل مغرية"] },
-  floral_elegance: { en: ["🌸 Elegant Floral & Powder", "The romantic dance of rose, jasmine and white musk"], ar: ["🌸 زهري أنيق وبودري", "الرقصة الرومانسية للورد والياسمين والمسك الأبيض"] },
+const PACK_I18N: Record<string, { en: [string, string]; ar: [string, string]; sq: [string, string] }> = {
+  bestsellers: { en: ["🏆 Top 5 Signature Bestsellers", "The 5 most-loved iconic scents of PN Parfüm"], ar: ["🏆 أفضل 5 عطور مميزة مبيعًا", "أكثر 5 عطور أيقونية محبوبة من PN Parfüm"], sq: ["🏆 5 aromat më të shitura","5 aromat ikonike më të dashura të PN Parfüm"] },
+  charismatic: { en: ["💼 Charismatic & Office", "Fresh citrus and sophisticated woody compositions"], ar: ["💼 جذّاب ومكتبي", "تركيبات حمضية منعشة وخشبية راقية"], sq: ["💼 Karizmatike dhe për zyrë","Kompozime të freskëta citrusi dhe drusore të sofistikuara"] },
+  night_allure: { en: ["🌙 Night & Special Occasion", "Lasting amber, vanilla and seductive spicy scents"], ar: ["🌙 الليل والمناسبات الخاصة", "عنبر ثابت وفانيليا وروائح توابل مغرية"], sq: ["🌙 Mbrëmje dhe raste të veçanta","Qelibar, vanilje dhe erëza joshëse me qëndrueshmëri"] },
+  floral_elegance: { en: ["🌸 Elegant Floral & Powder", "The romantic dance of rose, jasmine and white musk"], ar: ["🌸 زهري أنيق وبودري", "الرقصة الرومانسية للورد والياسمين والمسك الأبيض"], sq: ["🌸 Lulore elegante dhe pudër","Vallja romantike e trëndafilit, jaseminit dhe miskut të bardhë"] },
 }
 
 export default function DiscoverySetPage() {
@@ -175,13 +175,13 @@ export default function DiscoverySetPage() {
         {/* Header Title */}
         <div className="text-center mb-10">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold uppercase tracking-widest mb-4">
-            <Sparkles size={14} /> {t("Kendi Kutunu Tasarla", "Design Your Own Box", "صمّم صندوقك الخاص")}
+            <Sparkles size={14} /> {t("Kendi Kutunu Tasarla", "Design Your Own Box", "صمّم صندوقك الخاص", "Krijoni kutinë tuaj")}
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-light tracking-tight mb-4">
-            {t("5'li Keşif Kutusu", 'Discovery Box (5 pcs)', 'صندوق الاكتشاف (5 قطع)')} <span className="text-amber-400 italic">{t('(10 ml Cam Şişe)', '(10 ml Glass Bottles)', '(زجاجات 10 مل)')}</span>
+            {t("5'li Keşif Kutusu", 'Discovery Box (5 pcs)', 'صندوق الاكتشاف (5 قطع)', "Kutia e zbulimit (5 copë)")} <span className="text-amber-400 italic">{t('(10 ml Cam Şişe)', '(10 ml Glass Bottles)', '(زجاجات 10 مل)', "(shishe qelqi 10 ml)")}</span>
           </h1>
           <p className="text-zinc-400 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
-            {t("338 farklı lüks parfümümüz arasından kendi setini oluştur. İster aşağıdaki katalogdan beğendiğin kokuları seç, ister nasıl kokular sevdiğini (mekan, tarz, marka vb.) bize yaz; uzmanlarımız senin için hazırlasın.", "Create your own set from among our 338 luxury perfumes. Either pick the scents you like from the catalog below, or tell us what kind of scents you love (setting, style, etc.) and our experts will prepare it for you.", "أنشئ مجموعتك الخاصة من بين 338 عطرًا فاخرًا لدينا. اختر العطور التي تعجبك من الكتالوج أدناه، أو أخبرنا بنوع العطور التي تحبها (المكان، الأسلوب، إلخ) وسيجهّزها خبراؤنا لك.")}
+            {t("338 farklı lüks parfümümüz arasından kendi setini oluştur. İster aşağıdaki katalogdan beğendiğin kokuları seç, ister nasıl kokular sevdiğini (mekan, tarz, marka vb.) bize yaz; uzmanlarımız senin için hazırlasın.", "Create your own set from among our 338 luxury perfumes. Either pick the scents you like from the catalog below, or tell us what kind of scents you love (setting, style, etc.) and our experts will prepare it for you.", "أنشئ مجموعتك الخاصة من بين 338 عطرًا فاخرًا لدينا. اختر العطور التي تعجبك من الكتالوج أدناه، أو أخبرنا بنوع العطور التي تحبها (المكان، الأسلوب، إلخ) وسيجهّزها خبراؤنا لك.", "Krijoni setin tuaj nga 338 parfumet tona. Zgjidhni aromat që ju pëlqejnë nga katalogu më poshtë, ose na shkruani çfarë aromash pëlqeni (ambienti, stili etj.) dhe ekspertët tanë do ta përgatisin për ju.")}
           </p>
         </div>
 
@@ -190,12 +190,12 @@ export default function DiscoverySetPage() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 pb-4 border-b border-zinc-800">
             <div>
               <div className="flex items-center gap-3">
-                <h3 className="text-lg font-serif font-semibold text-white">{t("Lüks Keşif Kutun", "Your Luxury Discovery Box", "صندوق الاكتشاف الفاخر الخاص بك")}</h3>
+                <h3 className="text-lg font-serif font-semibold text-white">{t("Lüks Keşif Kutun", "Your Luxury Discovery Box", "صندوق الاكتشاف الفاخر الخاص بك", "Kutia juaj luksoze e zbulimit")}</h3>
                 <span className="bg-amber-500/20 text-amber-300 font-mono text-xs px-2.5 py-0.5 rounded-full border border-amber-500/40 font-bold">
-                  {selectedScents.length} / 5 {t('Seçildi', 'Selected', 'مختار')}
+                  {selectedScents.length} / 5 {t('Seçildi', 'Selected', 'مختار', "Të zgjedhura")}
                 </span>
               </div>
-              <p className="text-xs text-zinc-400 mt-0.5">{t("Kutunu tamamlamak için aşağıdaki katalogdan beğendiğin kokuları ekle.", "Add the scents you like from the catalog below to complete your box.", "أضف العطور التي تعجبك من الكتالوج أدناه لإكمال صندوقك.")}</p>
+              <p className="text-xs text-zinc-400 mt-0.5">{t("Kutunu tamamlamak için aşağıdaki katalogdan beğendiğin kokuları ekle.", "Add the scents you like from the catalog below to complete your box.", "أضف العطور التي تعجبك من الكتالوج أدناه لإكمال صندوقك.", "Për të plotësuar kutinë, shtoni nga katalogu më poshtë aromat që ju pëlqejnë.")}</p>
             </div>
 
             <div className="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end">
@@ -215,10 +215,10 @@ export default function DiscoverySetPage() {
               >
                 {isCartReady ? (
                   <>
-                    <ShoppingCart size={16} /> {t("Kutuyu Sepete Ekle", "Add Box to Cart", "أضف الصندوق إلى السلة")}
+                    <ShoppingCart size={16} /> {t("Kutuyu Sepete Ekle", "Add Box to Cart", "أضف الصندوق إلى السلة", "Shto kutinë në shportë")}
                   </>
                 ) : (
-                  t("5 Koku Seç veya Not Yaz", "Choose 5 Scents or Write a Note", "اختر 5 عطور أو اكتب ملاحظة")
+                  t("5 Koku Seç veya Not Yaz", "Choose 5 Scents or Write a Note", "اختر 5 عطور أو اكتب ملاحظة", "Zgjidhni 5 aroma ose shkruani një shënim")
                 )}
               </button>
             </div>
@@ -248,7 +248,7 @@ export default function DiscoverySetPage() {
                         <button
                           onClick={() => handleRemoveSlot(scent.sku)}
                           className="w-5 h-5 rounded-full bg-zinc-700 hover:bg-rose-600 text-zinc-300 hover:text-white flex items-center justify-center transition-colors"
-                          title={t("Kaldır", "Remove", "إزالة")}
+                          title={t("Kaldır", "Remove", "إزالة", "Hiq")}
                         >
                           <X size={12} />
                         </button>
@@ -261,7 +261,7 @@ export default function DiscoverySetPage() {
 
                       <div className="flex items-center justify-between text-[10px] text-zinc-500 font-mono pt-1 border-t border-zinc-700/50">
                         <span>10ml Sprey</span>
-                        <span className="text-amber-400 font-bold">✓ {t("Hazır", "Ready", "جاهز")}</span>
+                        <span className="text-amber-400 font-bold">✓ {t("Hazır", "Ready", "جاهز", "Gati")}</span>
                       </div>
                     </>
                   ) : (
@@ -269,7 +269,7 @@ export default function DiscoverySetPage() {
                       <div className="w-8 h-8 rounded-full bg-zinc-800/80 text-zinc-500 flex items-center justify-center mb-1">
                         <Plus size={16} />
                       </div>
-                      <span className="text-[11px] text-zinc-500 font-medium">{slotIdx + 1}. {t('Şişe Boş', 'Empty Bottle', 'زجاجة فارغة')}</span>
+                      <span className="text-[11px] text-zinc-500 font-medium">{slotIdx + 1}. {t('Şişe Boş', 'Empty Bottle', 'زجاجة فارغة', "Shishe bosh")}</span>
                     </div>
                   )}
                 </div>
@@ -278,9 +278,9 @@ export default function DiscoverySetPage() {
           </div>
 
           <div className="mt-6 pt-6 border-t border-zinc-800">
-            <h4 className="text-sm font-bold text-amber-400 mb-2">{t("Kararsız mısın? Tarzını Bize Yaz", "Undecided? Tell Us Your Style", "متردد؟ أخبرنا بأسلوبك")}</h4>
+            <h4 className="text-sm font-bold text-amber-400 mb-2">{t("Kararsız mısın? Tarzını Bize Yaz", "Undecided? Tell Us Your Style", "متردد؟ أخبرنا بأسلوبك", "Nuk vendosni dot? Na shkruani stilin tuaj")}</h4>
             <p className="text-xs text-zinc-400 mb-3">
-              {t("Kutuyu katalogdan doldurmak yerine sevdiğin koku ailelerini, kullanacağın mekanları veya benzerini istediğin popüler parfümleri yaz, uzmanlarımız senin için seçsin.", "Instead of filling the box from the catalog, write the fragrance families you like, the places you will use it or the popular perfumes you want something similar to, and our experts will choose for you.", "بدلًا من ملء الصندوق من الكتالوج، اكتب عائلات العطور التي تحبها أو الأماكن التي ستستخدمه فيها أو العطور الشهيرة التي تريد ما يشبهها، وسيختار لك خبراؤنا.")}
+              {t("Kutuyu katalogdan doldurmak yerine sevdiğin koku ailelerini, kullanacağın mekanları veya benzerini istediğin popüler parfümleri yaz, uzmanlarımız senin için seçsin.", "Instead of filling the box from the catalog, write the fragrance families you like, the places you will use it or the popular perfumes you want something similar to, and our experts will choose for you.", "بدلًا من ملء الصندوق من الكتالوج، اكتب عائلات العطور التي تحبها أو الأماكن التي ستستخدمه فيها أو العطور الشهيرة التي تريد ما يشبهها، وسيختار لك خبراؤنا.", "Në vend që ta mbushni kutinë nga katalogu, shkruani familjet e aromave që pëlqeni, vendet ku do t'i përdorni ose llojin e aromës që kërkoni, dhe ekspertët tanë do të zgjedhin për ju.")}
             </p>
             
             {/* Clickable Tags */}
@@ -299,12 +299,12 @@ export default function DiscoverySetPage() {
             <textarea
               value={customNote}
               onChange={e => setCustomNote(e.target.value)}
-              placeholder={t("Örn: 2 tane ofis için ferah koku, 1 tane odunsu gece kokusu, diğerleri Tom Ford tarzı olsun...", "e.g. 2 fresh scents for the office, 1 woody night scent, the rest in a bold luxury style...", "مثال: عطران منعشان للمكتب، وعطر خشبي واحد للسهرة، والباقي بأسلوب فاخر جريء...")}
+              placeholder={t("Örn: 2 tane ofis için ferah koku, 1 tane odunsu gece kokusu, diğerleri Tom Ford tarzı olsun...", "e.g. 2 fresh scents for the office, 1 woody night scent, the rest in a bold luxury style...", "مثال: عطران منعشان للمكتب، وعطر خشبي واحد للسهرة، والباقي بأسلوب فاخر جريء...", "P.sh. 2 aroma të freskëta për zyrë, 1 aromë drusore për mbrëmje, të tjerat me karakter të fortë...")}
               className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm text-zinc-200 focus:outline-none focus:border-amber-500 h-20 resize-none"
             />
             
             <p className="text-[10px] text-zinc-500 mt-2 italic">
-              {t("* PN koku kütüphanemizdeki koku notalarına en yakın ürünler numune olarak gönderilecektir.", "* The products closest to the scent notes in our PN fragrance library will be sent as samples.", "* ستُرسل كعيّنات المنتجات الأقرب إلى نوتات العطور في مكتبة PN لدينا.")}
+              {t("* PN koku kütüphanemizdeki koku notalarına en yakın ürünler numune olarak gönderilecektir.", "* The products closest to the scent notes in our PN fragrance library will be sent as samples.", "* ستُرسل كعيّنات المنتجات الأقرب إلى نوتات العطور في مكتبة PN لدينا.", "* Si mostra dërgohen produktet me notat më të afërta nga biblioteka jonë e aromave PN.")}
             </p>
           </div>
         </div>
@@ -315,7 +315,7 @@ export default function DiscoverySetPage() {
           <div className="flex items-center gap-2 mb-4">
             <Flame size={18} className="text-amber-400" />
             <h3 className="text-sm font-bold uppercase tracking-widest text-zinc-300">
-              {t("Vaktin Yok mu? Tek Tıkla Hazır Paket Doldur:", "No time? Fill a Ready-Made Pack with One Click:", "ليس لديك وقت؟ املأ باقة جاهزة بنقرة واحدة:")}
+              {t("Vaktin Yok mu? Tek Tıkla Hazır Paket Doldur:", "No time? Fill a Ready-Made Pack with One Click:", "ليس لديك وقت؟ املأ باقة جاهزة بنقرة واحدة:", "S'keni kohë? Mbusheni me një paketë të gatshme me një klik:")}
             </h3>
           </div>
 
@@ -331,7 +331,7 @@ export default function DiscoverySetPage() {
                   <p className="text-xs text-zinc-400 line-clamp-2 mb-3">{lang === 'tr' ? pack.desc : ((PACK_I18N[pack.id] as Record<string, [string, string]>)[lang]?.[1] ?? PACK_I18N[pack.id].en[1])}</p>
                 </div>
                 <div className="flex items-center justify-between text-xs font-semibold text-amber-400 pt-2 border-t border-zinc-800/80">
-                  <span>{t("Kutuyu Doldur", "Fill the Box", "املأ الصندوق")}</span>
+                  <span>{t("Kutuyu Doldur", "Fill the Box", "املأ الصندوق", "Mbush kutinë")}</span>
                   <ArrowRight size={14} />
                 </div>
               </div>
@@ -346,10 +346,10 @@ export default function DiscoverySetPage() {
           </div>
           <div>
             <h4 className="text-lg font-serif font-bold text-amber-300 mb-1">
-              {t("Keşif Kredisi Avantajı (690 TL Hediye Kuponu)", "Discovery Credit Advantage (690 TL Gift Coupon)", "ميزة رصيد الاكتشاف (قسيمة هدية بقيمة 690 ليرة)")}
+              {t("Keşif Kredisi Avantajı (690 TL Hediye Kuponu)", "Discovery Credit Advantage (690 TL Gift Coupon)", "ميزة رصيد الاكتشاف (قسيمة هدية بقيمة 690 ليرة)", "Përparësia e kreditit të zbulimit (kupon dhuratë 690 TL)")}
             </h4>
             <p className="text-xs md:text-sm text-zinc-300 leading-relaxed">
-              {lang === 'tr' ? (<>Keşif kutun onaylandığında hesabına <b>690 TL değerinde VIP hediye kuponu</b> tanımlanır. Bu kuponu <b>100 ml Extrait (2.300 TL)</b>, ikili set veya <b>2.300 TL ve üzeri</b> sonraki siparişlerinde sepet tutarından düşebilirsin.</>) : lang === 'ar' ? (<>عند تأكيد طلب صندوق الاكتشاف الخاص بك، تُضاف إلى حسابك <b>قسيمة هدية VIP بقيمة <Money tl={690} /></b>. يمكنك استخدامها في طلبات <b>Extrait بحجم 100 مل</b> أو المجموعات الثنائية أو الطلبات التي تبلغ <b><Money tl={2300} /> فأكثر</b>.</>) : (<>When your discovery box order is confirmed, a <b>VIP gift coupon worth <Money tl={690} /></b> is added to your account. You can redeem it on <b>100 ml Extrait (<Money tl={2300} />)</b>, duo sets, or any subsequent order of <b><Money tl={2300} /> or more</b>.</>)}
+              {lang === 'tr' ? (<>Keşif kutun onaylandığında hesabına <b>690 TL değerinde VIP hediye kuponu</b> tanımlanır. Bu kuponu <b>100 ml Extrait (2.300 TL)</b>, ikili set veya <b>2.300 TL ve üzeri</b> sonraki siparişlerinde sepet tutarından düşebilirsin.</>) : lang === 'ar' ? (<>عند تأكيد طلب صندوق الاكتشاف الخاص بك، تُضاف إلى حسابك <b>قسيمة هدية VIP بقيمة <Money tl={690} /></b>. يمكنك استخدامها في طلبات <b>Extrait بحجم 100 مل</b> أو المجموعات الثنائية أو الطلبات التي تبلغ <b><Money tl={2300} /> فأكثر</b>.</>) : lang === 'sq' ? (<>Kur të konfirmohet porosia e kutisë së zbulimit, në llogarinë tuaj shtohet një <b>kupon dhuratë VIP me vlerë <Money tl={690} /></b>. Mund ta përdorni për <b>Extrait 100 ml (<Money tl={2300} />)</b>, sete dyshe ose për çdo porosi të mëvonshme prej <b><Money tl={2300} /> e lart</b>.</>) : (<>When your discovery box order is confirmed, a <b>VIP gift coupon worth <Money tl={690} /></b> is added to your account. You can redeem it on <b>100 ml Extrait (<Money tl={2300} />)</b>, duo sets, or any subsequent order of <b><Money tl={2300} /> or more</b>.</>)}
             </p>
           </div>
         </div>
@@ -362,7 +362,7 @@ export default function DiscoverySetPage() {
               <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
               <input
                 type="text"
-                placeholder={t("Parfüm adı, SKU kodu veya nota ara (Örn: vanilya, bergamot)...", "Search perfume name, SKU or note (e.g. vanilla, bergamot)...", "ابحث باسم العطر أو الرمز أو النوتة (مثال: فانيليا، برغموت)...")}
+                placeholder={t("Parfüm adı, SKU kodu veya nota ara (Örn: vanilya, bergamot)...", "Search perfume name, SKU or note (e.g. vanilla, bergamot)...", "ابحث باسم العطر أو الرمز أو النوتة (مثال: فانيليا، برغموت)...", "Kërkoni emrin e parfumit, kodin SKU ose një notë (p.sh. vanilje, bergamot)...")}
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
@@ -380,9 +380,9 @@ export default function DiscoverySetPage() {
                 onChange={e => setGenderFilter(e.target.value)}
                 className="bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500"
               >
-                <option value="all">{t("Tüm Cinsiyetler", "All Genders", "جميع الأجناس")}</option>
+                <option value="all">{t("Tüm Cinsiyetler", "All Genders", "جميع الأجناس", "Të gjitha gjinitë")}</option>
                 <option value="Erkek">Erkek</option>
-                <option value="Kadın">{t("Kadın", "Women", "نسائي")}</option>
+                <option value="Kadın">{t("Kadın", "Women", "نسائي", "Femra")}</option>
                 <option value="Unisex">Unisex</option>
               </select>
 
@@ -391,13 +391,13 @@ export default function DiscoverySetPage() {
                 onChange={e => setFamilyFilter(e.target.value)}
                 className="bg-zinc-950 border border-zinc-800 text-zinc-300 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500"
               >
-                <option value="all">{t("Tüm Koku Aileleri", "All Fragrance Families", "جميع عائلات العطور")}</option>
+                <option value="all">{t("Tüm Koku Aileleri", "All Fragrance Families", "جميع عائلات العطور", "Të gjitha familjet e aromave")}</option>
                 <option value="Odunsu">Odunsu</option>
-                <option value="Çiçeksi">{t("Çiçeksi", "Floral", "زهري")}</option>
+                <option value="Çiçeksi">{t("Çiçeksi", "Floral", "زهري", "Lulore")}</option>
                 <option value="Ferah">Ferah / Su</option>
-                <option value="Baharatlı">{t("Baharatlı", "Spicy", "توابل")}</option>
+                <option value="Baharatlı">{t("Baharatlı", "Spicy", "توابل", "Me erëza")}</option>
                 <option value="Oryantal">Oryantal</option>
-                <option value="Gurme">{t("Gurme / Tatlı", "Gourmand / Sweet", "غورماند / حلو")}</option>
+                <option value="Gurme">{t("Gurme / Tatlı", "Gourmand / Sweet", "غورماند / حلو", "Gourmand / E ëmbël")}</option>
               </select>
             </div>
           </div>
@@ -406,11 +406,11 @@ export default function DiscoverySetPage() {
           {loading ? (
             <div className="py-24 text-center text-zinc-500">
               <RefreshCw className="animate-spin mx-auto mb-3" size={28} />
-              {t("Katalog yükleniyor...", "Loading catalog...", "جارٍ تحميل الكتالوج...")}
+              {t("Katalog yükleniyor...", "Loading catalog...", "جارٍ تحميل الكتالوج...", "Katalogu po ngarkohet...")}
             </div>
           ) : filteredProducts.length === 0 ? (
             <div className="py-20 text-center text-zinc-500 bg-zinc-900/40 rounded-3xl border border-zinc-800">
-              {t("Aradığınız kriterlere uygun parfüm bulunamadı.", "No perfumes match your criteria.", "لم يتم العثور على عطور تطابق معاييرك.")}
+              {t("Aradığınız kriterlere uygun parfüm bulunamadı.", "No perfumes match your criteria.", "لم يتم العثور على عطور تطابق معاييرك.", "Nuk u gjet asnjë parfum që përputhet me kriteret.")}
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -465,7 +465,7 @@ export default function DiscoverySetPage() {
                     >
                       {isSelected ? (
                         <>
-                          <Check size={14} /> {t("Kutudan Çıkar", "Remove from Box", "إزالة من الصندوق")}
+                          <Check size={14} /> {t("Kutudan Çıkar", "Remove from Box", "إزالة من الصندوق", "Hiq nga kutia")}
                         </>
                       ) : isFull ? (
                         'Kutu Dolu (5/5)'

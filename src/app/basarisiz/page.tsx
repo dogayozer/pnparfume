@@ -28,7 +28,7 @@ export default function BasarisizPage() {
           transition={{ delay: 0.2 }}
           className="text-xs uppercase tracking-[0.3em] text-rose-400 font-semibold block mb-3"
         >
-          {t("Ödeme Tamamlanamadı", "Payment Not Completed", "لم يكتمل الدفع")}
+          {t("Ödeme Tamamlanamadı", "Payment Not Completed", "لم يكتمل الدفع", "Pagesa nuk u përfundua")}
         </motion.span>
 
         <motion.h1
@@ -37,7 +37,7 @@ export default function BasarisizPage() {
           transition={{ delay: 0.3 }}
           className="text-3xl sm:text-4xl font-extralight tracking-wide text-foreground mb-4"
         >
-          {t("İşlem", "Transaction", "العملية")} <span className="font-serif italic font-normal text-rose-400">{t("Onaylanmadı", "Not Approved", "لم تتم الموافقة")}</span>
+          {t("İşlem", "Transaction", "العملية", "Transaksioni")} <span className="font-serif italic font-normal text-rose-400">{t("Onaylanmadı", "Not Approved", "لم تتم الموافقة", "nuk u miratua")}</span>
         </motion.h1>
 
         <motion.p
@@ -46,7 +46,7 @@ export default function BasarisizPage() {
           transition={{ delay: 0.4 }}
           className="text-sm text-foreground/70 font-light max-w-md mx-auto leading-relaxed mb-8"
         >
-          {t("Kart limitiniz, 3D Secure onay süresi veya bankanızın güvenlik politikası nedeniyle işlem tamamlanamadı. Kartınızdan herhangi bir çekim yapılmamıştır.", "The transaction could not be completed due to your card limit, the 3D Secure approval time or your bank's security policy. No amount has been charged to your card.", "تعذّر إتمام العملية بسبب حد البطاقة أو مهلة تأكيد 3D Secure أو سياسة الأمان لدى البنك. لم يتم سحب أي مبلغ من بطاقتك.")}
+          {t("Kart limitiniz, 3D Secure onay süresi veya bankanızın güvenlik politikası nedeniyle işlem tamamlanamadı. Kartınızdan herhangi bir çekim yapılmamıştır.", "The transaction could not be completed due to your card limit, the 3D Secure approval time or your bank's security policy. No amount has been charged to your card.", "تعذّر إتمام العملية بسبب حد البطاقة أو مهلة تأكيد 3D Secure أو سياسة الأمان لدى البنك. لم يتم سحب أي مبلغ من بطاقتك.", "Transaksioni nuk u përfundua për shkak të limitit të kartës, kohës së konfirmimit 3D Secure ose politikës së sigurisë së bankës suaj. Nga karta juaj nuk është tërhequr asnjë shumë.")}
         </motion.p>
 
         {/* Action Buttons */}
@@ -60,7 +60,7 @@ export default function BasarisizPage() {
             href="/sepet"
             className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-foreground text-background font-medium text-xs tracking-wider uppercase hover:bg-accent-gold transition-all duration-300 shadow-xl flex items-center justify-center gap-2"
           >
-            <RefreshCw size={16} /> {t("Sepete Dön ve Tekrar Dene", "Return to Cart and Try Again", "العودة إلى السلة والمحاولة مجددًا")}
+            <RefreshCw size={16} /> {t("Sepete Dön ve Tekrar Dene", "Return to Cart and Try Again", "العودة إلى السلة والمحاولة مجددًا", "Kthehu te shporta dhe provo përsëri")}
           </Link>
         </motion.div>
       </div>

@@ -135,7 +135,7 @@ export default function ChatWidget() {
         setTimeout(() => handleSubmit(undefined, suggestionMsg.sku, 'Evet, doğru.', suggestionMsg.language, suggestionMsg.sku), 800)
       } else {
         setFlowMode('initial')
-        setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: t('Anladım. Rica etsem aradığınızı biraz daha detaylı tarif edebilir misiniz?', 'Understood. Could you describe what you are looking for in a bit more detail?', 'فهمت. هل يمكنك وصف ما تبحث عنه بمزيد من التفصيل؟') }])
+        setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: t('Anladım. Rica etsem aradığınızı biraz daha detaylı tarif edebilir misiniz?', 'Understood. Could you describe what you are looking for in a bit more detail?', 'فهمت. هل يمكنك وصف ما تبحث عنه بمزيد من التفصيل؟', "E kuptova. A mund ta përshkruani pak më hollësisht atë që kërkoni?") }])
       }
       return
     }
@@ -152,7 +152,7 @@ export default function ChatWidget() {
         setTimeout(() => handleSubmit(undefined, candidate.sku, `${displayCode(candidate.sku)}, doğru.`, suggestionMsg.language, candidate.sku), 800)
       } else {
         setFlowMode('initial')
-        setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: t('Anladım. Rica etsem aradığınızı biraz daha detaylı tarif edebilir misiniz?', 'Understood. Could you describe what you are looking for in a bit more detail?', 'فهمت. هل يمكنك وصف ما تبحث عنه بمزيد من التفصيل؟') }])
+        setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: t('Anladım. Rica etsem aradığınızı biraz daha detaylı tarif edebilir misiniz?', 'Understood. Could you describe what you are looking for in a bit more detail?', 'فهمت. هل يمكنك وصف ما تبحث عنه بمزيد من التفصيل؟', "E kuptova. A mund ta përshkruani pak më hollësisht atë që kërkoni?") }])
       }
       return
     }
@@ -304,9 +304,9 @@ export default function ChatWidget() {
   const handleInitialAction = (action: string) => {
     // Kullanıcı balonunda ve sabit cevaplarda sitenin dili kullanılır (Türkçe sabit metin başka dilde görünmez).
     const shown = action === 'Benzer Bir Koku Arıyorum'
-      ? t('Benzer Bir Koku Arıyorum', 'I am looking for a similar scent', 'أبحث عن عطر مشابه')
+      ? t('Benzer Bir Koku Arıyorum', 'I am looking for a similar scent', 'أبحث عن عطر مشابه', "Po kërkoj një aromë të ngjashme")
       : action === 'Kurumsal Bilgi (Fason / Bayilik)'
-        ? t('Kurumsal Bilgi (Fason / Bayilik)', 'Corporate information (private label / dealership)', 'معلومات للشركات (تصنيع خاص / وكالة)')
+        ? t('Kurumsal Bilgi (Fason / Bayilik)', 'Corporate information (private label / dealership)', 'معلومات للشركات (تصنيع خاص / وكالة)', "Informacion për kompani (prodhim me porosi / partneritet)")
         : action
     setMessages(prev => [...prev, { id: genId(), role: 'user', content: shown }])
 
@@ -315,11 +315,11 @@ export default function ChatWidget() {
       setTimeout(() => addWizardStep('gender'), 300)
     } else if (action === 'Benzer Bir Koku Arıyorum') {
       setFlowMode('similar')
-      setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: t('Lütfen aradığınız kokuyu tarif edin veya sevdiğiniz bir parfüm adı yazın.', 'Please describe the scent you are looking for, or type a perfume name you like.', 'يرجى وصف العطر الذي تبحث عنه أو كتابة اسم عطر تحبه.') }])
+      setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: t('Lütfen aradığınız kokuyu tarif edin veya sevdiğiniz bir parfüm adı yazın.', 'Please describe the scent you are looking for, or type a perfume name you like.', 'يرجى وصف العطر الذي تبحث عنه أو كتابة اسم عطر تحبه.', "Ju lutemi përshkruani aromën që kërkoni ose shkruani emrin e një parfumi që pëlqeni.") }])
     } else if (action === 'Kurumsal Bilgi (Fason / Bayilik)' && lang !== 'tr') {
       // Türkçe dışında sabit Türkçe cevap yerine istek doğrudan Aura'ya (n8n) gider; cevap kullanıcının dilinde gelir.
       setFlowMode('chat')
-      handleSubmit(undefined, t('Kurumsal Bilgi (Fason / Bayilik)', 'I would like corporate information: private label production, dealership or wholesale.', 'أود الحصول على معلومات للشركات: التصنيع الخاص أو الوكالة أو الجملة.'), shown)
+      handleSubmit(undefined, t('Kurumsal Bilgi (Fason / Bayilik)', 'I would like corporate information: private label production, dealership or wholesale.', 'أود الحصول على معلومات للشركات: التصنيع الخاص أو الوكالة أو الجملة.', "Dëshiroj informacion për kompani: prodhim me markë private, partneritet ose shitje me shumicë."), shown)
     } else if (action === 'Kurumsal Bilgi (Fason / Bayilik)') {
       setFlowMode('chat')
       setMessages(prev => [...prev, {
@@ -516,7 +516,7 @@ export default function ChatWidget() {
       }
     } catch (err) {
       console.error(err)
-      setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: t('Üzgünüm, şu an bağlantı kuramıyorum. Lütfen tekrar deneyin.', 'Sorry, I cannot connect right now. Please try again.', 'عذرًا، لا أستطيع الاتصال الآن. يرجى المحاولة مرة أخرى.') }])
+      setMessages(prev => [...prev, { id: genId(), role: 'assistant', content: t('Üzgünüm, şu an bağlantı kuramıyorum. Lütfen tekrar deneyin.', 'Sorry, I cannot connect right now. Please try again.', 'عذرًا، لا أستطيع الاتصال الآن. يرجى المحاولة مرة أخرى.', "Na vjen keq, nuk po mund të lidhem tani. Ju lutemi provoni përsëri.") }])
     } finally {
       setIsLoading(false)
     }
@@ -556,8 +556,8 @@ export default function ChatWidget() {
                   <img src="/aura-avatar.jpg" alt="Aura AI" className="w-full h-full object-cover" />
                 </div>
                 <div>
-                  <h3 className="font-medium text-sm">{t("Aura Parfüm Danışmanınız", "Your Aura Perfume Consultant", "مستشارة العطور Aura")}</h3>
-                  <p className="text-[10px] text-background/60">{t("Aktif, size yardımcı olmaya hazır.", "Online and ready to help you.", "متصلة وجاهزة لمساعدتك.")}</p>
+                  <h3 className="font-medium text-sm">{t("Aura Parfüm Danışmanınız", "Your Aura Perfume Consultant", "مستشارة العطور Aura", "Këshilltari juaj i parfumeve Aura")}</h3>
+                  <p className="text-[10px] text-background/60">{t("Aktif, size yardımcı olmaya hazır.", "Online and ready to help you.", "متصلة وجاهزة لمساعدتك.", "Aktiv dhe gati t'ju ndihmojë.")}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -565,7 +565,7 @@ export default function ChatWidget() {
                   onClick={resetChat}
                   className="text-[10px] uppercase tracking-widest px-2 py-1 rounded bg-background/20 hover:bg-background/30 transition-colors"
                 >
-                  {t("Sıfırla", "Reset", "إعادة ضبط")}
+                  {t("Sıfırla", "Reset", "إعادة ضبط", "Rivendos")}
                 </button>
                 <button 
                   onClick={() => setIsOpen(false)}
@@ -585,7 +585,7 @@ export default function ChatWidget() {
                       <img src="/aura-avatar.jpg" alt="Aura AI" className="w-full h-full object-cover" />
                     </div>
                     <div className="bg-background border border-foreground/10 shadow-sm rounded-2xl rounded-tl-sm p-3 text-sm">
-                      {t("Merhaba! Ben Aura. Sizin için en uygun parfümü bulmak üzere buradayım. Nasıl ilerlemek istersiniz?", "Hello! I am Aura. I am here to find the perfect perfume for you. How would you like to proceed?", "مرحبًا! أنا Aura. أنا هنا لأجد لك العطر الأنسب. كيف تودّ المتابعة؟")}
+                      {t("Merhaba! Ben Aura. Sizin için en uygun parfümü bulmak üzere buradayım. Nasıl ilerlemek istersiniz?", "Hello! I am Aura. I am here to find the perfect perfume for you. How would you like to proceed?", "مرحبًا! أنا Aura. أنا هنا لأجد لك العطر الأنسب. كيف تودّ المتابعة؟", "Përshëndetje! Unë jam Aura. Jam këtu për t'ju gjetur parfumin më të përshtatshëm. Si dëshironi të vazhdojmë?")}
                     </div>
                   </div>
                   
@@ -603,14 +603,14 @@ export default function ChatWidget() {
                       onClick={() => handleInitialAction('Benzer Bir Koku Arıyorum')}
                       className="w-full text-left px-4 py-3 bg-background border border-foreground/10 rounded-xl text-sm font-medium hover:border-accent-gold transition-colors flex items-center justify-between group"
                     >
-                      <span>{lang === 'tr' ? 'Benzer Bir Koku Arıyorum' : lang === 'ar' ? 'أبحث عن عطر مشابه' : 'I am looking for a similar scent'}</span>
+                      <span>{lang === 'tr' ? 'Benzer Bir Koku Arıyorum' : lang === 'ar' ? 'أبحث عن عطر مشابه' : lang === 'sq' ? 'Po kërkoj një aromë të ngjashme' : 'I am looking for a similar scent'}</span>
                       <ArrowRight size={14} className="text-foreground/40 group-hover:text-accent-gold transition-colors" />
                     </button>
                     <button 
                       onClick={() => handleInitialAction('Kurumsal Bilgi (Fason / Bayilik)')}
                       className="w-full text-left px-4 py-3 bg-background border border-foreground/10 rounded-xl text-sm font-medium hover:border-accent-gold transition-colors flex items-center justify-between group"
                     >
-                      <span>{t('Kurumsal Bilgi (Fason / Bayilik)', 'Corporate information (private label / dealership)', 'معلومات للشركات (تصنيع خاص / وكالة)')}</span>
+                      <span>{t('Kurumsal Bilgi (Fason / Bayilik)', 'Corporate information (private label / dealership)', 'معلومات للشركات (تصنيع خاص / وكالة)', "Informacion për kompani (prodhim me porosi / partneritet)")}</span>
                       <ArrowRight size={14} className="text-foreground/40 group-hover:text-accent-gold transition-colors" />
                     </button>
                   </div>
@@ -660,7 +660,7 @@ export default function ChatWidget() {
                       if (tr.toolName === 'searchProducts') {
                         return (
                           <div key={idx} className="mt-3 p-3 bg-foreground/5 rounded-xl border border-foreground/10">
-                            <p className="text-[10px] font-medium text-accent-gold mb-2 tracking-widest uppercase">{t("Önerilen İmza Parfümler", "Recommended Signature Perfumes", "العطور المميزة المقترحة")} ({Array.isArray(resultData) ? resultData.length : 0})</p>
+                            <p className="text-[10px] font-medium text-accent-gold mb-2 tracking-widest uppercase">{t("Önerilen İmza Parfümler", "Recommended Signature Perfumes", "العطور المميزة المقترحة", "Parfumet e rekomanduara")} ({Array.isArray(resultData) ? resultData.length : 0})</p>
                             <div className="space-y-2 max-h-[280px] overflow-y-auto overscroll-contain pr-1 custom-scrollbar">
                               {Array.isArray(resultData) && resultData.length > 0 ? resultData.map((prod: any) => {
                                 // Gerçek fotoğraf yoksa (prod.image null), ürünle alakasız rastgele
@@ -685,7 +685,7 @@ export default function ChatWidget() {
                                         <span className="font-bold text-foreground hover:text-accent-gold transition-colors text-xs truncate block">
                                           {displayCode(prod.sku)}
                                         </span>
-                                        <span className="text-[10px] text-foreground/50 truncate block">{prod.mood_tag || prod.fragrance_family?.[0] || t("İmza Koku", "Signature Scent", "عطر مميز")}</span>
+                                        <span className="text-[10px] text-foreground/50 truncate block">{prod.mood_tag || prod.fragrance_family?.[0] || t("İmza Koku", "Signature Scent", "عطر مميز", "Aroma personale")}</span>
                                         <span className="text-[11px] font-semibold text-accent-gold block">{prod.price || 850} TL</span>
                                       </div>
                                     </Link>
@@ -704,7 +704,7 @@ export default function ChatWidget() {
                                     </button>
                                   </div>
                                 )
-                              }) : <div className="text-xs text-foreground/60">{t("Ürün bulunamadı.", "No products found.", "لم يتم العثور على منتجات.")}</div>}
+                              }) : <div className="text-xs text-foreground/60">{t("Ürün bulunamadı.", "No products found.", "لم يتم العثور على منتجات.", "Nuk u gjet asnjë produkt.")}</div>}
                             </div>
                           </div>
                         )
@@ -715,16 +715,16 @@ export default function ChatWidget() {
                         return (
                           <div key={idx} className="mt-3 p-3 bg-gradient-to-br from-amber-500/15 to-accent-rose/15 rounded-xl border border-accent-gold/30 text-center space-y-1.5">
                             <div className="text-[10px] font-bold uppercase tracking-widest text-accent-gold flex items-center justify-center gap-1">
-                              <Tag size={12} /> {t("Size Özel İndirim Tanımlandı", "A Special Discount Has Been Created for You", "تم إنشاء خصم خاص لك")}
+                              <Tag size={12} /> {t("Size Özel İndirim Tanımlandı", "A Special Discount Has Been Created for You", "تم إنشاء خصم خاص لك", "Ju është caktuar një zbritje e veçantë")}
                             </div>
                             <div className="font-mono font-bold text-base text-foreground tracking-wider">{resultData.code}</div>
-                            <div className="text-[11px] text-foreground/70 font-medium">{lang === 'tr' ? `%${resultData.discountPercentage} Anında İndirim` : lang === 'ar' ? `خصم فوري ${resultData.discountPercentage}%` : `${resultData.discountPercentage}% Instant Discount`}</div>
+                            <div className="text-[11px] text-foreground/70 font-medium">{lang === 'tr' ? `%${resultData.discountPercentage} Anında İndirim` : lang === 'ar' ? `خصم فوري ${resultData.discountPercentage}%` : lang === 'sq' ? `${resultData.discountPercentage}% zbritje e menjëhershme` : `${resultData.discountPercentage}% Instant Discount`}</div>
                             <button
                               onClick={() => handleApplyCoupon(resultData.code)}
                               className="w-full mt-1 bg-foreground text-background py-1.5 rounded-lg text-[11px] font-semibold hover:bg-accent-gold transition-colors flex items-center justify-center gap-1 shadow-sm"
                             >
                               {copiedCoupon === resultData.code ? <Check size={12} /> : <Copy size={12} />}
-                              <span>{copiedCoupon === resultData.code ? t("Kupon Kopyalandı!", "Coupon Copied!", "تم نسخ القسيمة!") : t("Kuponu Sepete Tanımla", "Apply Coupon to Cart", "طبّق القسيمة على السلة")}</span>
+                              <span>{copiedCoupon === resultData.code ? t("Kupon Kopyalandı!", "Coupon Copied!", "تم نسخ القسيمة!", "Kuponi u kopjua!") : t("Kuponu Sepete Tanımla", "Apply Coupon to Cart", "طبّق القسيمة على السلة", "Apliko kuponin në shportë")}</span>
                             </button>
                           </div>
                         )
@@ -757,7 +757,7 @@ export default function ChatWidget() {
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder={flowMode === 'wizard' ? t("Lütfen yukarıdan seçim yapın", "Please choose from above", "يرجى الاختيار من الأعلى") : t("Mesajınızı yazın...", "Type your message...", "اكتب رسالتك...")}
+                  placeholder={flowMode === 'wizard' ? t("Lütfen yukarıdan seçim yapın", "Please choose from above", "يرجى الاختيار من الأعلى", "Ju lutemi zgjidhni më sipër") : t("Mesajınızı yazın...", "Type your message...", "اكتب رسالتك...", "Shkruani mesazhin tuaj...")}
                   disabled={flowMode === 'wizard'}
                   className="flex-1 bg-foreground/5 border border-foreground/10 rounded-full px-4 py-3 text-sm focus:outline-none focus:border-accent-rose/50 transition-colors disabled:bg-foreground/5 text-foreground"
                   style={{ touchAction: 'manipulation' }}
