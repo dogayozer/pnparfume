@@ -1883,6 +1883,9 @@ export default function ProfilePage() {
 
             {/* ==================== TOPLU SIPARIS ==================== */}
             {activeTab === 'toplu-siparis' && (isDealer || displayUser?.is_dealer) && (() => {
+              const compareSku = (a: any, b: any) =>
+                String(a?.sku || '').replace(/\s+/g, '').localeCompare(String(b?.sku || '').replace(/\s+/g, ''), 'tr', { numeric: true, sensitivity: 'base' })
+
               const filterByCol = (col: 'pn' | 'pien' | 'intense' | 'creative' | 'luxury') =>
                 dealerProductList.filter((p: any) => {
                   if (col === 'pn') return /^[MW][ 0-9]/i.test(p.sku)
@@ -1891,7 +1894,7 @@ export default function ProfilePage() {
                   if (col === 'creative') return /^CS-/i.test(p.sku)
                   if (col === 'luxury') return /^Pien LUX/i.test(p.sku)
                   return true
-                })
+                }).sort(compareSku)
 
               const addRowBelow = (inheritCol?: 'pn' | 'pien' | 'intense' | 'creative' | 'luxury') => {
                 const lastCol = inheritCol || bulkRows[bulkRows.length - 1]?.collection || 'pn'
@@ -1921,7 +1924,7 @@ export default function ProfilePage() {
                   if (col === 'creative') return /^CS-/i.test(p.sku)
                   if (col === 'luxury') return /^Pien LUX/i.test(p.sku)
                   return true
-                })
+                }).sort(compareSku)
 
               const sheetColMeta: { key: 'pn_men' | 'pn_women' | 'pien' | 'intense' | 'creative' | 'luxury'; label: string }[] = [
                 { key: 'pn_men', label: 'PN Bay (Erkek)' },
