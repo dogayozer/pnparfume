@@ -30,6 +30,10 @@ export default function ProfilePage() {
   const [bulkListName, setBulkListName] = useState('')
   const [savingBulkList, setSavingBulkList] = useState(false)
   const [bulkSaveMsg, setBulkSaveMsg] = useState<string | null>(null)
+  const [bulkViewMode, setBulkViewMode] = useState<'sheet' | 'rows'>('sheet')
+  const [sheetCollection, setSheetCollection] = useState<'pn_men' | 'pn_women' | 'pien' | 'intense' | 'creative' | 'luxury'>('pn_men')
+  const [sheetSearch, setSheetSearch] = useState('')
+  const [sheetQtys, setSheetQtys] = useState<Record<string, number>>({})
 
   const detectCollectionForSku = (sku: string): 'pn' | 'pien' | 'intense' | 'creative' | 'luxury' => {
     if (/^Pien LUX/i.test(sku)) return 'luxury'
@@ -1908,21 +1912,315 @@ export default function ProfilePage() {
               const minAmt = dealerTerms?.freeShippingMinAmount ?? 4000
               const freeShip = totalQty >= minQty || grandTotal >= minAmt
 
+              const sheetFilterByCol = (col: 'pn_men' | 'pn_women' | 'pien' | 'intense' | 'creative' | 'luxury') =>
+                dealerProductList.filter((p: any) => {
+                  if (col === 'pn_men') return /^M[ 0-9]/i.test(p.sku)
+                  if (col === 'pn_women') return /^W[ 0-9]/i.test(p.sku)
+                  if (col === 'pien') return /^Pien /i.test(p.sku) && !/^Pien (Intense|LUX)/i.test(p.sku)
+                  if (col === 'intense') return /^Pien Intense/i.test(p.sku)
+                  if (col === 'creative') return /^CS-/i.test(p.sku)
+                  if (col === 'luxury') return /^Pien LUX/i.test(p.sku)
+                  return true
+                })
+
+              const sheetColMeta: { key: 'pn_men' | 'pn_women' | 'pien' | 'intense' | 'creative' | 'luxury'; label: string }[] = [
+                { key: 'pn_men', label: 'PN Bay (Erkek)' },
+                { key: 'pn_women', label: 'PN Bayan / Unisex' },
+                { key: 'pien', label: 'Pien' },
+                { key: 'intense', label: 'Pien Intense' },
+                { key: 'creative', label: 'Creative' },
+                { key: 'luxury', label: 'Luxury' },
+              ]
+
+              const activeSheetListAll = sheetFilterByCol(sheetCollection)
+              const qSheet = sheetSearch.trim().toLowerCase()
+              const activeSheetList = qSheet
+                ? activeSheetListAll.filter((p: any) =>
+                    p.sku.toLowerCase().includes(qSheet) ||
+                    (p.originalName || '').toLowerCase().includes(qSheet) ||
+                    (p.seoName || '').toLowerCase().includes(qSheet)
+                  )
+                : activeSheetListAll
+
+              const halfIdx = Math.ceil(activeSheetList.length / 2)
+              const leftSheet = activeSheetList.slice(0, halfIdx)
+              const rightSheet = activeSheetList.slice(halfIdx)
+
+              const sheetSelectedItems = dealerProductList
+                .filter((p: any) => (sheetQtys[p.sku] || 0) > 0)
+                .map((p: any) => {
+                  const qty = Math.floor(Number(sheetQtys[p.sku]) || 0)
+                  const unitPrice = Number(p.dealerPrice || p.retailPrice || 0)
+                  return { prod: p, qty, unitPrice, lineTotal: unitPrice * qty }
+                })
+                .filter((x: any) => x.qty > 0 && x.unitPrice > 0)
+
+              const sheetTotalQty = sheetSelectedItems.reduce((s: number, x: any) => s + x.qty, 0)
+              const sheetGrandTotal = sheetSelectedItems.reduce((s: number, x: any) => s + x.lineTotal, 0)
+              const sheetFreeShip = sheetTotalQty >= minQty || sheetGrandTotal >= minAmt
+
               return (
                 <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <h2 className="text-2xl font-light mb-2 text-foreground">{t("Toplu Sipariş Girişi", "Quick Bulk Order", "إدخال الطلب بالجملة")}</h2>
                       <p className="text-foreground/60 text-sm font-light">
-                        {t("Koleksiyon, ürün kodu ve adet seçerek hızlıca toplu sipariş oluşturun. Yeni satır eklendiğinde üstteki koleksiyon otomatik seçilir.", "Select collection, SKU and quantity for fast bulk ordering. New rows automatically inherit the collection above.", "اختر المجموعة والرمز والكمية للطلب السريع بالجملة.")}
+                        {t("Koleksiyon listesi üzerinden doğrudan adet yazarak veya satır bazlı hızlı giriş ile toplu sipariş oluşturun.", "Create bulk orders directly on the collection order sheet or via quick row entry.", "أنشئ طلبات الجملة مباشرة عبر قائمة المجموعة أو بالإدخال السريع.")}
                       </p>
                     </div>
-                    <span className="px-3.5 py-1.5 rounded-full bg-foreground/5 border border-foreground/10 text-xs font-medium text-foreground/70 shrink-0">
-                      {new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
-                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <div className="inline-flex rounded-full bg-foreground/5 border border-foreground/10 p-1">
+                        <button
+                          type="button"
+                          onClick={() => setBulkViewMode('sheet')}
+                          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${bulkViewMode === 'sheet' ? 'bg-accent-gold text-background' : 'text-foreground/65 hover:text-foreground'}`}
+                        >
+                          {t("Liste ile Sipariş Ver", "Order Sheet", "قائمة الطلب")}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setBulkViewMode('rows')}
+                          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${bulkViewMode === 'rows' ? 'bg-accent-gold text-background' : 'text-foreground/65 hover:text-foreground'}`}
+                        >
+                          {t("Hızlı Satır Girişi", "Row Entry", "إدخال سطري")}
+                        </button>
+                      </div>
+                      <span className="px-3.5 py-1.5 rounded-full bg-foreground/5 border border-foreground/10 text-xs font-medium text-foreground/70">
+                        {new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                      </span>
+                    </div>
                   </div>
 
-                  <div className="bg-background border border-foreground/10 rounded-3xl p-6 space-y-4">
+                  {bulkViewMode === 'sheet' ? (
+                    <div className="bg-background border border-foreground/10 rounded-3xl p-5 md:p-6 space-y-4">
+                      {/* Koleksiyon Sekmeleri */}
+                      <div className="flex flex-wrap items-center gap-2">
+                        {sheetColMeta.map(cm => {
+                          const colItems = sheetFilterByCol(cm.key)
+                          const colQty = colItems.reduce((s: number, p: any) => s + (sheetQtys[p.sku] || 0), 0)
+                          const isAct = sheetCollection === cm.key
+                          return (
+                            <button
+                              key={cm.key}
+                              type="button"
+                              onClick={() => setSheetCollection(cm.key)}
+                              className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all inline-flex items-center gap-1.5 ${
+                                isAct
+                                  ? 'bg-accent-gold text-background border-accent-gold shadow-sm'
+                                  : 'bg-foreground/[0.03] text-foreground/75 border-foreground/10 hover:border-accent-gold/40'
+                              }`}
+                            >
+                              <span>{cm.label}</span>
+                              <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${isAct ? 'bg-background/20 text-background' : 'bg-foreground/10 text-foreground/60'}`}>
+                                {colItems.length}
+                              </span>
+                              {colQty > 0 && (
+                                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${isAct ? 'bg-background text-accent-gold' : 'bg-emerald-500/20 text-emerald-500'}`}>
+                                  {colQty} ad.
+                                </span>
+                              )}
+                            </button>
+                          )
+                        })}
+                      </div>
+
+                      {/* Arama & Bilgi Satırı */}
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="relative flex-1 max-w-sm">
+                          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/40" />
+                          <input
+                            type="text"
+                            value={sheetSearch}
+                            onChange={e => setSheetSearch(e.target.value)}
+                            placeholder={t("Kod, model veya koku ara...", "Search code, model or scent...", "ابحث بالكود أو الاسم...")}
+                            className="w-full bg-foreground/5 border border-foreground/15 rounded-xl pl-9 pr-3 py-2 text-xs text-foreground focus:outline-none focus:border-accent-gold"
+                          />
+                        </div>
+                        <div className="flex items-center gap-3 text-[11px] text-foreground/55">
+                          <span>{t("Bayiye özel sipariş föyüdür; referans isimler son kullanıcıya gösterilmez.", "Dealer-only order sheet; reference names are not for end-consumer display.", "قائمة طلب خاصة بالوكلاء فقط.")}</span>
+                          {sheetTotalQty > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setSheetQtys({})}
+                              className="px-2.5 py-1 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 font-medium shrink-0"
+                            >
+                              {t("Adetleri Sıfırla", "Clear All", "مسح الكميات")}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* 2 Sütunlu Excel Tarzı Föy Tablosu */}
+                      {activeSheetList.length === 0 ? (
+                        <div className="py-10 text-center text-sm text-foreground/45 border border-dashed border-foreground/15 rounded-2xl">
+                          {dealerProductList.length === 0
+                            ? t("Ürün listesi yükleniyor...", "Loading product list...", "جاري تحميل القائمة...")
+                            : t("Bu koleksiyonda aramanızla eşleşen ürün bulunamadı.", "No matching products in this collection.", "لا توجد منتجات مطابقة.")}
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+                          {[leftSheet, rightSheet].map((halfList, colIdx) => (
+                            halfList.length > 0 && (
+                              <div key={colIdx} className="overflow-x-auto rounded-2xl border border-foreground/15">
+                                <table className="w-full text-left border-collapse text-xs">
+                                  <thead>
+                                    <tr className="bg-accent-gold/15 border-b border-foreground/15 text-[10px] uppercase tracking-wider text-foreground/80 font-bold">
+                                      <th className="py-2.5 px-2.5 whitespace-nowrap">KOD</th>
+                                      <th className="py-2.5 px-2.5">MODEL / KOKU</th>
+                                      <th className="py-2.5 px-2.5 text-right whitespace-nowrap">FİYAT</th>
+                                      <th className="py-2.5 px-2.5 text-center whitespace-nowrap w-24">ADET</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody className="divide-y divide-foreground/10">
+                                    {halfList.map((p: any) => {
+                                      const qtyVal = sheetQtys[p.sku] || 0
+                                      const unitP = Number(p.dealerPrice || p.retailPrice || 0)
+                                      return (
+                                        <tr
+                                          key={p.sku}
+                                          className={`transition-colors ${qtyVal > 0 ? 'bg-accent-gold/10' : 'hover:bg-foreground/[0.03]'}`}
+                                        >
+                                          <td className="py-1.5 px-2.5 font-mono font-semibold text-foreground whitespace-nowrap">
+                                            {p.sku}
+                                          </td>
+                                          <td className="py-1.5 px-2.5 text-foreground/80 max-w-[200px] truncate" title={p.originalName || p.seoName}>
+                                            {p.originalName || p.seoName}
+                                          </td>
+                                          <td className="py-1.5 px-2.5 text-right text-foreground/75 whitespace-nowrap font-medium">
+                                            {unitP.toLocaleString('tr-TR')} TL
+                                          </td>
+                                          <td className="py-1 px-2 text-center">
+                                            <input
+                                              type="number"
+                                              min={0}
+                                              value={qtyVal > 0 ? qtyVal : ''}
+                                              placeholder="0"
+                                              onChange={e => {
+                                                const v = Math.max(0, Math.floor(Number(e.target.value) || 0))
+                                                setSheetQtys(prev => {
+                                                  const next = { ...prev }
+                                                  if (v <= 0) delete next[p.sku]
+                                                  else next[p.sku] = v
+                                                  return next
+                                                })
+                                              }}
+                                              className={`w-20 text-center rounded-lg px-2 py-1 text-xs font-semibold border focus:outline-none focus:border-accent-gold ${
+                                                qtyVal > 0
+                                                  ? 'bg-background border-accent-gold text-accent-gold'
+                                                  : 'bg-foreground/5 border-foreground/15 text-foreground'
+                                              }`}
+                                            />
+                                          </td>
+                                        </tr>
+                                      )
+                                    })}
+                                  </tbody>
+                                </table>
+                              </div>
+                            )
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Liste Alt Özet & Aksiyon Çubuğu */}
+                      <div className="border-t border-foreground/10 pt-5 mt-2 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div className="space-y-1">
+                          <div className="text-xs text-foreground/60">
+                            {t("Seçili Çeşit", "Selected SKUs", "الأصناف المحددة")}: <strong className="text-foreground">{sheetSelectedItems.length}</strong>
+                            <span className="mx-2 text-foreground/30">·</span>
+                            {t("Toplam Ürün", "Total Items", "إجمالي القطع")}: <strong className="text-foreground">{sheetTotalQty} {t("adet", "pcs", "قطعة")}</strong>
+                            <span className="mx-2 text-foreground/30">·</span>
+                            {sheetFreeShip ? (
+                              <span className="text-emerald-500 font-semibold">{t("Ücretsiz Kargo Kazandınız", "Free Shipping Unlocked", "شحن مجاني")}</span>
+                            ) : (
+                              <span className="text-foreground/60">
+                                {t(`Ücretsiz kargo için ${minQty}+ adet veya ${minAmt.toLocaleString('tr-TR')} TL+`, `Free shipping at ${minQty}+ pcs or ${minAmt.toLocaleString('tr-TR')} TL+`, `شحن مجاني عند ${minQty}+ قطعة`)}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-2xl font-light text-foreground">
+                            {t("Toplam Tutar", "Total Amount", "المبلغ الإجمالي")}:{' '}
+                            <strong className="text-accent-gold font-semibold">{sheetGrandTotal.toLocaleString('tr-TR')} TL</strong>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <input
+                            type="text"
+                            value={bulkListName}
+                            onChange={e => setBulkListName(e.target.value)}
+                            placeholder={t("Liste adı (opsiyonel)...", "List name (optional)...", "اسم القائمة (اختياري)...")}
+                            className="bg-foreground/5 border border-foreground/15 rounded-full px-4 py-3 text-xs text-foreground focus:outline-none focus:border-accent-gold"
+                          />
+                          <button
+                            type="button"
+                            disabled={sheetSelectedItems.length === 0 || savingBulkList}
+                            onClick={async () => {
+                              setBulkSaveMsg(null)
+                              setSavingBulkList(true)
+                              try {
+                                const now = new Date()
+                                const defaultTitle = `Föy Sipariş Listem (${now.toLocaleDateString('tr-TR')})`
+                                const newEntry = {
+                                  id: 'sbl_' + Date.now(),
+                                  name: bulkListName.trim() || defaultTitle,
+                                  savedAt: now.toISOString(),
+                                  rows: sheetSelectedItems.map((x: any) => ({
+                                    collection: detectCollectionForSku(x.prod.sku),
+                                    sku: x.prod.sku,
+                                    qty: x.qty,
+                                  })),
+                                  totalQty: sheetTotalQty,
+                                  totalAmount: sheetGrandTotal,
+                                }
+                                const nextLists = [newEntry, ...savedBulkLists]
+                                const token = localStorage.getItem('pn_session')
+                                const res = await fetch('/api/dealer/saved-lists', {
+                                  method: 'PUT',
+                                  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                                  body: JSON.stringify({ lists: nextLists }),
+                                })
+                                if (!res.ok) throw new Error()
+                                setSavedBulkLists(nextLists)
+                                setBulkListName('')
+                                setBulkSaveMsg(t('Liste kaydedildi.', 'List saved.', 'تم حفظ القائمة.'))
+                              } catch {
+                                setBulkSaveMsg(t('Liste kaydedilemedi.', 'Could not save list.', 'تعذر حفظ القائمة.'))
+                              } finally {
+                                setSavingBulkList(false)
+                              }
+                            }}
+                            className="px-5 py-3.5 rounded-full border border-accent-gold/50 text-accent-gold text-xs font-semibold uppercase tracking-wider hover:bg-accent-gold/10 transition-colors disabled:opacity-40"
+                          >
+                            {savingBulkList ? '...' : t("Listeyi Kaydet", "Save List", "حفظ القائمة")}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={sheetSelectedItems.length === 0}
+                            onClick={() => {
+                              for (const x of sheetSelectedItems) {
+                                addToCart({
+                                  sku: x.prod.sku,
+                                  name: x.prod.seoName || x.prod.sku,
+                                  price: x.prod.retailPrice || x.unitPrice,
+                                  quantity: x.qty,
+                                })
+                              }
+                              window.location.href = '/sepet'
+                            }}
+                            className="px-7 py-3.5 rounded-full bg-accent-gold text-background text-xs font-semibold uppercase tracking-wider hover:opacity-90 transition-opacity disabled:opacity-40 inline-flex items-center justify-center gap-2"
+                          >
+                            <ShoppingCart size={16} /> {t("Sepete Ekle & Ödemeye Geç", "Add All to Cart & Checkout", "أضف للسلة وتابع الدفع")}
+                          </button>
+                        </div>
+                      </div>
+
+                      {bulkSaveMsg && (
+                        <div className="text-xs text-emerald-500 font-medium">{bulkSaveMsg}</div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="bg-background border border-foreground/10 rounded-3xl p-6 space-y-4">
                     <div className="hidden md:grid grid-cols-12 gap-3 text-[11px] font-bold uppercase tracking-wider text-foreground/50 px-2">
                       <div className="col-span-3">{t("Koleksiyon", "Collection", "المجموعة")}</div>
                       <div className="col-span-4">{t("Kod (SKU)", "Product Code (SKU)", "الرمز")}</div>
@@ -2121,6 +2419,7 @@ export default function ProfilePage() {
                       <div className="text-xs text-emerald-500 font-medium">{bulkSaveMsg}</div>
                     )}
                   </div>
+                  )}
 
                   {/* Kayıtlı Sipariş Listelerim */}
                   {savedBulkLists.length > 0 && (
@@ -2154,6 +2453,11 @@ export default function ProfilePage() {
                                       qty: Number(r.qty) || 1,
                                     }))
                                   )
+                                  const nextMap: Record<string, number> = {}
+                                  for (const r of sl.rows) {
+                                    if (r.sku) nextMap[r.sku] = (nextMap[r.sku] || 0) + (Number(r.qty) || 1)
+                                  }
+                                  setSheetQtys(nextMap)
                                 }}
                                 className="px-3.5 py-1.5 rounded-xl bg-accent-gold/15 border border-accent-gold/30 text-accent-gold text-xs font-semibold hover:bg-accent-gold/25"
                               >
