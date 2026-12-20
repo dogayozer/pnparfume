@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { adminConfirm } from './ConfirmDialog'
 
 type Props = {
   adminFetch: (url: string, options?: RequestInit) => Promise<Response>
@@ -61,7 +62,7 @@ export default function ApiKeyPanel({ adminFetch, showMsg }: Props) {
   }
 
   const revoke = async (row: Row) => {
-    if (!confirm(`"${row.name}" anahtarı iptal edilsin mi? Bu işlem geri alınamaz.`)) return
+    if (!(await adminConfirm(`"${row.name}" anahtarı iptal edilsin mi? Bu işlem geri alınamaz.`, { title: 'API Anahtarını İptal Et', confirmLabel: 'Evet, İptal Et' }))) return
     const res = await adminFetch(`/api/admin/api-keys?id=${encodeURIComponent(row.id)}`, { method: 'DELETE' })
     if (!res.ok) return showMsg('error', 'İptal edilemedi')
     showMsg('success', 'Anahtar iptal edildi')

@@ -24,6 +24,7 @@ import BrandAdvisorTab from './BrandAdvisorTab'
 import CostCalculatorTab from './CostCalculatorTab'
 import AdminUsersTab from './AdminUsersTab'
 import ProfitSimulatorTab from './ProfitSimulatorTab'
+import { AdminConfirmHost, adminConfirm } from './ConfirmDialog'
 
 type ScenarioRule = { id: string; rule_key: string; rule_value: number; description: string; is_active: boolean }
 type AiConfig = { id: string; system_prompt: string; active_campaign: string | null; can_give_discount: boolean; discount_limit: number }
@@ -857,7 +858,7 @@ export default function AdminDashboard() {
   }
 
   const handleDeleteReview = async (reviewId: string) => {
-    if (!confirm('Bu yorumu kalıcı olarak silmek istediğinize emin misiniz?')) return
+    if (!(await adminConfirm('Bu yorumu kalıcı olarak silmek istediğinize emin misiniz?', { title: 'Yorumu Sil', confirmLabel: 'Evet, Sil' }))) return
     try {
       const res = await adminFetch(`/api/admin/reviews?id=${reviewId}`, { method: 'DELETE' })
       if (res.ok) {
@@ -915,7 +916,7 @@ export default function AdminDashboard() {
   }
 
   const cancelHepsijet = async (order: Order) => {
-    if (!window.confirm(`#${order.orderNumber} siparişinin HepsiJET gönderisi iptal edilsin mi?`)) return
+    if (!(await adminConfirm(`#${order.orderNumber} siparişinin HepsiJET gönderisi iptal edilsin mi?`, { title: 'Kargo Gönderisini İptal Et', confirmLabel: 'Evet, İptal Et' }))) return
     try {
       const res = await adminFetch('/api/admin/orders/hepsijet/cancel', {
         method: 'POST',
@@ -1128,9 +1129,9 @@ export default function AdminDashboard() {
 
   const handleToggleDealer = async (c: Customer) => {
     const next = !c.is_dealer
-    if (!confirm(next
+    if (!(await adminConfirm(next
       ? `${c.name || c.email} hesabına Dijital Bayilik (%40 iskonto) statüsü verilsin mi?`
-      : `${c.name || c.email} hesabının bayi statüsü kaldırılsın mı?`)) return
+      : `${c.name || c.email} hesabının bayi statüsü kaldırılsın mı?`, { title: next ? 'Bayilik Statüsü Ver' : 'Bayilik Statüsünü Kaldır', tone: next ? 'default' : 'danger', confirmLabel: next ? 'Evet, Ver' : 'Evet, Kaldır' }))) return
     setSavingId(`dealer_${c.id}`)
     try {
       const nextTier = next ? (c.dealer_tier || 'tier3_sales_point') : c.dealer_tier
@@ -1254,7 +1255,7 @@ export default function AdminDashboard() {
   const handleDeleteOrder = async (o: Order) => {
     const paid = o.status === 'paid' || o.status === 'shipped' || o.status === 'delivered'
     const warn = paid ? ' DİKKAT: Bu sipariş ödenmiş/işlem görmüş, silinirse muhasebe kaydı kalmaz.' : ''
-    if (!confirm(`${o.orderNumber} numaralı (${o.totalAmount} TL) siparişi KALICI olarak silmek istediğinize emin misiniz? Geri alınamaz.${warn}`)) return
+    if (!(await adminConfirm(`${o.orderNumber} numaralı (${o.totalAmount} TL) siparişi KALICI olarak silmek istediğinize emin misiniz? Geri alınamaz.${warn}`, { title: 'Siparişi Kalıcı Sil', confirmLabel: 'Evet, Sil' }))) return
     setSavingId(`del_order_${o.id}`)
     try {
       const res = await adminFetch(`/api/admin/orders?id=${encodeURIComponent(o.id)}`, { method: 'DELETE' })
@@ -1273,7 +1274,7 @@ export default function AdminDashboard() {
   }
 
   const handleDeleteProduct = async (sku: string) => {
-    if (!confirm(`PN ${sku} ürününü silmek istediğinize emin misiniz?`)) return
+    if (!(await adminConfirm(`PN ${sku} ürününü silmek istediğinize emin misiniz?`, { title: 'Ürünü Sil', confirmLabel: 'Evet, Sil' }))) return
     setSavingId(`del_${sku}`)
 
     try {
@@ -1383,7 +1384,7 @@ export default function AdminDashboard() {
   }
 
   const handleDeleteCoupon = async (coupon: any) => {
-    if (!confirm(`"${coupon.code}" kuponunu kalıcı olarak silmek istediğinize emin misiniz?`)) return
+    if (!(await adminConfirm(`"${coupon.code}" kuponunu kalıcı olarak silmek istediğinize emin misiniz?`, { title: 'Kuponu Sil', confirmLabel: 'Evet, Sil' }))) return
     try {
       const res = await adminFetch(`/api/admin/coupons?id=${coupon.id}`, { method: 'DELETE' })
       const data = await res.json()
@@ -1785,198 +1786,209 @@ export default function AdminDashboard() {
             </button>
           </div>
 
-          {/* onClick burada: icindeki 12 sekme butonundan herhangi birine
-              tiklaninca (event bubbling ile) mobil cekmece otomatik kapanir —
-              her butona tek tek dokunmaya gerek kalmadan. */}
-          <nav className="space-y-1" onClick={() => setShowMobileSidebar(false)}>
-            {canSeeTab('orders') && (
-            <button 
-              onClick={() => setActiveTab('orders')} 
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'orders' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <div className="flex items-center gap-3">
-                <Package size={18} /> Sipariş Yönetimi
+          {/* onClick burada: icindeki herhangi bir sekme butonuna
+              tiklaninca (event bubbling ile) mobil cekmece otomatik kapanir. */}
+          <nav className="space-y-4" onClick={() => setShowMobileSidebar(false)}>
+            {(canSeeTab('orders') || canSeeTab('trendyol') || canSeeTab('reports')) && (
+              <div className="space-y-1">
+                <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">Sipariş &amp; Satış</div>
+                {canSeeTab('orders') && (
+                  <button
+                    onClick={() => setActiveTab('orders')}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium text-sm transition-colors ${activeTab === 'orders' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Package size={17} /> Sipariş Yönetimi
+                    </div>
+                    {orderCounts.paid > 0 && (
+                      <span className="bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{orderCounts.paid}</span>
+                    )}
+                  </button>
+                )}
+                {canSeeTab('trendyol') && (
+                  <button
+                    onClick={() => setActiveTab('trendyol')}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium text-sm transition-colors ${activeTab === 'trendyol' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <ShoppingBag size={17} /> Pazaryeri
+                    </div>
+                    {orderCounts.trendyol > 0 && (
+                      <span className="bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{orderCounts.trendyol}</span>
+                    )}
+                  </button>
+                )}
+                {canSeeTab('reports') && (
+                  <button
+                    onClick={() => setActiveTab('reports')}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-sm transition-colors ${activeTab === 'reports' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    <TrendingUp size={17} /> Raporlar
+                  </button>
+                )}
               </div>
-              {orderCounts.paid > 0 && (
-                <span className="bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{orderCounts.paid}</span>
-              )}
-            </button>
             )}
 
-            {canSeeTab('customers') && (
-            <button 
-              onClick={() => setActiveTab('customers')} 
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'customers' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <div className="flex items-center gap-3">
-                <Users size={18} /> Müşteriler & Elçiler
+            {(canSeeTab('customers') || canSeeTab('dealer') || canSeeTab('notifications') || canSeeTab('reviews')) && (
+              <div className="space-y-1">
+                <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">Müşteri &amp; B2B</div>
+                {canSeeTab('customers') && (
+                  <button
+                    onClick={() => setActiveTab('customers')}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium text-sm transition-colors ${activeTab === 'customers' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Users size={17} /> Müşteriler &amp; Elçiler
+                    </div>
+                    {customerCounts.influencer > 0 && (
+                      <span className="bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{customerCounts.influencer} Elçi</span>
+                    )}
+                  </button>
+                )}
+                {canSeeTab('dealer') && (
+                  <button
+                    onClick={() => setActiveTab('dealer')}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium text-sm transition-all ${activeTab === 'dealer' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-700 hover:bg-indigo-50/70 hover:text-indigo-700'}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Tag size={17} /> Bayi Yönetimi
+                    </div>
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${activeTab === 'dealer' ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-700'}`}>B2B</span>
+                  </button>
+                )}
+                {canSeeTab('notifications') && (
+                  <button
+                    onClick={() => setActiveTab('notifications')}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium text-sm transition-colors ${activeTab === 'notifications' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Bell size={17} /> Bildirim &amp; SMS
+                    </div>
+                    <span className="bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Otomatik</span>
+                  </button>
+                )}
+                {canSeeTab('reviews') && (
+                  <button
+                    onClick={() => { setActiveTab('reviews'); fetchData('/api/admin/reviews', setReviews) }}
+                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium text-sm transition-colors ${activeTab === 'reviews' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <MessageSquare size={17} /> Yorumlar &amp; UGC
+                    </div>
+                    {reviews.filter(r => !r.isApproved).length > 0 && (
+                      <span className="bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                        {reviews.filter(r => !r.isApproved).length} Yeni
+                      </span>
+                    )}
+                  </button>
+                )}
               </div>
-              {customerCounts.influencer > 0 && (
-                <span className="bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{customerCounts.influencer} Elçi</span>
-              )}
-            </button>
             )}
 
-            {canSeeTab('dealer') && (
-            <button 
-              onClick={() => setActiveTab('dealer')} 
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium text-sm transition-all ${activeTab === 'dealer' ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-700 hover:bg-indigo-50/70 hover:text-indigo-700'}`}
-            >
-              <div className="flex items-center gap-3">
-                <Tag size={18} /> Bayi Yönetimi
+            {(canSeeTab('cost-calc') || canSeeTab('growth-sim') || canSeeTab('scenarios') || canSeeTab('coupons') || canSeeTab('bank-accounts')) && (
+              <div className="space-y-1">
+                <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">Finans &amp; Maliyet</div>
+                {canSeeTab('cost-calc') && (
+                  <button
+                    onClick={() => setActiveTab('cost-calc')}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-sm transition-colors ${activeTab === 'cost-calc' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    <Percent size={17} /> Maliyet &amp; Fason
+                  </button>
+                )}
+                {canSeeTab('growth-sim') && (
+                  <button
+                    onClick={() => setActiveTab('growth-sim')}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-sm transition-colors ${activeTab === 'growth-sim' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    <Calculator size={17} /> Kârlılık Simülatörü
+                  </button>
+                )}
+                {canSeeTab('scenarios') && (
+                  <button
+                    onClick={() => setActiveTab('scenarios')}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-sm transition-colors ${activeTab === 'scenarios' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    <Settings size={17} /> Senaryo Kuralları
+                  </button>
+                )}
+                {canSeeTab('coupons') && (
+                  <button
+                    onClick={() => setActiveTab('coupons')}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-sm transition-colors ${activeTab === 'coupons' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    <Tag size={17} /> Kuponlar
+                  </button>
+                )}
+                {canSeeTab('bank-accounts') && (
+                  <button
+                    onClick={() => setActiveTab('bank-accounts')}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-sm transition-colors ${activeTab === 'bank-accounts' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    <Landmark size={17} /> Banka Hesapları
+                  </button>
+                )}
               </div>
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${activeTab === 'dealer' ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-700'}`}>B2B</span>
-            </button>
             )}
 
-            {canSeeTab('notifications') && (
-            <button 
-              onClick={() => setActiveTab('notifications')} 
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'notifications' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <div className="flex items-center gap-3">
-                <Bell size={18} /> Bildirim & SMS
+            {(canSeeTab('products') || canSeeTab('ai') || canSeeTab('brand-advisor')) && (
+              <div className="space-y-1">
+                <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">Katalog &amp; Yapay Zeka</div>
+                {canSeeTab('products') && (
+                  <button
+                    onClick={() => setActiveTab('products')}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-sm transition-colors ${activeTab === 'products' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    <UploadCloud size={17} /> Toplu Fiyat &amp; Ürün
+                  </button>
+                )}
+                {canSeeTab('ai') && (
+                  <button
+                    onClick={() => setActiveTab('ai')}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-sm transition-colors ${activeTab === 'ai' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    <Sparkles size={17} /> Yapay Zeka (AI)
+                  </button>
+                )}
+                {canSeeTab('brand-advisor') && (
+                  <button
+                    onClick={() => setActiveTab('brand-advisor')}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-sm transition-colors ${activeTab === 'brand-advisor' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    <ShieldCheck size={17} /> Marka Danışmanı
+                  </button>
+                )}
               </div>
-              <span className="bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Otomatik</span>
-            </button>
             )}
 
-            {canSeeTab('scenarios') && (
-            <button
-              onClick={() => setActiveTab('scenarios')}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'scenarios' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <Settings size={18} /> Senaryo Kuralları
-            </button>
-            )}
-
-            {canSeeTab('growth-sim') && (
-            <button
-              onClick={() => setActiveTab('growth-sim')}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'growth-sim' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <Calculator size={18} /> Kârlılık Simülatörü
-            </button>
-            )}
-
-            {canSeeTab('cost-calc') && (
-            <button
-              onClick={() => setActiveTab('cost-calc')}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'cost-calc' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <Percent size={18} /> Maliyet Hesaplama
-            </button>
-            )}
-
-            {canSeeTab('coupons') && (
-            <button
-              onClick={() => setActiveTab('coupons')}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'coupons' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <Tag size={18} /> Kuponlar
-            </button>
-            )}
-
-            {canSeeTab('trendyol') && (
-            <button
-              onClick={() => setActiveTab('trendyol')}
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'trendyol' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <div className="flex items-center gap-3">
-                <ShoppingBag size={18} /> Pazaryeri
+            {(canSeeTab('integrations') || canSeeTab('api') || canSeeTab('users')) && (
+              <div className="space-y-1">
+                <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">Sistem &amp; Bağlantılar</div>
+                {canSeeTab('integrations') && (
+                  <button
+                    onClick={() => setActiveTab('integrations')}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-sm transition-colors ${activeTab === 'integrations' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    <Server size={17} /> Entegrasyonlar
+                  </button>
+                )}
+                {canSeeTab('api') && (
+                  <button
+                    onClick={() => setActiveTab('api')}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-sm transition-colors ${activeTab === 'api' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    <Server size={17} /> Pazaryeri &amp; Bayi API
+                  </button>
+                )}
+                {canSeeTab('users') && (
+                  <button
+                    onClick={() => setActiveTab('users')}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl font-medium text-sm transition-colors ${activeTab === 'users' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
+                  >
+                    <Lock size={17} /> Kullanıcılar &amp; Yetkiler
+                  </button>
+                )}
               </div>
-              {orderCounts.trendyol > 0 && (
-                <span className="bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{orderCounts.trendyol}</span>
-              )}
-            </button>
-            )}
-
-            {canSeeTab('bank-accounts') && (
-            <button
-              onClick={() => setActiveTab('bank-accounts')}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'bank-accounts' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <Landmark size={18} /> Banka Hesapları
-            </button>
-            )}
-
-            {canSeeTab('integrations') && (
-            <button
-              onClick={() => setActiveTab('integrations')}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'integrations' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <Server size={18} /> Entegrasyonlar
-            </button>
-            )}
-
-            {canSeeTab('products') && (
-            <button
-              onClick={() => setActiveTab('products')}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'products' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <UploadCloud size={18} /> Toplu Fiyat & Ürün
-            </button>
-            )}
-
-            {canSeeTab('ai') && (
-            <button 
-              onClick={() => setActiveTab('ai')} 
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'ai' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <Sparkles size={18} /> Yapay Zeka (AI)
-            </button>
-            )}
-
-            {canSeeTab('reports') && (
-            <button 
-              onClick={() => setActiveTab('reports')} 
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'reports' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <TrendingUp size={18} /> Raporlar
-            </button>
-            )}
-
-            {canSeeTab('reviews') && (
-            <button 
-              onClick={() => { setActiveTab('reviews'); fetchData('/api/admin/reviews', setReviews) }} 
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'reviews' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <div className="flex items-center gap-3">
-                <MessageSquare size={18} /> Yorumlar & UGC
-              </div>
-              {reviews.filter(r => !r.isApproved).length > 0 && (
-                <span className="bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
-                  {reviews.filter(r => !r.isApproved).length} Yeni
-                </span>
-              )}
-            </button>
-            )}
-
-            {canSeeTab('api') && (
-            <button 
-              onClick={() => setActiveTab('api')} 
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'api' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <Server size={18} /> Pazaryeri & Bayi API
-            </button>
-            )}
-
-            {canSeeTab('brand-advisor') && (
-            <button 
-              onClick={() => setActiveTab('brand-advisor')} 
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'brand-advisor' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <ShieldCheck size={18} /> Marka Danışmanı
-            </button>
-            )}
-
-            {canSeeTab('users') && (
-            <button 
-              onClick={() => setActiveTab('users')} 
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-sm transition-colors ${activeTab === 'users' ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50'}`}
-            >
-              <Lock size={18} /> Kullanıcılar & Yetkiler
-            </button>
             )}
           </nav>
         </div>
@@ -2378,7 +2390,7 @@ export default function AdminDashboard() {
                                     <div className="flex items-center justify-end gap-1.5">
                                       {o.status === 'awaiting_transfer' && (
                                         <button
-                                          onClick={() => { if (confirm(`${o.orderNumber} siparişi için havale/EFT ödemesini hesabınızda gördünüz mü? Onaylarsanız sipariş "Hazırlanıyor" olur ve müşteriye SMS gider.`)) handleUpdateOrderStatus(o.id, 'paid') }}
+                                          onClick={async () => { if (await adminConfirm(`${o.orderNumber} siparişi için havale/EFT ödemesini hesabınızda gördünüz mü? Onaylarsanız sipariş "Hazırlanıyor" olur ve müşteriye SMS gider.`, { title: 'Havale/EFT Ödemesini Onayla', tone: 'default', confirmLabel: 'Ödeme Alındı' })) handleUpdateOrderStatus(o.id, 'paid') }}
                                           disabled={savingId === `order_${o.id}`}
                                           className="px-2.5 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-xs font-medium transition-colors shadow-sm"
                                           title="Havale geldi, ödemeyi onayla"
@@ -4236,7 +4248,7 @@ export default function AdminDashboard() {
                 />
                 {selectedOrder.status === 'awaiting_transfer' && (
                   <button
-                    onClick={() => { if (confirm(`${selectedOrder.orderNumber} siparişi için havale/EFT ödemesini hesabınızda gördünüz mü? Onaylarsanız sipariş "Hazırlanıyor" olur ve müşteriye SMS gider.`)) handleUpdateOrderStatus(selectedOrder.id, 'paid') }}
+                    onClick={async () => { if (await adminConfirm(`${selectedOrder.orderNumber} siparişi için havale/EFT ödemesini hesabınızda gördünüz mü? Onaylarsanız sipariş "Hazırlanıyor" olur ve müşteriye SMS gider.`, { title: 'Havale/EFT Ödemesini Onayla', tone: 'default', confirmLabel: 'Ödeme Alındı' })) handleUpdateOrderStatus(selectedOrder.id, 'paid') }}
                     className="mt-2 px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-xs font-semibold"
                   >
                     Ödeme Alındı
@@ -4446,8 +4458,8 @@ export default function AdminDashboard() {
 
                 {selectedOrder.status !== 'cancelled' && (
                   <button 
-                    onClick={() => {
-                      if (confirm('Siparişi iptal etmek istediğinize emin misiniz?')) {
+                    onClick={async () => {
+                      if (await adminConfirm('Siparişi iptal etmek istediğinize emin misiniz?', { title: 'Siparişi İptal Et', confirmLabel: 'Evet, İptal Et' })) {
                         handleUpdateOrderStatus(selectedOrder.id, 'cancelled')
                       }
                     }}
@@ -5182,6 +5194,7 @@ export default function AdminDashboard() {
           </div>
         </div>
       )}
+      <AdminConfirmHost />
     </div>
   )
 }

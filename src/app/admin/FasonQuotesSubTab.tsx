@@ -5,7 +5,9 @@ import {
   Plus, Save, Copy, Printer, Trash2, Search, X, FileText, User, Calendar, CheckCircle2
 } from 'lucide-react'
 import type { CostCollection, FasonQuote, FasonQuoteItem } from '@/lib/costCalculator'
+import { adminConfirm } from './ConfirmDialog'
 import FormattedNumInput from './FormattedNumInput'
+import { B2B_BOTTLES, getB2BBottleImageUrl, type B2BBottleItem } from '@/data/b2bBottles'
 
 type AdminFetch = (url: string, options?: RequestInit) => Promise<Response>
 type ShowMsg = (type: 'success' | 'error', text: string) => void
@@ -305,7 +307,7 @@ export default function FasonQuotesSubTab({
   }
 
   const deleteQuote = async (id: string) => {
-    if (!confirm('Bu fason teklif kaydını silmek istediğinize emin misiniz?')) return
+    if (!(await adminConfirm('Bu fason teklif kaydını silmek istediğinize emin misiniz?', { title: 'Teklifi Sil', confirmLabel: 'Evet, Sil' }))) return
     try {
       const res = await adminFetch(`/api/admin/fason-quotes?id=${encodeURIComponent(id)}`, { method: 'DELETE' })
       const json = await res.json()
@@ -508,6 +510,58 @@ export default function FasonQuotesSubTab({
                 <div className="sm:col-span-2">
                   <label className="block font-semibold text-gray-600 mb-1">Teklif Notu / Teslimat Şartları</label>
                   <textarea rows={2} value={draft.customerNote || ''} onChange={(e) => setDraft({ ...draft, customerNote: e.target.value })} placeholder="Teslim süresi, ödeme şartı, şişe/kutu açıklaması..." className="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl" />
+                </div>
+                <div className="sm:col-span-2 pt-1 border-t border-gray-200/70">
+                  <label className="block font-semibold text-indigo-700 mb-1">B2B Şişe / Set Kataloğundan Ekle ({B2B_BOTTLES.length} Model)</label>
+                  <select
+                    value=""
+                    onChange={(e) => {
+                      const picked: B2BBottleItem | undefined = B2B_BOTTLES.find((b) => b.code === e.target.value)
+                      if (!picked) return
+                      const specParts = [
+                        picked.code,
+                        `${picked.name} (${picked.volumeMl} ml${picked.isSet ? ' Set' : ''})`,
+                        picked.finish,
+                        picked.neck,
+                        picked.weightG ? `${picked.weightG}g` : null,
+                      ].filter(Boolean).join(' · ')
+                      const prevNote = (draft.customerNote || '').trim()
+                      const nextNote = prevNote.includes(picked.code)
+                        ? prevNote
+                        : prevNote
+                          ? `${prevNote}\nSeçilen Şişe: ${specParts}`
+                          : `Seçilen Şişe: ${specParts}`
+                      setDraft({
+                        ...draft,
+                        ml: picked.volumeMl,
+                        customerNote: nextNote,
+                      })
+                      showMsg('success', `${picked.name} (${picked.volumeMl} ml) teklife eklendi.`)
+                    }}
+                    className="w-full px-3 py-2 bg-indigo-50 border border-indigo-200 rounded-xl text-xs font-semibold text-indigo-900"
+                  >
+                    <option value="">Katalogdan şişe / set seçip hacim &amp; nota aktar...</option>
+                    {B2B_BOTTLES.map((b) => (
+                      <option key={b.code} value={b.code}>
+                        {b.name} — {b.volumeMl} ml{b.isSet ? ' Set' : ''} ({b.finish} · {b.neck}) [{b.code}]
+                      </option>
+                    ))}
+                  </select>
+                  {(() => {
+                    const matched = B2B_BOTTLES.filter((b) => (draft.customerNote || '').includes(b.code))
+                    if (matched.length === 0) return null
+                    return (
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {matched.map((m) => (
+                          <div key={m.code} className="inline-flex items-center gap-2 px-2 py-1 rounded-lg bg-white border border-indigo-100 text-[11px] text-gray-700">
+                            <img src={getB2BBottleImageUrl(m.filename)} alt={m.name} className="w-7 h-7 object-contain rounded bg-white" />
+                            <span className="font-semibold">{m.name}</span>
+                            <span className="text-gray-400">{m.volumeMl}ml</span>
+                          </div>
+                        ))}
+                      </div>
+                    )
+                  })()}
                 </div>
               </div>
             </div>

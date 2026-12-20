@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   Plus, Trash2, Save, Copy, Calculator, RefreshCw,
-  LayoutDashboard, Building2, FlaskConical, TrendingUp, Info, FileText
+  LayoutDashboard, Building2, FlaskConical, TrendingUp, Info, FileText, Package
 } from 'lucide-react'
 import type {
   CostCollection,
@@ -13,11 +13,13 @@ import type {
   MarketingChannel,
 } from '@/lib/costCalculator'
 import FasonQuotesSubTab from './FasonQuotesSubTab'
+import B2BBottlesSubTab from './B2BBottlesSubTab'
+import { adminConfirm } from './ConfirmDialog'
 import FormattedNumInput from './FormattedNumInput'
 
 type AdminFetch = (url: string, options?: RequestInit) => Promise<Response>
 type ShowMsg = (type: 'success' | 'error', text: string) => void
-type SubTab = 'kokpit' | 'giderler' | 'maliyet' | 'pazarlama' | 'fason'
+type SubTab = 'kokpit' | 'giderler' | 'maliyet' | 'pazarlama' | 'fason' | 'b2b-sise'
 
 const fmtTL = (n: number) => '₺' + n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const fmtUSD = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -394,9 +396,9 @@ export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch:
     setShowNewColInput(false)
   }
 
-  const deleteActiveCollection = () => {
+  const deleteActiveCollection = async () => {
     if (!active || collections.length <= 1) return
-    if (!confirm(`"${active.name}" koleksiyonunu silmek istediğinize emin misiniz?`)) return
+    if (!(await adminConfirm(`"${active.name}" koleksiyonunu silmek istediğinize emin misiniz?`, { title: 'Koleksiyonu Sil', confirmLabel: 'Evet, Sil' }))) return
     const next = collections.filter((c) => c.id !== active.id)
     setCollections(next)
     setActiveId(next[0]?.id || '')
@@ -520,6 +522,7 @@ export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch:
               { key: 'maliyet' as const, label: 'Ürün Maliyetleri', icon: FlaskConical },
               { key: 'pazarlama' as const, label: 'Pazarlama & Fiyatlar', icon: TrendingUp },
               { key: 'fason' as const, label: 'Fason Üretim Teklifleri', icon: FileText },
+              { key: 'b2b-sise' as const, label: 'B2B Şişe Kataloğu', icon: Package },
             ].map((t) => {
               const Icon = t.icon
               return (
@@ -1315,6 +1318,14 @@ export default function CostCalculatorTab({ adminFetch, showMsg }: { adminFetch:
           collections={collections}
           effectiveKur={effectiveKur}
           defaultLaborPerUnitTL={calc.laborPerUnitTL}
+        />
+      )}
+
+      {/* ===================== ALT SAYFA 6: B2B ŞİŞE KATALOĞU ===================== */}
+      {subTab === 'b2b-sise' && (
+        <B2BBottlesSubTab
+          showMsg={showMsg}
+          onGoToFason={() => setSubTab('fason')}
         />
       )}
     </div>

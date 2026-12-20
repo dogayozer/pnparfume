@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Landmark, Plus, Save, Trash2, Edit3, X, Info } from 'lucide-react'
+import { adminConfirm } from './ConfirmDialog'
 
 type AdminFetch = (url: string, options?: RequestInit) => Promise<Response>
 
@@ -104,7 +105,7 @@ export default function BankAccountsTab({ adminFetch, showMsg }: Props) {
   }
 
   const remove = async (a: BankAccount) => {
-    if (!confirm(`${a.bankName} (${a.currency}) hesabını silmek istediğinize emin misiniz? Geçmiş siparişler etkilenmez.`)) return
+    if (!(await adminConfirm(`${a.bankName} (${a.currency}) hesabını silmek istediğinize emin misiniz? Geçmiş siparişler etkilenmez.`, { title: 'Banka Hesabını Sil', confirmLabel: 'Evet, Sil' }))) return
     const res = await adminFetch(`/api/admin/bank-accounts?id=${encodeURIComponent(a.id)}`, { method: 'DELETE' })
     if (res.ok) {
       showMsg('success', 'Banka hesabı silindi.')

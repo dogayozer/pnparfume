@@ -209,7 +209,7 @@ const DEFAULT_SERIES_TABLE: SeriesInfo[] = [
   },
   {
     name: 'PN',
-    positioning: 'Ana İmza / 1. Sınıf Esans',
+    positioning: 'Üst Segment / İmza Esans',
     essencePct: '%25',
     volumeMl: '50 ml',
     priceRange: '790 - 890 TL',

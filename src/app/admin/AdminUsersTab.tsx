@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { UserPlus, Shield, Trash2, Save, CheckSquare, Square, Key, X } from 'lucide-react'
 import { ADMIN_TABS } from '@/lib/adminTabs'
+import { adminConfirm } from './ConfirmDialog'
 
 type AdminFetch = (url: string, options?: RequestInit) => Promise<Response>
 type ShowMsg = (type: 'success' | 'error', text: string) => void
@@ -136,7 +137,7 @@ export default function AdminUsersTab({
   }
 
   const handleDelete = async (u: AdminAccount) => {
-    if (!confirm(`"${u.username}" kullanıcısını silmek istediğinize emin misiniz?`)) return
+    if (!(await adminConfirm(`"${u.username}" kullanıcısını silmek istediğinize emin misiniz?`, { title: 'Kullanıcıyı Sil', confirmLabel: 'Evet, Sil' }))) return
     try {
       const res = await adminFetch(`/api/admin/users?id=${encodeURIComponent(u.id)}`, { method: 'DELETE' })
       const json = await res.json()
