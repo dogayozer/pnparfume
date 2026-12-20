@@ -75,7 +75,15 @@ const STRINGS = {
   },
 }
 
-export default function B2BLeadForm({ defaultInterest, lang = 'en' }: { defaultInterest: 'Distributor' | 'Private Label'; lang?: 'en' | 'tr' | 'ar' }) {
+export default function B2BLeadForm({
+  defaultInterest,
+  lang = 'en',
+  selectedBottles = [],
+}: {
+  defaultInterest: 'Distributor' | 'Private Label'
+  lang?: 'en' | 'tr' | 'ar'
+  selectedBottles?: string[]
+}) {
   const t = STRINGS[lang]
   // RTL'de "geri" mantıksal olarak sağa, "devam" sola gider — ok ikonları buna göre ters çevrilir.
   const BackIcon = lang === 'ar' ? ArrowRight : ArrowLeft
@@ -110,10 +118,18 @@ export default function B2BLeadForm({ defaultInterest, lang = 'en' }: { defaultI
     setStatus(null)
 
     try {
+      const bottleNote =
+        selectedBottles.length > 0
+          ? `${lang === 'tr' ? 'Seçilen Şişe/Set Modelleri' : lang === 'ar' ? 'نماذج الزجاجات المختارة' : 'Selected Bottle/Set Models'}: ${selectedBottles.join(', ')}\n\n`
+          : ''
+      const payload = {
+        ...formData,
+        message: `${bottleNote}${formData.message}`.trim(),
+      }
       const res = await fetch('/api/contact/wholesale', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(payload)
       })
       const data = await res.json()
 
@@ -139,6 +155,19 @@ export default function B2BLeadForm({ defaultInterest, lang = 'en' }: { defaultI
         <h3 className="text-2xl font-light">{t.heading}</h3>
         {step <= 4 && <span className="text-xs text-foreground/40">{t.step} {step} {t.of} 4</span>}
       </div>
+
+      {selectedBottles.length > 0 && step < 5 && (
+        <div className="mb-6 p-4 rounded-xl bg-accent-gold/10 border border-accent-gold/30 text-sm">
+          <div className="text-xs font-medium uppercase tracking-widest text-accent-gold mb-1.5">
+            {lang === 'tr'
+              ? `Teklife Eklenen Şişe / Setler (${selectedBottles.length})`
+              : lang === 'ar'
+                ? `الزجاجات المحددة (${selectedBottles.length})`
+                : `Selected Bottles / Sets (${selectedBottles.length})`}
+          </div>
+          <p className="text-foreground/80 leading-relaxed">{selectedBottles.join(' • ')}</p>
+        </div>
+      )}
 
       {status && step === 5 && (
         <div className={`p-4 rounded-xl flex items-start gap-3 border ${status.type === 'success' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'}`}>

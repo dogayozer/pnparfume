@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import B2BLeadForm from '@/components/b2b/B2BLeadForm'
+import B2BBottleGallery from '@/components/b2b/B2BBottleGallery'
 import {
   Lightbulb, TestTube, Factory, PackageCheck, Truck, FlaskConical,
   ShieldCheck, MapPin, Phone, Mail, ChevronDown
@@ -271,7 +271,7 @@ export default function KendiParfumMarkaniYaratPage() {
         <Link href="/en/wholesale" className="text-accent-gold font-medium hover:underline">Distribütörlük Programını İncele →</Link>
       </div>
 
-      <B2BLeadForm defaultInterest="Private Label" lang="tr" />
+      <B2BBottleGallery />
     </div>
   )
 }
