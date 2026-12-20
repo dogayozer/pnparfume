@@ -72,6 +72,9 @@ export default function B2BBottleGallery() {
             <p className="text-sm text-foreground/60 mt-2 max-w-2xl">
               Kendi markanız için beğendiğiniz 50 ml / 100 ml şişe veya hazır set (şişe + valf + yaka + kapak) modellerini seçin; seçimleriniz aşağıdaki teklif formuna otomatik eklensin.
             </p>
+            <p className="text-xs text-foreground/70 mt-2.5 inline-block px-3.5 py-2 rounded-xl bg-foreground/[0.03] border border-foreground/10 max-w-2xl">
+              <strong className="text-foreground/85 font-medium">Not:</strong> Şişe tedariği ve güncel fiyat bilgisi alabilmeniz için talep formunda istediğiniz <strong className="text-foreground/85 font-medium">adet</strong> ve <strong className="text-foreground/85 font-medium">model</strong> bilgilerini belirtmeniz önemlidir.
+            </p>
           </div>
           {selectedCodes.length > 0 && (
             <button
