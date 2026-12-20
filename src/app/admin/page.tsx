@@ -25,6 +25,14 @@ import CostCalculatorTab from './CostCalculatorTab'
 import AdminUsersTab from './AdminUsersTab'
 import ProfitSimulatorTab from './ProfitSimulatorTab'
 import { AdminConfirmHost, adminConfirm } from './ConfirmDialog'
+import CouponsTab from './CouponsTab'
+import IntegrationsTab from './IntegrationsTab'
+import ApiStoresTab from './ApiStoresTab'
+import NotificationsTab from './NotificationsTab'
+import CustomersTab from './CustomersTab'
+import OrdersTab from './OrdersTab'
+import ProductsTab from './ProductsTab'
+import ReviewsTab from './ReviewsTab'
 
 type ScenarioRule = { id: string; rule_key: string; rule_value: number; description: string; is_active: boolean }
 type AiConfig = { id: string; system_prompt: string; active_campaign: string | null; can_give_discount: boolean; discount_limit: number }
@@ -2104,579 +2112,61 @@ export default function AdminDashboard() {
             <>
               {/* ===================== SIPARIS YONETIMI ===================== */}
               {activeTab === 'orders' && (
-                <div className="space-y-6">
-                  {/* Status Filter Cards & Search */}
-                  <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
-                      {/* Search Bar */}
-                      <div className="relative flex-1 max-w-md">
-                        <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                        <input 
-                          type="text" 
-                          placeholder="Sipariş No, Müşteri Adı, Telefon, Takip No ara..." 
-                          value={orderSearch}
-                          onChange={e => setOrderSearch(e.target.value)}
-                          className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
-                        {orderSearch && (
-                          <button onClick={() => setOrderSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
-                            <X size={14} />
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
-                        <button
-                          onClick={() => setShowMarketplaceInOrders(v => !v)}
-                          className={`px-3 py-1.5 rounded-lg border font-semibold transition-colors inline-flex items-center gap-1.5 ${showMarketplaceInOrders ? 'border-orange-300 bg-orange-50 text-orange-800' : 'border-gray-200 bg-gray-100 text-gray-600'}`}
-                          title="Ana sipariş listesinde pazaryeri siparişlerini göster veya gizle"
-                        >
-                          <ShoppingBag size={13} />
-                          Pazaryeri: {showMarketplaceInOrders ? 'Göster' : 'Gizli'}
-                        </button>
-                        <div className="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-0.5">
-                          {[
-                            { k: 'unshipped' as const, l: 'Kargolanmayanlar' },
-                            { k: 'shipped' as const, l: 'Kargolananlar' },
-                            { k: 'all' as const, l: 'Tümü' },
-                          ].map(opt => (
-                            <button
-                              key={opt.k}
-                              onClick={() => setMarketplaceShippingFilter(opt.k)}
-                              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${marketplaceShippingFilter === opt.k ? 'bg-gray-900 text-white' : 'text-gray-600 hover:text-gray-900'}`}
-                            >
-                              {opt.l}
-                            </button>
-                          ))}
-                        </div>
-                        <button
-                          onClick={handleSyncTrendyolFromOrders}
-                          disabled={syncingTrendyolOrders}
-                          className="px-3 py-1.5 rounded-lg border border-orange-200 bg-orange-50 text-orange-700 font-semibold hover:bg-orange-100 disabled:opacity-50 inline-flex items-center gap-1.5"
-                          title="Son 7 günün Trendyol siparişlerini API'den çek"
-                        >
-                          <RefreshCw size={13} className={syncingTrendyolOrders ? 'animate-spin' : ''} />
-                          {syncingTrendyolOrders ? 'Trendyol Çekiliyor...' : "Trendyol'dan Çek"}
-                        </button>
-                        <a href={PAYTR_URL} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 font-semibold hover:bg-blue-100">PayTR Mağaza Paneli ↗</a>
-                        <span>Toplam <span className="font-semibold text-gray-900">{filteredOrders.length}</span> sipariş listeleniyor</span>
-                      </div>
-                    </div>
-
-                    {/* Filter Tabs */}
-                    <div className="flex flex-wrap gap-2 pt-2 border-t border-gray-100">
-                      {[
-                        { key: 'all', label: 'Tüm Siparişler', count: orderCounts.all },
-                        { key: 'trendyol', label: 'Pazaryeri', count: orderCounts.trendyol, color: 'text-orange-700 bg-orange-50 border-orange-200' },
-                        { key: 'paid', label: 'Hazırlanıyor / İşlemde', count: orderCounts.paid, color: 'text-blue-700 bg-blue-50 border-blue-200' },
-                        { key: 'shipped', label: 'Kargoda', count: orderCounts.shipped, color: 'text-purple-700 bg-purple-50 border-purple-200' },
-                        { key: 'awaiting_transfer', label: 'Havale Bekliyor', count: orderCounts.awaiting_transfer, color: 'text-orange-700 bg-orange-50 border-orange-200' },
-                        { key: 'pending', label: 'Ödeme Bekliyor', count: orderCounts.pending, color: 'text-amber-700 bg-amber-50 border-amber-200' },
-                        { key: 'delivered', label: 'Teslim Edildi', count: orderCounts.delivered, color: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
-                        { key: 'cancelled', label: 'İptal', count: orderCounts.cancelled, color: 'text-rose-700 bg-rose-50 border-rose-200' },
-                      ].map(tab => (
-                        <button
-                          key={tab.key}
-                          onClick={() => setOrderStatusFilter(tab.key)}
-                          className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors border flex items-center gap-1.5 ${
-                            orderStatusFilter === tab.key 
-                              ? 'bg-gray-900 text-white border-gray-900 shadow-sm' 
-                              : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
-                          }`}
-                        >
-                          {tab.label}
-                          <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${orderStatusFilter === tab.key ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-700'}`}>
-                            {tab.count}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Orders Table */}
-                  <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left border-collapse">
-                        <thead>
-                          <tr className="bg-gray-50/80 border-b border-gray-200 text-gray-500 text-xs font-semibold uppercase tracking-wider">
-                            <th className="px-6 py-4">Sipariş No</th>
-                            <th className="px-6 py-4">Müşteri</th>
-                            <th className="px-6 py-4">Ürünler</th>
-                            <th className="px-6 py-4">Tutar</th>
-                            <th className="px-6 py-4">Durum</th>
-                            <th className="px-6 py-4 min-w-[220px]">Kargo Bilgisi / Takip No</th>
-                            <th className="px-6 py-4">Tarih</th>
-                            <th className="px-6 py-4 text-right sticky right-0 bg-gray-50 shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)]">İşlemler</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100 text-sm">
-                          {filteredOrders.length === 0 ? (
-                            <tr>
-                              <td colSpan={8} className="p-12 text-center text-gray-400">
-                                <Package size={36} className="mx-auto mb-2 opacity-40" />
-                                Bu filtreye uygun sipariş bulunamadı.
-                              </td>
-                            </tr>
-                          ) : (
-                            filteredOrders.map(u => {
-                              if (u.channel === 'trendyol') {
-                                const t = u.tr
-                                const lines = Array.isArray(t.lines) ? (t.lines as { productName?: string; barcode?: string; quantity?: number }[]) : []
-                                const itemCount = lines.reduce((sum, it) => sum + (it.quantity || 1), 0)
-                                const tInvoiceBadge = (() => {
-                                  let label: string, cls: string
-                                  if (t.parasutIssuedAt) { label = `Kesildi${t.parasutInvoiceNo ? ` · ${t.parasutInvoiceNo}` : ''}`; cls = 'bg-emerald-100 text-emerald-800 border-emerald-300' }
-                                  else if (t.parasutStatus === 'draft') { label = 'Taslak'; cls = 'bg-emerald-50 text-emerald-700 border-emerald-200' }
-                                  else if (t.parasutStatus === 'error') { label = 'Hata'; cls = 'bg-red-50 text-red-700 border-red-200' }
-                                  else if (t.parasutStatus === 'creating') { label = 'Açılıyor'; cls = 'bg-amber-50 text-amber-700 border-amber-200' }
-                                  else { label = 'Yok'; cls = 'bg-gray-100 text-gray-600 border-gray-200' }
-                                  return <span title={t.parasutError || undefined} className={`inline-flex items-center border px-2 py-0.5 rounded-full text-[10px] font-semibold ${cls}`}>Fatura: {label}</span>
-                                })()
-                                return (
-                                  <tr key={`tr_${t.id}`} className="hover:bg-orange-50/30 transition-colors bg-orange-50/10">
-                                    <td className="px-6 py-4">
-                                      <div className="flex items-center gap-1.5 flex-wrap">
-                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800 border border-orange-200">
-                                          Trendyol
-                                        </span>
-                                        <span className="text-[10px] text-gray-500 font-medium">{t.store?.name}</span>
-                                      </div>
-                                      <div className="font-mono font-semibold text-gray-900 text-xs mt-1">{t.orderNumber || t.trendyolOrderId}</div>
-                                    </td>
-                                    <td className="px-6 py-4">
-                                      <div className="font-medium text-gray-900">{t.customerName || '-'}</div>
-                                      <div className="text-xs text-gray-500">
-                                        {t.customerCity || '-'}{t.customerPhone ? ` · ${t.customerPhone}` : ''}{t.isCommercial ? ' · Kurumsal' : ''}
-                                      </div>
-                                    </td>
-                                    <td className="px-6 py-4">
-                                      <div className="text-xs font-medium text-gray-800">
-                                        {itemCount > 0 ? `${itemCount} Ürün` : 'Paket'}
-                                      </div>
-                                      <div className="text-[11px] text-gray-400 truncate max-w-[180px]" title={lines.map(l => `${l.quantity ?? 1}x ${l.productName || l.barcode || ''}`).join(', ')}>
-                                        {lines.map(l => `${l.quantity ?? 1}x ${l.productName || l.barcode || ''}`).join(', ') || '-'}
-                                      </div>
-                                    </td>
-                                    <td className="px-6 py-4">
-                                      <span className="font-semibold text-gray-900">{t.totalPrice.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL</span>
-                                    </td>
-                                    <td className="px-6 py-4">
-                                      {getStatusBadge(u.statusKey)}
-                                      <div className="mt-1 text-[10px] text-gray-500 font-medium">Trendyol: {t.status}</div>
-                                      <div className="mt-1.5">{tInvoiceBadge}</div>
-                                    </td>
-                                    <td className="px-6 py-4 text-xs min-w-[220px] whitespace-nowrap">
-                                      {t.cargoProviderName ? (
-                                        <div>
-                                          <span className="font-medium text-gray-800">{t.cargoProviderName}</span>
-                                          <div className="font-mono text-[11px] text-gray-500 select-all" title="Takip kodunu seçmek için tıklayın">{t.shipmentTrackingNo || 'Takip No Yok'}</div>
-                                        </div>
-                                      ) : (
-                                        <span className="text-gray-400">-</span>
-                                      )}
-                                    </td>
-                                    <td className="px-6 py-4 text-xs text-gray-500 whitespace-nowrap">
-                                      {t.orderDate ? new Date(t.orderDate).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-'}
-                                    </td>
-                                    <td className="px-6 py-4 text-right whitespace-nowrap sticky right-0 bg-white shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)]">
-                                      <div className="flex items-center justify-end gap-1.5">
-                                        {t.status === 'Created' && (
-                                          <button
-                                            disabled={trendyolBusyId === t.id}
-                                            onClick={() => handleTrendyolProcess(t)}
-                                            className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50"
-                                            title="Trendyol'da siparişi işleme al (Picking)"
-                                          >
-                                            <Check size={12} /> İşleme Al
-                                          </button>
-                                        )}
-                                        {t.parasutIssuedAt ? (
-                                          <button
-                                            disabled={trendyolBusyId === t.id}
-                                            onClick={() => handleTrendyolPdf(t)}
-                                            className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50"
-                                            title="Fatura PDF İndir"
-                                          >
-                                            <Download size={12} /> PDF
-                                          </button>
-                                        ) : t.parasutStatus === 'draft' ? null : (
-                                          <button
-                                            disabled={trendyolBusyId === t.id || t.parasutStatus === 'creating' || t.status === 'Cancelled'}
-                                            onClick={() => handleTrendyolInvoice(t)}
-                                            className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50"
-                                            title="Paraşüt Muhasebe Entegrasyonuna Taslak Fatura Gönder"
-                                          >
-                                            <FileText size={12} /> {t.parasutStatus === 'error' ? 'Yeniden dene' : "Paraşüt'e fatura"}
-                                          </button>
-                                        )}
-                                        <button
-                                          onClick={() => setLabelPickerTarget({ title: t.orderNumber || t.trendyolOrderId, order: toMarketplaceLabelOrder(t) })}
-                                          className="p-1.5 bg-gray-800 hover:bg-gray-900 text-white rounded-lg transition-colors"
-                                          title="10x10 cm Etiket Tasarımı Seç & Bas"
-                                        >
-                                          <Printer size={15} />
-                                        </button>
-                                        <button
-                                          onClick={() => setSelectedTrendyolOrder(t)}
-                                          className="p-1.5 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors border border-gray-200"
-                                          title="Trendyol Sipariş Detayı"
-                                        >
-                                          <Eye size={16} />
-                                        </button>
-                                      </div>
-                                    </td>
-                                  </tr>
-                                )
-                              }
-
-                              const o = u.web
-                              const customerDisplayName = o.customerName || o.customer?.name || 'Misafir Müşteri'
-                              const customerPhone = o.customerPhone || o.customer?.phone || ''
-                              const itemsList = Array.isArray(o.items) ? o.items : []
-                              const itemCount = itemsList.reduce((sum: number, it: any) => sum + (it.quantity || 1), 0)
-
-                              return (
-                                <tr key={o.id} className="hover:bg-gray-50/70 transition-colors">
-                                  <td className="px-6 py-4">
-                                    <div className="font-mono font-semibold text-gray-900 text-xs">{o.orderNumber}</div>
-                                    {o.combinedWithOrderId && (
-                                      <span className="inline-block mt-1 bg-blue-50 text-blue-700 text-[10px] px-1.5 py-0.5 rounded border border-blue-200">
-                                        Arkadaş Kargosu: {o.combinedWithOrderId}
-                                      </span>
-                                    )}
-                                  </td>
-                                  <td className="px-6 py-4">
-                                    <div className="font-medium text-gray-900">{customerDisplayName}</div>
-                                    <div className="text-xs text-gray-500">{customerPhone || o.customerEmail || o.customer?.email || '-'}</div>
-                                  </td>
-                                  <td className="px-6 py-4">
-                                    <div className="text-xs font-medium text-gray-800">
-                                      {itemCount > 0 ? `${itemCount} Parfüm` : 'Özel Sipariş'}
-                                    </div>
-                                    <div className="text-[11px] text-gray-400 truncate max-w-[180px]">
-                                      {itemsList.map((it: any) => `${it.quantity || 1}x ${productLabel(it.sku)}`).join(', ')}
-                                    </div>
-                                  </td>
-                                  <td className="px-6 py-4">
-                                    <span className="font-semibold text-gray-900">{Number(o.totalAmount || 0).toLocaleString('tr-TR')} TL</span>
-                                    {o.discountApplied && o.discountApplied > 0 ? (
-                                      <div className="text-[10px] text-emerald-600">(-{Number(o.discountApplied).toLocaleString('tr-TR')} TL İndirim)</div>
-                                    ) : null}
-                                  </td>
-                                  <td className="px-6 py-4">
-                                    {getStatusBadge(o.status)}
-                                    {getPaytrBadge(o) && <div className="mt-1.5">{getPaytrBadge(o)}</div>}
-                                    {parasutBadge(o) && <div className="mt-1.5">{parasutBadge(o)}</div>}
-                                    {o.customerNote && <div className="mt-1.5 text-[11px] font-semibold text-amber-700" title={o.customerNote}>📝 Müşteri notu var</div>}
-                                    {(() => { const info = getPaymentInfo(o); return info ? (
-                                      <div className={`mt-1.5 max-w-[220px] text-[11px] leading-snug ${info.tone === 'error' ? 'text-red-600' : 'text-amber-700'}`}>{info.text}</div>
-                                    ) : null })()}
-                                  </td>
-                                  <td className="px-6 py-4 text-xs min-w-[220px] whitespace-nowrap">
-                                    {o.cargoCompany ? (
-                                      <div>
-                                        <span className="font-medium text-gray-800">{o.cargoCompany}</span>
-                                        {/* Takip kodu tam görünür (kesilmez); tek tıkla seçilir, kopyalanabilir. */}
-                                        <div className="font-mono text-[11px] text-gray-500 select-all" title="Takip kodunu seçmek için tıklayın">{o.trackingCode || 'Takip No Yok'}</div>
-                                      </div>
-                                    ) : (
-                                      <span className="text-gray-400">-</span>
-                                    )}
-                                  </td>
-                                  <td className="px-6 py-4 text-xs text-gray-500 whitespace-nowrap">
-                                    {new Date(o.createdAt).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                                  </td>
-                                  <td className="px-6 py-4 text-right whitespace-nowrap sticky right-0 bg-white shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)]">
-                                    <div className="flex items-center justify-end gap-1.5">
-                                      {o.status === 'awaiting_transfer' && (
-                                        <button
-                                          onClick={async () => { if (await adminConfirm(`${o.orderNumber} siparişi için havale/EFT ödemesini hesabınızda gördünüz mü? Onaylarsanız sipariş "Hazırlanıyor" olur ve müşteriye SMS gider.`, { title: 'Havale/EFT Ödemesini Onayla', tone: 'default', confirmLabel: 'Ödeme Alındı' })) handleUpdateOrderStatus(o.id, 'paid') }}
-                                          disabled={savingId === `order_${o.id}`}
-                                          className="px-2.5 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-xs font-medium transition-colors shadow-sm"
-                                          title="Havale geldi, ödemeyi onayla"
-                                        >
-                                          Ödeme Alındı
-                                        </button>
-                                      )}
-                                      {o.status === 'pending' && (
-                                        <button
-                                          onClick={() => handleUpdateOrderStatus(o.id, 'paid')}
-                                          disabled={savingId === `order_${o.id}`}
-                                          className="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition-colors shadow-sm"
-                                          title="İşleme Al (Hazırlanıyor)"
-                                        >
-                                          İşleme Al
-                                        </button>
-                                      )}
-                                      {(o.status === 'paid' || o.status === 'pending') && (
-                                        <button
-                                          onClick={() => {
-                                            setShippingModalOrder(o)
-                                            setCargoCompanyInput(o.cargoCompany || 'Yurtiçi Kargo')
-                                            setTrackingCodeInput(o.trackingCode || '')
-                                          }}
-                                          className="px-2.5 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-xs font-medium transition-colors shadow-sm flex items-center gap-1"
-                                          title="Kargoya Ver"
-                                        >
-                                          <Truck size={13} /> Kargola
-                                        </button>
-                                      )}
-                                      {o.status === 'shipped' && (
-                                        <button
-                                          onClick={() => handleUpdateOrderStatus(o.id, 'delivered')}
-                                          disabled={savingId === `order_${o.id}`}
-                                          className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium transition-colors shadow-sm flex items-center gap-1"
-                                          title="Teslim Edildi Olarak İşaretle"
-                                        >
-                                          <Check size={13} /> Teslim Et
-                                        </button>
-                                      )}
-                                      <button
-                                        onClick={() => setSelectedOrder(o)}
-                                        className="p-1.5 text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors border border-gray-200"
-                                        title="Sipariş Detayı"
-                                      >
-                                        <Eye size={16} />
-                                      </button>
-                                      <button
-                                        onClick={() => openWebLabelPicker(o)}
-                                        className="p-1.5 bg-gray-800 hover:bg-gray-900 text-white rounded-lg transition-colors"
-                                        title="10x10 cm Etiket Tasarımı Seç & Bas"
-                                      >
-                                        <Printer size={15} />
-                                      </button>
-                                      <ParasutPdfButton order={o} adminFetch={adminFetch} showMsg={showMsg} compact />
-                                      {o.cargoCompany?.trim().toLowerCase() === 'hepsijet' && o.trackingCode && (
-                                        <button
-                                          onClick={() => openHepsijetLabel(o)}
-                                          className="p-1.5 text-gray-500 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-colors border border-gray-200"
-                                          title="HepsiJET Etiketi Yazdır"
-                                        >
-                                          <Printer size={16} />
-                                        </button>
-                                      )}
-                                      <button
-                                        onClick={() => handleDeleteOrder(o)}
-                                        disabled={savingId === `del_order_${o.id}`}
-                                        className="p-1.5 text-gray-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors border border-gray-200 disabled:opacity-40"
-                                        title="Siparişi Sil"
-                                      >
-                                        <Trash2 size={16} />
-                                      </button>
-                                    </div>
-                                  </td>
-                                </tr>
-                              )
-                            })
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
+                <OrdersTab
+                  orderSearch={orderSearch}
+                  setOrderSearch={setOrderSearch}
+                  showMarketplaceInOrders={showMarketplaceInOrders}
+                  setShowMarketplaceInOrders={setShowMarketplaceInOrders}
+                  marketplaceShippingFilter={marketplaceShippingFilter}
+                  setMarketplaceShippingFilter={setMarketplaceShippingFilter}
+                  syncingTrendyolOrders={syncingTrendyolOrders}
+                  onSyncTrendyolFromOrders={handleSyncTrendyolFromOrders}
+                  paytrUrl={PAYTR_URL}
+                  filteredOrders={filteredOrders}
+                  orderCounts={orderCounts}
+                  orderStatusFilter={orderStatusFilter}
+                  setOrderStatusFilter={setOrderStatusFilter}
+                  trendyolBusyId={trendyolBusyId}
+                  savingId={savingId}
+                  getStatusBadge={getStatusBadge}
+                  getPaytrBadge={getPaytrBadge}
+                  getPaymentInfo={getPaymentInfo}
+                  onTrendyolProcess={handleTrendyolProcess}
+                  onTrendyolPdf={handleTrendyolPdf}
+                  onTrendyolInvoice={handleTrendyolInvoice}
+                  onSetLabelPickerTarget={setLabelPickerTarget}
+                  onSelectTrendyolOrder={setSelectedTrendyolOrder}
+                  onUpdateOrderStatus={handleUpdateOrderStatus}
+                  onOpenShippingModal={(o) => {
+                    setShippingModalOrder(o)
+                    setCargoCompanyInput(o.cargoCompany || 'Yurtiçi Kargo')
+                    setTrackingCodeInput(o.trackingCode || '')
+                  }}
+                  onSelectOrder={setSelectedOrder}
+                  onOpenWebLabelPicker={openWebLabelPicker}
+                  onOpenHepsijetLabel={openHepsijetLabel}
+                  onDeleteOrder={handleDeleteOrder}
+                  adminFetch={adminFetch}
+                  showMsg={showMsg}
+                />
               )}
 
               {/* ===================== MUSTERILER & ELCILER ===================== */}
               {activeTab === 'customers' && (
-                <div className="space-y-6">
-                  {/* Filter & Search Bar */}
-                  <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
-                      {/* Search */}
-                      <div className="relative flex-1 max-w-md">
-                        <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                        <input 
-                          type="text" 
-                          placeholder="İsim, E-posta, Telefon, Davet Kodu ara..." 
-                          value={customerSearch}
-                          onChange={e => setCustomerSearch(e.target.value)}
-                          className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
-                        {customerSearch && (
-                          <button onClick={() => setCustomerSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
-                            <X size={14} />
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="text-xs text-gray-500">
-                        Toplam <span className="font-semibold text-gray-900">{filteredCustomers.length}</span> üye listeleniyor
-                      </div>
-                    </div>
-
-                    {/* Filter Tabs */}
-                    <div className="flex flex-wrap gap-2 pt-2 border-t border-gray-100">
-                      {[
-                        { key: 'all', label: 'Tüm Üyeler', count: customerCounts.all },
-                        { key: 'influencer', label: '🌟 Influencer Elçiler', count: customerCounts.influencer },
-                        { key: 'b2b_sampler', label: '📦 B2B Sampler', count: customerCounts.b2b_sampler },
-                        { key: 'dealer', label: '🏪 Bayiler', count: customerCounts.dealer },
-                        { key: 'cart_full', label: '🛒 Sepeti Dolu Olanlar', count: customerCounts.cart_full },
-                        { key: 'recent_login', label: '⚡ Son 24s Giriş Yapanlar', count: customers.filter(c => c.lastLogin && (Date.now() - new Date(c.lastLogin).getTime()) < 86400000).length },
-                      ].map(tab => (
-                        <button
-                          key={tab.key}
-                          onClick={() => setCustomerFilter(tab.key)}
-                          className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors border flex items-center gap-1.5 ${
-                            customerFilter === tab.key 
-                              ? 'bg-gray-900 text-white border-gray-900 shadow-sm' 
-                              : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
-                          }`}
-                        >
-                          {tab.label}
-                          <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${customerFilter === tab.key ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-700'}`}>
-                            {tab.count}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Customers Table */}
-                  <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left border-collapse">
-                        <thead>
-                          <tr className="bg-gray-50/80 border-b border-gray-200 text-gray-500 text-xs font-semibold uppercase tracking-wider">
-                            <th className="px-6 py-4">Müşteri / Hesap Adı</th>
-                            <th className="px-6 py-4">Telefon</th>
-                            <th className="px-6 py-4">Üyelik Rolü</th>
-                            <th className="px-6 py-4 text-center">Bayi</th>
-                            <th className="px-6 py-4">Son Giriş Tarihi</th>
-                            <th className="px-6 py-4">Sepet Durumu</th>
-                            <th className="px-6 py-4">Cüzdan / Elçi Bakiyesi</th>
-                            <th className="px-6 py-4">Kayıt Tarihi</th>
-                            <th className="px-6 py-4 text-right sticky right-0 bg-gray-50 shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)]">İşlemler</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100 text-sm">
-                          {filteredCustomers.length === 0 ? (
-                            <tr>
-                              <td colSpan={9} className="p-12 text-center text-gray-400">
-                                <Users size={36} className="mx-auto mb-2 opacity-40" />
-                                Bu filtreye uygun üye bulunamadı.
-                              </td>
-                            </tr>
-                          ) : (
-                            filteredCustomers.map(c => {
-                              const cartItems = Array.isArray(c.cart) ? c.cart : []
-                              const cartCount = cartItems.reduce((s: number, it: any) => s + (it.quantity || 1), 0)
-                              const cartTotal = cartItems.reduce((s: number, it: any) => s + ((it.price || 0) * (it.quantity || 1)), 0)
-
-                              return (
-                                <tr key={c.id} className="hover:bg-gray-50/70 transition-colors">
-                                  <td className="px-6 py-4">
-                                    <div className="font-semibold text-gray-900">{c.name || 'İsimsiz Üye'}</div>
-                                    <div className="text-xs text-gray-500 font-mono">{c.email}</div>
-                                  </td>
-
-                                  <td className="px-6 py-4">
-                                    {c.phone ? (
-                                      <div className="flex items-center gap-2">
-                                        <span className="font-mono text-xs text-gray-700">{c.phone}</span>
-                                        <a 
-                                          href={`https://wa.me/${c.phone.replace(/[^0-9]/g, '')}?text=Merhaba%20${encodeURIComponent(c.name || '')},%20PN%20Parfüm'den%20ulaşıyoruz.`}
-                                          target="_blank"
-                                          rel="noreferrer"
-                                          className="text-emerald-600 hover:text-emerald-700"
-                                          title="WhatsApp Mesajı Gönder"
-                                        >
-                                          <MessageCircle size={15} />
-                                        </a>
-                                      </div>
-                                    ) : (
-                                      <span className="text-gray-400 text-xs">-</span>
-                                    )}
-                                  </td>
-
-                                  <td className="px-6 py-4">
-                                    {getPartnerBadge(c.partner_type)}
-                                    {c.referral_code && (
-                                      <div className="text-[10px] font-mono text-gray-400 mt-0.5">Kod: {c.referral_code}</div>
-                                    )}
-                                  </td>
-
-                                  <td className="px-6 py-4 text-center">
-                                    <div className="flex flex-col items-center gap-1">
-                                      <input
-                                        type="checkbox"
-                                        checked={!!c.is_dealer}
-                                        disabled={savingId === `dealer_${c.id}`}
-                                        onChange={() => handleToggleDealer(c)}
-                                        title={c.is_dealer ? 'Bayi statüsünü kaldır' : 'Bayi statüsü ver (Dijital Bayilik)'}
-                                        className="w-4 h-4 accent-indigo-600 cursor-pointer disabled:opacity-40"
-                                      />
-                                      {c.is_dealer && (
-                                        <select
-                                          value={c.dealer_tier || 'tier3_sales_point'}
-                                          disabled={savingId === `dealer_${c.id}`}
-                                          onChange={e => handleChangeDealerTier(c, e.target.value)}
-                                          className="text-[10px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-md px-1.5 py-0.5 cursor-pointer"
-                                        >
-                                          <option value="tier1_store">Pien Mağaza</option>
-                                          <option value="tier2_digital">Satış Noktası</option>
-                                          <option value="tier3_sales_point">Dijital Bayilik</option>
-                                        </select>
-                                      )}
-                                    </div>
-                                  </td>
-
-                                  <td className="px-6 py-4 text-xs text-gray-600">
-                                    {c.lastLogin ? (
-                                      <div>
-                                        <div className="font-medium text-gray-800">
-                                          {new Date(c.lastLogin).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
-                                        </div>
-                                        <div className="text-[10px] text-gray-400">
-                                          {new Date(c.lastLogin).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}
-                                        </div>
-                                      </div>
-                                    ) : (
-                                      <span className="text-gray-400 text-[11px] italic">Giriş Kaydı Yok</span>
-                                    )}
-                                  </td>
-
-                                  <td className="px-6 py-4 text-xs">
-                                    {cartCount > 0 ? (
-                                      <span className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-full text-xs font-semibold">
-                                        <ShoppingCart size={12} className="text-amber-600" />
-                                        {cartCount} Ürün ({cartTotal} TL)
-                                      </span>
-                                    ) : (
-                                      <span className="inline-flex items-center gap-1 text-gray-400 text-xs">
-                                        <ShoppingCart size={12} className="opacity-40" /> Boş
-                                      </span>
-                                    )}
-                                  </td>
-
-                                  <td className="px-6 py-4">
-                                    <span className="font-bold text-emerald-600 text-sm">{c.wallet_balance} TL</span>
-                                    {c.earned_samples > 0 && (
-                                      <div className="text-[11px] text-purple-600 font-medium">({c.earned_samples} Tester Kotası)</div>
-                                    )}
-                                  </td>
-
-                                  <td className="px-6 py-4 text-xs text-gray-500 whitespace-nowrap">
-                                    {new Date(c.createdAt).toLocaleDateString('tr-TR')}
-                                  </td>
-
-                                  <td className="px-6 py-4 text-right whitespace-nowrap sticky right-0 bg-white shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)]">
-                                    <button
-                                      onClick={() => handleOpenCustomerDetail(c)}
-                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-medium transition-colors shadow-sm"
-                                    >
-                                      <Eye size={14} /> Detay
-                                    </button>
-                                  </td>
-                                </tr>
-                              )
-                            })
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
+                <CustomersTab
+                  customers={customers}
+                  filteredCustomers={filteredCustomers}
+                  customerCounts={customerCounts}
+                  customerSearch={customerSearch}
+                  setCustomerSearch={setCustomerSearch}
+                  customerFilter={customerFilter}
+                  setCustomerFilter={setCustomerFilter}
+                  savingId={savingId}
+                  getPartnerBadge={getPartnerBadge}
+                  onToggleDealer={handleToggleDealer}
+                  onChangeDealerTier={handleChangeDealerTier}
+                  onOpenCustomerDetail={handleOpenCustomerDetail}
+                />
               )}
 
               {/* ===================== BAYI YONETIMI ===================== */}
@@ -2693,268 +2183,17 @@ export default function AdminDashboard() {
 
               {/* ===================== BILDIRIM & SMS YONETIMI ===================== */}
               {activeTab === 'notifications' && (
-                <div className="space-y-6">
-                  {/* Top Notification Stats */}
-                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                    <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
-                      <div className="flex items-center justify-between text-gray-500 text-xs font-semibold uppercase mb-2">
-                        <span>Toplam Bildirim</span>
-                        <Bell size={16} className="text-indigo-600" />
-                      </div>
-                      <div className="text-2xl font-bold text-gray-900">{notifications.length}</div>
-                      <p className="text-[11px] text-gray-400 mt-1">İletilen SMS & Mesaj</p>
-                    </div>
-
-                    <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
-                      <div className="flex items-center justify-between text-purple-600 text-xs font-semibold uppercase mb-2">
-                        <span>Kargo Bildirimleri</span>
-                        <Truck size={16} />
-                      </div>
-                      <div className="text-2xl font-bold text-purple-700">
-                        {notifications.filter((n: any) => n.trigger_reason === 'order_shipped').length}
-                      </div>
-                      <p className="text-[11px] text-gray-400 mt-1">Kargo takip linki iletilen</p>
-                    </div>
-
-                    <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
-                      <div className="flex items-center justify-between text-blue-600 text-xs font-semibold uppercase mb-2">
-                        <span>Sipariş Onayları</span>
-                        <CheckCircle size={16} />
-                      </div>
-                      <div className="text-2xl font-bold text-blue-700">
-                        {notifications.filter((n: any) => n.trigger_reason === 'order_created').length}
-                      </div>
-                      <p className="text-[11px] text-gray-400 mt-1">Ödeme alındı bildirimi</p>
-                    </div>
-
-                    <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
-                      <div className="flex items-center justify-between text-emerald-600 text-xs font-semibold uppercase mb-2">
-                        <span>Elçi Komisyonu</span>
-                        <Award size={16} />
-                      </div>
-                      <div className="text-2xl font-bold text-emerald-700">
-                        {notifications.filter((n: any) => n.trigger_reason === 'affiliate_commission').length}
-                      </div>
-                      <p className="text-[11px] text-gray-400 mt-1">Hakediş bilgilendirmesi</p>
-                    </div>
-                  </div>
-
-                  {/* Manual SMS Dispatch & Gateway Info */}
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {/* SMS Test & Send Form */}
-                    <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-                      <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
-                          <Send size={20} />
-                        </div>
-                        <div>
-                          <h3 className="font-bold text-gray-900 text-sm">Hızlı SMS / Bildirim Gönder</h3>
-                          <p className="text-xs text-gray-500">Müşteriye veya test numaranıza özel SMS iletin</p>
-                        </div>
-                      </div>
-
-                      <form onSubmit={handleSendCustomSms} className="space-y-4">
-                        <div>
-                          <label className="block text-xs font-semibold text-gray-700 mb-1">Telefon Numarası</label>
-                          <input 
-                            type="tel"
-                            placeholder="0532 123 45 67"
-                            value={customSmsPhone}
-                            onChange={e => setCustomSmsPhone(e.target.value)}
-                            required
-                            className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
-                          />
-                        </div>
-
-                        {/* Template Quick Pills */}
-                        <div>
-                          <label className="block text-xs font-semibold text-gray-700 mb-1">Hazır Şablonlar</label>
-                          <div className="flex flex-wrap gap-2">
-                            <button
-                              type="button"
-                              onClick={() => setCustomSmsMessage('Sayın Müşterimiz, PN Parfüm siparişiniz kargoya verilmiştir. Takip: https://pnparfume.com/profil')}
-                              className="text-[11px] bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1 rounded-lg transition-colors"
-                            >
-                              🚚 Kargo Şablonu
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setCustomSmsMessage('PN Parfümde sana özel %15 indirim kuponun: PN-VIP15. Hemen keşfet: https://pnparfume.com/katalog')}
-                              className="text-[11px] bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1 rounded-lg transition-colors"
-                            >
-                              🎁 VIP İndirim
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setCustomSmsMessage('Sayın Müşterimiz, sepetinizdeki ürünler tükenmek üzere. Tamamlamak için: https://pnparfume.com/sepet')}
-                              className="text-[11px] bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1 rounded-lg transition-colors"
-                            >
-                              🛒 Terk Edilmiş Sepet
-                            </button>
-                          </div>
-                        </div>
-
-                        <div>
-                          <div className="flex justify-between items-center mb-1">
-                            <label className="block text-xs font-semibold text-gray-700">Mesaj İçeriği</label>
-                            <span className="text-[10px] text-gray-400 font-mono">
-                              {customSmsMessage.length} karakter ({Math.ceil((customSmsMessage.length || 1) / 155)} SMS)
-                            </span>
-                          </div>
-                          <textarea 
-                            rows={3}
-                            placeholder="İletilecek mesaj metnini yazın..."
-                            value={customSmsMessage}
-                            onChange={e => setCustomSmsMessage(e.target.value)}
-                            required
-                            className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
-                          />
-                        </div>
-
-                        <button 
-                          type="submit"
-                          disabled={customSmsSending || !customSmsPhone || !customSmsMessage}
-                          className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-sm disabled:opacity-50 flex items-center gap-2"
-                        >
-                          <Send size={14} />
-                          {customSmsSending ? 'Gönderiliyor...' : 'Bildirimi Gönder'}
-                        </button>
-                      </form>
-                    </div>
-
-                    {/* Gateway Config Status */}
-                    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center gap-2 mb-3">
-                          <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                            <CheckCircle size={18} />
-                          </div>
-                          <h4 className="font-bold text-gray-900 text-sm">SMS Gateway Durumu</h4>
-                        </div>
-                        
-                        <p className="text-xs text-gray-600 leading-relaxed mb-4">
-                          Sistem Netgsm REST API ve simülasyon motoruyla tam entegredir. Siparişler ve kargolama işlemleri yapıldığında müşterilere otomatik SMS tetiklenir.
-                        </p>
-
-                        <div className="space-y-2.5 text-xs bg-gray-50 p-4 rounded-xl border border-gray-200 font-mono">
-                          <div className="flex justify-between">
-                            <span className="text-gray-500">Sağlayıcı:</span>
-                            <span className="font-semibold text-gray-800">Netgsm / Webhook</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-500">SMS Başlığı:</span>
-                            <span className="font-semibold text-indigo-600">PN PARFUM</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-500">Otomasyon:</span>
-                            <span className="font-semibold text-emerald-600">Aktif (Canlı)</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="pt-4 border-t border-gray-100 text-[11px] text-gray-400">
-                        * `.env` dosyasında `NETGSM_USERCODE` ve `NETGSM_PASSWORD` tanımlandığında mesajlar doğrudan GSM operatörlerine iletilir.
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Notification History Log Table */}
-                  <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                    <div className="p-5 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div>
-                        <h3 className="font-bold text-gray-900 text-sm">Bildirim & İletim Günlüğü</h3>
-                        <p className="text-xs text-gray-500">Sistem tarafından otomatik ve manuel iletilen tüm bildirimler</p>
-                      </div>
-
-                      <div className="flex gap-2 flex-wrap">
-                        {['all', 'order_created', 'order_shipped', 'order_delivered', 'affiliate_commission', 'cart_abandonment'].map((f) => (
-                          <button
-                            key={f}
-                            onClick={() => setNotifFilter(f)}
-                            className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors border ${
-                              notifFilter === f 
-                                ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' 
-                                : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
-                            }`}
-                          >
-                            {f === 'all' ? 'Tümü' : 
-                             f === 'order_created' ? 'Sipariş Onayı' :
-                             f === 'order_shipped' ? 'Kargo' :
-                             f === 'order_delivered' ? 'Teslim' :
-                             f === 'affiliate_commission' ? 'Elçi Komisyonu' : 'Terk Edilmiş Sepet'}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left border-collapse text-xs">
-                        <thead>
-                          <tr className="bg-gray-50/80 border-b border-gray-200 text-gray-500 font-semibold uppercase tracking-wider">
-                            <th className="px-6 py-4">Tarih</th>
-                            <th className="px-6 py-4">Alıcı</th>
-                            <th className="px-6 py-4">Tetikleyici Sebep</th>
-                            <th className="px-6 py-4">Tür</th>
-                            <th className="px-6 py-4">Durum</th>
-                            <th className="px-6 py-4">Mesaj Önizleme</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100">
-                          {notifications.length === 0 ? (
-                            <tr>
-                              <td colSpan={6} className="p-12 text-center text-gray-400">
-                                <Bell size={36} className="mx-auto mb-2 opacity-30" />
-                                Henüz iletilmiş bildirim bulunmuyor.
-                              </td>
-                            </tr>
-                          ) : (
-                            notifications
-                              .filter((n: any) => notifFilter === 'all' || n.trigger_reason === notifFilter)
-                              .map((n: any) => (
-                                <tr key={n.id} className="hover:bg-gray-50/70 transition-colors">
-                                  <td className="px-6 py-4 font-mono text-gray-500 whitespace-nowrap">
-                                    {new Date(n.createdAt).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                                  </td>
-                                  <td className="px-6 py-4">
-                                    <div className="font-semibold text-gray-900">{n.customer?.name || 'Müşteri'}</div>
-                                    <div className="font-mono text-[11px] text-gray-500">{n.phone || '-'}</div>
-                                  </td>
-                                  <td className="px-6 py-4">
-                                    <span className={`px-2.5 py-1 rounded-full text-[10px] font-semibold ${
-                                      n.trigger_reason === 'order_shipped' ? 'bg-purple-100 text-purple-700' :
-                                      n.trigger_reason === 'order_created' ? 'bg-blue-100 text-blue-700' :
-                                      n.trigger_reason === 'order_delivered' ? 'bg-emerald-100 text-emerald-700' :
-                                      n.trigger_reason === 'affiliate_commission' ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-700'
-                                    }`}>
-                                      {n.trigger_reason === 'order_shipped' ? '🚚 Kargoya Verildi' :
-                                       n.trigger_reason === 'order_created' ? '💳 Sipariş Alındı' :
-                                       n.trigger_reason === 'order_delivered' ? '✨ Teslim Edildi' :
-                                       n.trigger_reason === 'affiliate_commission' ? '💰 Elçi Komisyonu' :
-                                       n.trigger_reason === 'cart_abandonment' ? '🛒 Terk Sepet' : 'Özel Mesaj'}
-                                    </span>
-                                  </td>
-                                  <td className="px-6 py-4 uppercase font-bold text-gray-600 font-mono text-[11px]">
-                                    {n.type}
-                                  </td>
-                                  <td className="px-6 py-4">
-                                    <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold ${
-                                      n.status === 'sent' ? 'bg-emerald-100 text-emerald-700' :
-                                      n.status === 'simulated' ? 'bg-indigo-100 text-indigo-700' : 'bg-rose-100 text-rose-700'
-                                    }`}>
-                                      {n.status === 'sent' ? '✅ İletildi' : n.status === 'simulated' ? '⚡ Simüle Edildi' : '❌ Hatalı'}
-                                    </span>
-                                  </td>
-                                  <td className="px-6 py-4 max-w-xs truncate text-gray-700" title={n.message_content}>
-                                    {n.message_content}
-                                  </td>
-                                </tr>
-                              ))
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
+                <NotificationsTab
+                  notifications={notifications}
+                  notifFilter={notifFilter}
+                  setNotifFilter={setNotifFilter}
+                  customSmsPhone={customSmsPhone}
+                  setCustomSmsPhone={setCustomSmsPhone}
+                  customSmsMessage={customSmsMessage}
+                  setCustomSmsMessage={setCustomSmsMessage}
+                  customSmsSending={customSmsSending}
+                  onSendCustomSms={handleSendCustomSms}
+                />
               )}
 
               {/* ===================== SENARYO KURALLARI ===================== */}
@@ -2997,84 +2236,12 @@ export default function AdminDashboard() {
 
               {/* ===================== KUPONLAR ===================== */}
               {activeTab === 'coupons' && (
-                <div className="space-y-6">
-                  <div className="bg-white rounded-2xl border border-gray-200 p-5 flex items-center justify-between gap-4 shadow-sm">
-                    <span className="text-sm text-gray-500">{coupons.length} kupon</span>
-                    <button
-                      onClick={() => setShowCouponModal(true)}
-                      className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold flex items-center gap-2"
-                    >
-                      <Tag size={14} /> Yeni Kupon Oluştur
-                    </button>
-                  </div>
-
-                  {coupons.length === 0 ? (
-                    <div className="p-16 bg-white rounded-2xl border border-gray-200 text-center text-gray-400 text-sm">
-                      <Tag className="mx-auto mb-2 text-gray-300" size={32} />
-                      Henüz kupon bulunmuyor.
-                    </div>
-                  ) : (
-                    <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead>
-                          <tr className="border-b border-gray-200 text-left text-xs text-gray-500 uppercase tracking-wider">
-                            <th className="px-5 py-3">Kod</th>
-                            <th className="px-5 py-3">Değer</th>
-                            <th className="px-5 py-3">Kaynak</th>
-                            <th className="px-5 py-3">Sahibi</th>
-                            <th className="px-5 py-3">Kullanım</th>
-                            <th className="px-5 py-3">Son Kullanma</th>
-                            <th className="px-5 py-3">Durum</th>
-                            <th className="px-5 py-3"></th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {coupons.map((c: any) => {
-                            const isExpired = c.expiresAt && new Date(c.expiresAt) < new Date()
-                            return (
-                              <tr key={c.id} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/50">
-                                <td className="px-5 py-3 font-mono font-bold text-gray-800">{c.code}</td>
-                                <td className="px-5 py-3 text-gray-700">
-                                  {c.value == null ? <span className="text-rose-500 text-xs">Değer yok (bozuk kayıt)</span> : c.discount_type === 'percentage' ? `%${c.value}` : `${c.value} TL`}
-                                </td>
-                                <td className="px-5 py-3">
-                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-600 uppercase tracking-wide">{c.source}</span>
-                                </td>
-                                <td className="px-5 py-3 text-xs text-gray-500">{c.customer?.name || c.customer?.email || '—'}</td>
-                                <td className="px-5 py-3 text-xs text-gray-500">{c.usage_count}{c.usage_limit ? ` / ${c.usage_limit}` : ' / ∞'}</td>
-                                <td className="px-5 py-3 text-xs text-gray-500">
-                                  {c.expiresAt ? new Date(c.expiresAt).toLocaleDateString('tr-TR') : 'Süresiz'}
-                                  {isExpired && <span className="ml-1.5 text-[10px] font-bold text-rose-600">SÜRESİ DOLDU</span>}
-                                </td>
-                                <td className="px-5 py-3">
-                                  <button
-                                    onClick={() => handleToggleCoupon(c)}
-                                    className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide transition-colors ${
-                                      c.is_active && !isExpired
-                                        ? 'bg-emerald-100 text-emerald-800 border border-emerald-200 hover:bg-emerald-200'
-                                        : 'bg-gray-100 text-gray-500 border border-gray-200 hover:bg-gray-200'
-                                    }`}
-                                  >
-                                    {c.is_active ? 'Aktif' : 'Pasif'}
-                                  </button>
-                                </td>
-                                <td className="px-5 py-3 text-right">
-                                  <button
-                                    onClick={() => handleDeleteCoupon(c)}
-                                    className="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-                                    title="Sil"
-                                  >
-                                    <X size={14} />
-                                  </button>
-                                </td>
-                              </tr>
-                            )
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
+                <CouponsTab
+                  coupons={coupons}
+                  onOpenCreate={() => setShowCouponModal(true)}
+                  onToggleCoupon={handleToggleCoupon}
+                  onDeleteCoupon={handleDeleteCoupon}
+                />
               )}
 
               {/* ===================== BANKA HESAPLARI (HAVALE / EFT) ===================== */}
@@ -3088,125 +2255,15 @@ export default function AdminDashboard() {
 
               {/* ===================== ENTEGRASYONLAR (SMS / E-POSTA) ===================== */}
               {activeTab === 'integrations' && (
-                <>
-                <form onSubmit={handleSaveIntegrationSettings} className="space-y-6 max-w-2xl">
-                  <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-                    <h3 className="font-bold text-gray-900 mb-1">SMS (NETGSM)</h3>
-                    <p className="text-xs text-gray-500 mb-5">Sipariş, kargo, teslimat ve indirim kodu SMS'leri buradan gönderilir. Boş bırakılırsa (henüz hiç girilmediyse) SMS'ler simülasyon modunda kalır, hiçbir şey bozulmaz.</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 mb-1">Kullanıcı Kodu</label>
-                        <input
-                          type="text"
-                          value={integrationForm.netgsm_usercode}
-                          onChange={e => setIntegrationForm({ ...integrationForm, netgsm_usercode: e.target.value })}
-                          placeholder="NETGSM kullanıcı kodunuz"
-                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 mb-1">Şifre</label>
-                        <input
-                          type="password"
-                          value={integrationForm.netgsm_password}
-                          onChange={e => setIntegrationForm({ ...integrationForm, netgsm_password: e.target.value })}
-                          placeholder={integrationSettings?.hasNetgsmPassword ? '•••••••• (değiştirmek için doldurun)' : 'NETGSM şifreniz'}
-                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
-                      </div>
-                      <div className="sm:col-span-2">
-                        <label className="block text-xs font-semibold text-gray-700 mb-1">Mesaj Başlığı (Gönderen Adı)</label>
-                        <input
-                          type="text"
-                          value={integrationForm.netgsm_header}
-                          onChange={e => setIntegrationForm({ ...integrationForm, netgsm_header: e.target.value })}
-                          placeholder="PN PARFUM"
-                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
-                    <h3 className="font-bold text-gray-900 mb-1">E-posta (SMTP)</h3>
-                    <p className="text-xs text-gray-500 mb-5">Her ödemesi onaylanan siparişte aşağıdaki adrese otomatik "Yeni Siparişiniz Var" e-postası gider.</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 mb-1">SMTP Sunucu</label>
-                        <input
-                          type="text"
-                          value={integrationForm.smtp_host}
-                          onChange={e => setIntegrationForm({ ...integrationForm, smtp_host: e.target.value })}
-                          placeholder="mail.kurumsaleposta.com"
-                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 mb-1">Port</label>
-                        <input
-                          type="number"
-                          value={integrationForm.smtp_port}
-                          onChange={e => setIntegrationForm({ ...integrationForm, smtp_port: e.target.value })}
-                          placeholder="465"
-                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 mb-1">Gönderici E-posta / Kullanıcı Adı</label>
-                        <input
-                          type="text"
-                          value={integrationForm.smtp_user}
-                          onChange={e => setIntegrationForm({ ...integrationForm, smtp_user: e.target.value })}
-                          placeholder="siparis@pienparfume.com.tr"
-                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-700 mb-1">Şifre</label>
-                        <input
-                          type="password"
-                          value={integrationForm.smtp_pass}
-                          onChange={e => setIntegrationForm({ ...integrationForm, smtp_pass: e.target.value })}
-                          placeholder={integrationSettings?.hasSmtpPass ? '•••••••• (değiştirmek için doldurun)' : 'E-posta şifreniz'}
-                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
-                      </div>
-                      <div className="sm:col-span-2">
-                        <label className="block text-xs font-semibold text-gray-700 mb-1">Sipariş Bildirimi Gidecek Adres</label>
-                        <input
-                          type="email"
-                          value={integrationForm.admin_order_email}
-                          onChange={e => setIntegrationForm({ ...integrationForm, admin_order_email: e.target.value })}
-                          placeholder="muhasebe@pienparfume.com.tr"
-                          className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <label className="flex items-center gap-3 bg-white border border-gray-200 rounded-2xl p-4 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={integrationForm.whatsapp_enabled}
-                      onChange={e => setIntegrationForm({ ...integrationForm, whatsapp_enabled: e.target.checked })}
-                      className="h-4 w-4"
-                    />
-                    <span className="text-sm font-semibold text-gray-800">Sitede WhatsApp butonunu göster</span>
-                    <span className="text-xs text-gray-500">(değişiklik kaydedince ~5 dk içinde sitede yansır)</span>
-                  </label>
-
-                  <button
-                    type="submit"
-                    disabled={savingId === 'integrations'}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl font-medium text-sm disabled:opacity-50"
-                  >
-                    {savingId === 'integrations' ? 'Kaydediliyor...' : 'Entegrasyon Ayarlarını Kaydet'}
-                  </button>
-                </form>
-                <div className="mt-6">
-                  <ParasutPanel adminFetch={adminFetch} showMsg={showMsg} />
-                </div>
-                </>
+                <IntegrationsTab
+                  integrationForm={integrationForm}
+                  setIntegrationForm={setIntegrationForm}
+                  integrationSettings={integrationSettings}
+                  savingId={savingId}
+                  onSubmit={handleSaveIntegrationSettings}
+                  adminFetch={adminFetch}
+                  showMsg={showMsg}
+                />
               )}
 
               {/* ===================== YAPAY ZEKA ===================== */}
@@ -3244,436 +2301,48 @@ export default function AdminDashboard() {
 
               {/* ===================== PAZARYERI & BAYI API ===================== */}
               {activeTab === 'api' && (
-                <div className="space-y-8">
-                  <ApiKeyPanel adminFetch={adminFetch} showMsg={showMsg} />
-
-                  <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
-                    <h3 className="font-semibold text-gray-900 mb-4">Yeni Bayi / Pazaryeri Ekle</h3>
-                    <form onSubmit={handleAddStore} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div><label className="block text-xs font-semibold mb-1">Mağaza Adı</label><input type="text" value={newStore.name} onChange={e => setNewStore({...newStore, name: e.target.value})} className="w-full border rounded-lg p-2.5 text-sm" required placeholder="Örn: PN Trendyol Ana Mağaza" /></div>
-                      <div><label className="block text-xs font-semibold mb-1">Platform</label><select value={newStore.platform} onChange={e => setNewStore({...newStore, platform: e.target.value})} className="w-full border rounded-lg p-2.5 text-sm"><option value="trendyol">Trendyol</option><option value="hepsiburada">Hepsiburada</option></select></div>
-                      <div><label className="block text-xs font-semibold mb-1">Satıcı ID (Seller ID)</label><input type="text" value={newStore.sellerId} onChange={e => setNewStore({...newStore, sellerId: e.target.value})} className="w-full border rounded-lg p-2.5 text-sm" required /></div>
-                      <div><label className="block text-xs font-semibold mb-1">API Key</label><input type="text" value={newStore.apiKey} onChange={e => setNewStore({...newStore, apiKey: e.target.value})} className="w-full border rounded-lg p-2.5 text-sm" required /></div>
-                      <div className="md:col-span-2"><label className="block text-xs font-semibold mb-1">API Secret</label><input type="password" value={newStore.apiSecret} onChange={e => setNewStore({...newStore, apiSecret: e.target.value})} className="w-full border rounded-lg p-2.5 text-sm" required /></div>
-                      <div className="md:col-span-2"><button type="submit" disabled={savingId === 'add_store'} className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-6 py-2.5 rounded-lg text-sm transition-colors">Bayi Bağla</button></div>
-                    </form>
-                  </div>
-
-                  <div className="bg-white rounded-2xl border shadow-sm overflow-hidden">
-                    <div className="p-6 border-b"><h3 className="font-semibold text-gray-900">Bağlı Mağazalar</h3></div>
-                    <div className="overflow-x-auto">
-                    <table className="w-full text-left">
-                      <thead className="bg-gray-50 border-b text-sm"><tr className="text-gray-500"><th className="px-6 py-4">Mağaza</th><th className="px-6 py-4">Platform</th><th className="px-6 py-4">Satıcı ID</th><th className="px-6 py-4">Durum</th></tr></thead>
-                      <tbody className="divide-y">
-                        {stores.length === 0 ? <tr><td colSpan={4} className="p-8 text-center text-gray-500">Kayıtlı mağaza bulunmuyor</td></tr> : stores.map(s => (
-                          <tr key={s.id} className="hover:bg-gray-50 text-sm">
-                            <td className="px-6 py-4 font-medium">{s.name}</td>
-                            <td className="px-6 py-4 capitalize">{s.platform}</td>
-                            <td className="px-6 py-4 font-mono text-xs">{s.sellerId}</td>
-                            <td className="px-6 py-4"><span className={`px-2 py-1 rounded-full text-xs font-semibold ${s.isActive ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{s.isActive ? 'Aktif' : 'Pasif'}</span></td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                    </div>
-                  </div>
-                </div>
+                <ApiStoresTab
+                  stores={stores}
+                  newStore={newStore}
+                  setNewStore={setNewStore}
+                  savingId={savingId}
+                  onAddStore={handleAddStore}
+                  adminFetch={adminFetch}
+                  showMsg={showMsg}
+                />
               )}
 
               {/* ===================== URUN & STOK YONETIMI ===================== */}
               {activeTab === 'products' && (
-                <div className="space-y-6">
-                  {/* Top Subtab Switcher */}
-                  <div className="bg-white p-2 rounded-2xl border border-gray-200 shadow-sm flex flex-wrap gap-2">
-                    <button
-                      onClick={() => setProductSubTab('catalog')}
-                      className={`flex-1 min-w-[160px] py-2.5 px-4 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-2 ${
-                        productSubTab === 'catalog'
-                          ? 'bg-indigo-600 text-white shadow-sm'
-                          : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
-                      }`}
-                    >
-                      <Box size={16} /> Tekil Ürün Kataloğu ({products.length})
-                    </button>
-
-                    <button
-                      onClick={() => setProductSubTab('showcase')}
-                      className={`flex-1 min-w-[160px] py-2.5 px-4 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-2 ${
-                        productSubTab === 'showcase'
-                          ? 'bg-indigo-600 text-white shadow-sm'
-                          : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
-                      }`}
-                    >
-                      <Award size={16} /> Vitrin Seçimi
-                    </button>
-
-                    <button
-                      onClick={() => setProductSubTab('dealer')}
-                      className={`flex-1 min-w-[160px] py-2.5 px-4 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-2 ${
-                        productSubTab === 'dealer'
-                          ? 'bg-indigo-600 text-white shadow-sm'
-                          : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
-                      }`}
-                    >
-                      <Tag size={16} /> Bayi Fiyatları
-                    </button>
-
-                    <button
-                      onClick={() => setProductSubTab('bulk_price')}
-                      className={`flex-1 min-w-[160px] py-2.5 px-4 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-2 ${
-                        productSubTab === 'bulk_price'
-                          ? 'bg-indigo-600 text-white shadow-sm'
-                          : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
-                      }`}
-                    >
-                      <Percent size={16} /> Toplu Fiyat Güncelleme
-                    </button>
-
-                    <button
-                      onClick={() => setProductSubTab('excel')}
-                      className={`flex-1 min-w-[160px] py-2.5 px-4 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-2 ${
-                        productSubTab === 'excel'
-                          ? 'bg-indigo-600 text-white shadow-sm'
-                          : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
-                      }`}
-                    >
-                      <UploadCloud size={16} /> Excel Toplu Aktarım
-                    </button>
-                  </div>
-
-                  {/* SUBTAB 1: TEKIL URUN KATALOGU */}
-                  {productSubTab === 'catalog' && (
-                    <div className="space-y-6">
-                      {/* Search & Filter & Add Button Bar */}
-                      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div className="flex flex-col sm:flex-row gap-3 flex-1">
-                          <div className="relative flex-1 max-w-md">
-                            <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                            <input 
-                              type="text" 
-                              placeholder="SKU, Parfüm Adı, Koku Ailesi veya Tarz ara..." 
-                              value={productSearch}
-                              onChange={e => setProductSearch(e.target.value)}
-                              className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                            />
-                            {productSearch && (
-                              <button onClick={() => setProductSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
-                                <X size={14} />
-                              </button>
-                            )}
-                          </div>
-
-                          <select
-                            value={productGenderFilter}
-                            onChange={e => setProductGenderFilter(e.target.value)}
-                            className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700"
-                          >
-                            <option value="all">Tüm Cinsiyetler</option>
-                            <option value="Erkek">Erkek</option>
-                            <option value="Kadın">Kadın</option>
-                            <option value="Unisex">Unisex</option>
-                          </select>
-
-                          <select
-                            value={productStatusFilter}
-                            onChange={e => setProductStatusFilter(e.target.value)}
-                            className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-medium text-gray-700"
-                          >
-                            <option value="all">Tüm Durumlar</option>
-                            <option value="ACTIVE">Yalnızca Aktif</option>
-                            <option value="PASSIVE">Yalnızca Pasif</option>
-                          </select>
-                        </div>
-
-                        <button
-                          onClick={handleOpenCreateProduct}
-                          className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-sm flex items-center justify-center gap-2 whitespace-nowrap"
-                        >
-                          <PackagePlus size={16} /> Yeni Parfüm Ekle
-                        </button>
-                      </div>
-
-                      {/* Products Table */}
-                      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-left border-collapse text-xs">
-                            <thead>
-                              <tr className="bg-gray-50/80 border-b border-gray-200 text-gray-500 font-semibold uppercase tracking-wider">
-                                <th className="px-6 py-4">SKU / Kod</th>
-                                <th className="px-6 py-4">Parfüm İsmi</th>
-                                <th className="px-6 py-4">Koku Ailesi / Cinsiyet</th>
-                                <th className="px-6 py-4">Koku Piramidi (Notalar)</th>
-                                <th className="px-6 py-4">Kalıcılık / Yayılım</th>
-                                <th className="px-6 py-4">Fiyat & Stok</th>
-                                <th className="px-6 py-4">Durum</th>
-                                <th className="px-6 py-4 text-right sticky right-0 bg-gray-50 shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)]">İşlemler</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-gray-100">
-                              {filteredProducts.length === 0 ? (
-                                <tr>
-                                  <td colSpan={8} className="p-12 text-center text-gray-400">
-                                    <Box size={36} className="mx-auto mb-2 opacity-30" />
-                                    Aranan kriterlere uygun parfüm bulunamadı.
-                                  </td>
-                                </tr>
-                              ) : (
-                                filteredProducts.map((prod: any) => {
-                                  const listing = prod.marketplaceListings?.find((l: any) => l.platform === 'trendyol') || prod.marketplaceListings?.[0]
-                                  const priceVal = listing?.price || 850
-                                  const stockVal = listing?.stock !== undefined ? listing.stock : 50
-
-                                  return (
-                                    <tr key={prod.sku} className="hover:bg-gray-50/70 transition-colors">
-                                      <td className="px-6 py-4">
-                                        <div className="font-mono font-bold text-indigo-700 text-sm">PN {prod.sku}</div>
-                                      </td>
-                                      <td className="px-6 py-4">
-                                        <div className="font-semibold text-gray-900 text-sm">{prod.original_name}</div>
-                                        <div className="text-[10px] text-gray-400 truncate max-w-[160px]">{prod.mood_tag || 'Özel Seri'}</div>
-                                      </td>
-                                      <td className="px-6 py-4">
-                                        <div className="flex flex-col gap-1 items-start">
-                                          <span className="font-semibold text-gray-700">{Array.isArray(prod.fragrance_family) ? prod.fragrance_family.join(', ') : prod.fragrance_family}</span>
-                                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                                            prod.gender?.toLowerCase() === 'kadın' ? 'bg-rose-100 text-rose-700' :
-                                            prod.gender?.toLowerCase() === 'erkek' ? 'bg-blue-100 text-blue-700' : 'bg-purple-100 text-purple-700'
-                                          }`}>
-                                            {prod.gender || 'Unisex'}
-                                          </span>
-                                        </div>
-                                      </td>
-                                      <td className="px-6 py-4 max-w-xs">
-                                        <div className="text-[11px] text-gray-600 line-clamp-1">
-                                          <span className="font-bold text-gray-400">Üst:</span> {prod.top_notes || '-'}
-                                        </div>
-                                        <div className="text-[11px] text-gray-600 line-clamp-1">
-                                          <span className="font-bold text-gray-400">Kalp:</span> {prod.heart_notes || '-'}
-                                        </div>
-                                        <div className="text-[11px] text-gray-600 line-clamp-1">
-                                          <span className="font-bold text-gray-400">Dip:</span> {prod.base_notes || '-'}
-                                        </div>
-                                      </td>
-                                      <td className="px-6 py-4 whitespace-nowrap">
-                                        <div className="text-gray-700 font-medium">Kalıcılık: <span className="font-bold text-indigo-600">{prod.longevity_score || 9}/10</span></div>
-                                        <div className="text-gray-500 text-[10px]">Yayılım: <span className="font-bold text-indigo-600">{prod.sillage_score || 8}/10</span></div>
-                                      </td>
-                                      <td className="px-6 py-4 whitespace-nowrap">
-                                        <div className="font-bold text-gray-900 text-sm">{priceVal} TL</div>
-                                        <div className={`text-[10px] font-semibold ${stockVal > 10 ? 'text-emerald-600' : 'text-rose-600'}`}>
-                                          Stok: {stockVal} Adet
-                                        </div>
-                                      </td>
-                                      <td className="px-6 py-4 whitespace-nowrap">
-                                        <button
-                                          onClick={() => handleToggleProductStatus(prod)}
-                                          className={`px-2.5 py-1 rounded-full text-[10px] font-semibold transition-colors ${
-                                            prod.publish_status === 'ACTIVE'
-                                              ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
-                                              : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
-                                          }`}
-                                          title="Durumu Değiştir"
-                                        >
-                                          {prod.publish_status === 'ACTIVE' ? '✅ Aktif' : '⏸️ Pasif'}
-                                        </button>
-                                      </td>
-                                      <td className="px-6 py-4 text-right whitespace-nowrap sticky right-0 bg-white shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.12)]">
-                                        <div className="flex items-center justify-end gap-1.5">
-                                          <button
-                                            onClick={() => handleOpenEditProduct(prod)}
-                                            className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-medium transition-colors"
-                                          >
-                                            Düzenle
-                                          </button>
-                                          <button
-                                            onClick={() => handleDeleteProduct(prod.sku)}
-                                            disabled={savingId === `del_${prod.sku}`}
-                                            className="px-2 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-xs font-medium transition-colors"
-                                            title="Sil"
-                                          >
-                                            Sil
-                                          </button>
-                                        </div>
-                                      </td>
-                                    </tr>
-                                  )
-                                })
-                              )}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* SUBTAB: VITRIN SECIMI (COK SATANLAR / INDIRIMDE) */}
-                  {productSubTab === 'showcase' && (
-                    <div className="space-y-4">
-                      <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
-                        <p className="text-sm text-gray-500 mb-1">
-                          Ana sayfadaki "Çok Satanlar" vitrini ve <code className="bg-gray-100 px-1.5 py-0.5 rounded text-xs">/indirimli-parfum</code> sayfası burada işaretlediğiniz ürünleri gösterir. Her vitrin en fazla <strong>10 ürünle</strong> sınırlıdır; hiç seçim yapılmazsa "Çok Satanlar" otomatik seçime döner.
-                        </p>
-                        <div className="flex items-center gap-4 mt-3 text-xs font-semibold">
-                          <span className={`px-2.5 py-1 rounded-full ${products.filter((p: any) => p.is_featured).length >= 10 ? 'bg-rose-100 text-rose-700' : 'bg-indigo-50 text-indigo-700'}`}>
-                            Çok Satanlar: {products.filter((p: any) => p.is_featured).length} / 10
-                          </span>
-                          <span className={`px-2.5 py-1 rounded-full ${products.filter((p: any) => p.is_on_sale).length >= 10 ? 'bg-rose-100 text-rose-700' : 'bg-amber-50 text-amber-700'}`}>
-                            İndirimde: {products.filter((p: any) => p.is_on_sale).length} / 10
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
-                        <div className="relative mb-4">
-                          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                          <input
-                            type="text"
-                            placeholder="SKU veya ürün adıyla ara..."
-                            value={showcaseSearch}
-                            onChange={e => setShowcaseSearch(e.target.value)}
-                            className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-10 pr-4 py-2.5 text-sm"
-                          />
-                        </div>
-
-                        <div className="overflow-x-auto max-h-[560px] overflow-y-auto">
-                          <table className="w-full text-sm">
-                            <thead className="sticky top-0 bg-white">
-                              <tr className="border-b border-gray-200 text-left text-xs text-gray-500 uppercase tracking-wider">
-                                <th className="px-3 py-2">SKU</th>
-                                <th className="px-3 py-2">Ürün</th>
-                                <th className="px-3 py-2 text-center">Çok Satanlar</th>
-                                <th className="px-3 py-2 text-center">İndirimde</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {products
-                                .filter((p: any) => {
-                                  if (!showcaseSearch) return true
-                                  const q = showcaseSearch.toLowerCase()
-                                  return p.sku.toLowerCase().includes(q) || (p.original_name || '').toLowerCase().includes(q)
-                                })
-                                .map((p: any) => (
-                                  <tr key={p.sku} className="border-b border-gray-100 last:border-0 hover:bg-gray-50/50">
-                                    <td className="px-3 py-2 font-mono font-bold text-gray-800">{p.sku}</td>
-                                    <td className="px-3 py-2 text-gray-600 truncate max-w-[240px]">{p.seo_name || p.original_name}</td>
-                                    <td className="px-3 py-2 text-center">
-                                      <button
-                                        onClick={() => handleToggleShowcase(p, 'is_featured')}
-                                        disabled={!p.is_featured && products.filter((x: any) => x.is_featured).length >= 10}
-                                        className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-                                          p.is_featured ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
-                                        }`}
-                                      >
-                                        {p.is_featured ? 'Seçili' : 'Seç'}
-                                      </button>
-                                    </td>
-                                    <td className="px-3 py-2 text-center">
-                                      <button
-                                        onClick={() => handleToggleShowcase(p, 'is_on_sale')}
-                                        disabled={!p.is_on_sale && products.filter((x: any) => x.is_on_sale).length >= 10}
-                                        className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-                                          p.is_on_sale ? 'bg-amber-500 text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
-                                        }`}
-                                      >
-                                        {p.is_on_sale ? 'Seçili' : 'Seç'}
-                                      </button>
-                                    </td>
-                                  </tr>
-                                ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {productSubTab === 'dealer' && (
-                    <DealerPricesTab
-                      products={products}
-                      adminFetch={adminFetch}
-                      showMsg={showMsg}
-                      onDealerPriceSaved={(sku, dealerPrice) =>
-                        setProducts((prev: any[]) => prev.map((p: any) => p.sku === sku ? { ...p, dealer_price: dealerPrice } : p))
-                      }
-                    />
-                  )}
-
-                  {/* SUBTAB 2: TOPLU FIYAT GUNCELLEME */}
-                  {productSubTab === 'bulk_price' && (
-                    <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
-                      <h3 className="font-semibold text-gray-900 mb-2">Toplu Fiyat Değişikliği (% Zam / % İndirim)</h3>
-                      <p className="text-sm text-gray-500 mb-6">Seçilen platformdaki tüm parfümlerin fiyatlarını tek tıkla toplu olarak artırın veya azaltın.</p>
-                      <form onSubmit={handleBulkPriceUpdate} className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                        <div>
-                          <label className="block text-xs font-semibold mb-1 text-gray-700">Hedef Platform</label>
-                          <select value={bulkPriceData.platform} onChange={e => setBulkPriceData({...bulkPriceData, platform: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm">
-                            <option value="all">Tüm Platformlar & Kendi Sitemiz</option>
-                            <option value="trendyol">Yalnızca Trendyol</option>
-                            <option value="hepsiburada">Yalnızca Hepsiburada</option>
-                          </select>
-                        </div>
-                        <div>
-                          <label className="block text-xs font-semibold mb-1 text-gray-700">Ürün Grubu (Koku Ailesi)</label>
-                          <select value={bulkPriceData.family} onChange={e => setBulkPriceData({...bulkPriceData, family: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm">
-                            <option value="all">Tüm Ürünler</option>
-                            <option value="Odunsu">Odunsu</option>
-                            <option value="Çiçeksi">Çiçeksi</option>
-                            <option value="Baharatlı">Baharatlı</option>
-                            <option value="Ferah">Ferah</option>
-                            <option value="Oryantal">Oryantal</option>
-                            <option value="Tatlı">Tatlı</option>
-                            <option value="Meyveli">Meyveli</option>
-                          </select>
-                        </div>
-                        <div>
-                          <label className="block text-xs font-semibold mb-1 text-gray-700">İşlem Tipi</label>
-                          <select value={bulkPriceData.type} onChange={e => setBulkPriceData({...bulkPriceData, type: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm">
-                            <option value="zam">Fiyat Artışı (% Zam)</option>
-                            <option value="indirim">Fiyat Düşüşü (% İndirim)</option>
-                          </select>
-                        </div>
-                        <div>
-                          <label className="block text-xs font-semibold mb-1 text-gray-700">Yüzde (%)</label>
-                          <input type="number" step="0.01" placeholder="Örn: 15" value={bulkPriceData.percentage} onChange={e => setBulkPriceData({...bulkPriceData, percentage: e.target.value})} className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm" required />
-                        </div>
-                        <div className="sm:col-span-4">
-                          <button type="submit" disabled={savingId === 'bulk_price'} className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-6 py-3 rounded-xl text-xs transition-colors shadow-sm">
-                            {savingId === 'bulk_price' ? 'Güncelleniyor...' : 'Fiyatları Toplu Güncelle'}
-                          </button>
-                        </div>
-                      </form>
-                    </div>
-                  )}
-
-                  {productSubTab === 'excel' && (
-                    <ProductExcelPanel adminFetch={adminFetch} onApplied={() => fetchData('/api/admin/products', setProducts)} />
-                  )}
-
-                  {/* SUBTAB 3: EXCEL TOPLU AKTARIM */}
-                  {productSubTab === 'excel' && (
-                    <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm">
-                      <h3 className="font-semibold text-gray-900 mb-2">Excel Ürün Aktarımı (Toplu Yükleme / Güncelleme)</h3>
-                      <p className="text-sm text-gray-500 mb-6">Trendyol veya sistem formatındaki Excel dosyasını seçerek ürünleri anında güncelleyin veya yeni ürünler ekleyin.</p>
-                      <label className="border-2 border-dashed border-gray-300 hover:border-indigo-500 rounded-2xl p-8 flex flex-col items-center justify-center cursor-pointer transition-colors bg-gray-50/50">
-                        <UploadCloud size={48} className="text-indigo-600 mb-2" />
-                        <span className="text-sm font-semibold text-gray-900">Excel Dosyası Seçin</span>
-                        <span className="text-xs text-gray-500 mt-1">.xlsx veya .xls formatı</span>
-                        <input type="file" accept=".xlsx, .xls" onChange={handleFileUpload} className="hidden" />
-                      </label>
-                      {importProgress && (
-                        <div className="mt-4 p-4 bg-indigo-50 rounded-xl border border-indigo-100">
-                          <div className="flex justify-between text-xs font-semibold text-indigo-900 mb-1">
-                            <span>Aktarılıyor...</span>
-                            <span>{importProgress.current} / {importProgress.total}</span>
-                          </div>
-                          <div className="w-full bg-indigo-200 rounded-full h-2">
-                            <div className="bg-indigo-600 h-2 rounded-full transition-all" style={{ width: `${(importProgress.current / importProgress.total) * 100}%` }} />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
+                <ProductsTab
+                  productSubTab={productSubTab}
+                  setProductSubTab={setProductSubTab}
+                  products={products}
+                  setProducts={setProducts}
+                  filteredProducts={filteredProducts}
+                  productSearch={productSearch}
+                  setProductSearch={setProductSearch}
+                  productGenderFilter={productGenderFilter}
+                  setProductGenderFilter={setProductGenderFilter}
+                  productStatusFilter={productStatusFilter}
+                  setProductStatusFilter={setProductStatusFilter}
+                  showcaseSearch={showcaseSearch}
+                  setShowcaseSearch={setShowcaseSearch}
+                  bulkPriceData={bulkPriceData}
+                  setBulkPriceData={setBulkPriceData}
+                  importProgress={importProgress}
+                  savingId={savingId}
+                  onOpenCreateProduct={handleOpenCreateProduct}
+                  onOpenEditProduct={handleOpenEditProduct}
+                  onToggleProductStatus={handleToggleProductStatus}
+                  onDeleteProduct={handleDeleteProduct}
+                  onToggleShowcase={handleToggleShowcase}
+                  onBulkPriceUpdate={handleBulkPriceUpdate}
+                  onFileUpload={handleFileUpload}
+                  onRefreshProducts={() => fetchData('/api/admin/products', setProducts)}
+                  adminFetch={adminFetch}
+                  showMsg={showMsg}
+                />
               )}
 
               {/* ===================== MALİYET HESAPLAMA ===================== */}
@@ -3698,122 +2367,15 @@ export default function AdminDashboard() {
 
               {/* ===================== YORUMLAR & UGC YÖNETİMİ ===================== */}
               {activeTab === 'reviews' && (
-                <div className="space-y-6">
-                  {/* Filter bar */}
-                  <div className="bg-white rounded-2xl border border-gray-200 p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => setReviewFilter('all')}
-                        className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${reviewFilter === 'all' ? 'bg-indigo-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
-                      >
-                        Tümü ({reviews.length})
-                      </button>
-                      <button
-                        onClick={() => setReviewFilter('pending')}
-                        className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${reviewFilter === 'pending' ? 'bg-amber-600 text-white' : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'}`}
-                      >
-                        Onay Bekleyenler ({reviews.filter(r => !r.isApproved).length})
-                      </button>
-                      <button
-                        onClick={() => setReviewFilter('approved')}
-                        className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors ${reviewFilter === 'approved' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'}`}
-                      >
-                        Yayındakiler ({reviews.filter(r => r.isApproved).length})
-                      </button>
-                    </div>
-
-                    <button
-                      onClick={() => fetchData('/api/admin/reviews', setReviews)}
-                      className="px-4 py-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl text-xs font-medium text-gray-700 flex items-center gap-2"
-                    >
-                      <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Listeyi Yenile
-                    </button>
-                  </div>
-
-                  {/* Reviews List */}
-                  {reviews.length === 0 ? (
-                    <div className="p-16 bg-white rounded-2xl border border-gray-200 text-center text-gray-400 text-sm">
-                      <MessageSquare className="mx-auto mb-2 text-gray-300" size={32} />
-                      Henüz müşteri yorumu bulunmuyor.
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {reviews
-                        .filter(r => {
-                          if (reviewFilter === 'pending') return !r.isApproved
-                          if (reviewFilter === 'approved') return r.isApproved
-                          return true
-                        })
-                        .map((rev) => (
-                          <div key={rev.id} className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm flex flex-col justify-between">
-                            <div>
-                              <div className="flex items-start justify-between gap-2 mb-3">
-                                <div>
-                                  <div className="flex items-center gap-2 mb-1">
-                                    <span className="font-mono text-xs font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded border border-indigo-100">
-                                      PN {rev.product?.sku || rev.productSku}
-                                    </span>
-                                    <span className="text-xs font-semibold text-gray-800">
-                                      {rev.product?.original_name || 'Parfüm'}
-                                    </span>
-                                  </div>
-                                  <div className="text-xs text-gray-600 font-medium flex items-center gap-2">
-                                    <span>{rev.customerName}</span>
-                                    <span className="text-[10px] text-gray-400 font-mono">
-                                      {new Date(rev.createdAt).toLocaleDateString('tr-TR')}
-                                    </span>
-                                  </div>
-                                </div>
-
-                                <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                                  rev.isApproved 
-                                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' 
-                                    : 'bg-amber-100 text-amber-800 border border-amber-200'
-                                }`}>
-                                  {rev.isApproved ? 'Yayında' : 'Onay Bekliyor'}
-                                </span>
-                              </div>
-
-                              {/* Rating Stars */}
-                              <div className="flex items-center gap-1 text-amber-400 mb-2">
-                                {[1, 2, 3, 4, 5].map((s) => (
-                                  <Star key={s} size={14} className={s <= rev.rating ? "fill-amber-400 text-amber-400" : "text-gray-300"} />
-                                ))}
-                                <span className="text-xs font-bold text-gray-700 ml-1.5">{rev.rating}/5</span>
-                              </div>
-
-                              {/* Comment */}
-                              <p className="text-xs text-gray-700 bg-gray-50 p-3 rounded-xl border border-gray-100 italic leading-relaxed">
-                                "{rev.comment}"
-                              </p>
-                            </div>
-
-                            {/* Action Buttons */}
-                            <div className="flex items-center justify-between gap-3 mt-4 pt-3 border-t border-gray-100">
-                              <button
-                                onClick={() => handleToggleReviewApproval(rev.id, rev.isApproved)}
-                                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 ${
-                                  rev.isApproved
-                                    ? 'bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200'
-                                    : 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                                }`}
-                              >
-                                {rev.isApproved ? 'Yayından Kaldır' : '✓ Onayla ve Yayınla'}
-                              </button>
-
-                              <button
-                                onClick={() => handleDeleteReview(rev.id)}
-                                className="py-2 px-3 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl text-xs font-medium transition-colors"
-                                title="Yorumu Sil"
-                              >
-                                <Trash2 size={14} />
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                    </div>
-                  )}
-                </div>
+                <ReviewsTab
+                  reviews={reviews}
+                  reviewFilter={reviewFilter}
+                  setReviewFilter={setReviewFilter}
+                  loading={loading}
+                  onRefresh={() => fetchData('/api/admin/reviews', setReviews)}
+                  onToggleApproval={handleToggleReviewApproval}
+                  onDelete={handleDeleteReview}
+                />
               )}
             </>
           )}
