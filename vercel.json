@@ -10,7 +10,7 @@
     },
     {
       "path": "/api/cron/parasut-sync",
-      "schedule": "0 * * * *"
+      "schedule": "0 7,11,15 * * *"
     }
   ]
 }

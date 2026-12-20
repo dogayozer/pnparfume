@@ -57,10 +57,13 @@ export async function GET(req: Request) {
 
     // Bu uç herkese açık (mix sayfaları kullanıyor) — bayi fiyatı sadece admin'e dönmeli.
     if (!requireAdmin(req)) {
-      return NextResponse.json(products.map(({ dealer_price, ...rest }) => rest))
+      return NextResponse.json(
+        products.map(({ dealer_price, ...rest }) => rest),
+        { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } }
+      )
     }
 
-    return NextResponse.json(products)
+    return NextResponse.json(products, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch (error) {
     console.error('Fetch admin products error:', error)
     return NextResponse.json({ error: 'Ürünler getirilemedi' }, { status: 500 })
