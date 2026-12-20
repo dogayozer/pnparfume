@@ -22,7 +22,10 @@ export async function GET() {
       profiles[sku][family] = (profiles[sku][family] || 0) + row.absolute_weight_pct
     }
 
-    return NextResponse.json({ profiles })
+    return NextResponse.json(
+      { profiles },
+      { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400' } }
+    )
   } catch (error) {
     console.error('Fetch family profiles error:', error)
     return NextResponse.json({ error: 'Aile profilleri alınamadı' }, { status: 500 })

@@ -15,11 +15,19 @@ export async function GET() {
       where: { rule_key: { in: ['SHIPPING_COST', 'FREE_SHIPPING_LIMIT'] } }
     })
     const byKey = Object.fromEntries(rules.map(r => [r.rule_key, r.rule_value]))
-    if (FREE_SHIPPING_FOR_ALL) return NextResponse.json({ shippingCost: 0, freeShippingLimit: 0 })
-    return NextResponse.json({
-      shippingCost: byKey.SHIPPING_COST ?? 120,
-      freeShippingLimit: byKey.FREE_SHIPPING_LIMIT ?? 1000
-    })
+    if (FREE_SHIPPING_FOR_ALL) {
+      return NextResponse.json(
+        { shippingCost: 0, freeShippingLimit: 0 },
+        { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } }
+      )
+    }
+    return NextResponse.json(
+      {
+        shippingCost: byKey.SHIPPING_COST ?? 120,
+        freeShippingLimit: byKey.FREE_SHIPPING_LIMIT ?? 1000
+      },
+      { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } }
+    )
   } catch (error) {
     console.error('Shipping rules fetch error:', error)
     // Hata durumunda önceki sabit kodlanmış değerlere düş — sepet sayfası asla kırılmasın.
