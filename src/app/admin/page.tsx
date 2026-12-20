@@ -33,6 +33,12 @@ import CustomersTab from './CustomersTab'
 import OrdersTab from './OrdersTab'
 import ProductsTab from './ProductsTab'
 import ReviewsTab from './ReviewsTab'
+import TrendyolOrderModal from './TrendyolOrderModal'
+import OrderDetailModal from './OrderDetailModal'
+import CustomerDetailModal from './CustomerDetailModal'
+import ProductModal from './ProductModal'
+import { HepsijetModal, ShippingModal } from './ShippingModals'
+import { PasswordModal, CouponModal, VersionModal, LabelPickerModal } from './AdminUtilityModals'
 
 type ScenarioRule = { id: string; rule_key: string; rule_value: number; description: string; is_active: boolean }
 type AiConfig = { id: string; system_prompt: string; active_campaign: string | null; can_give_discount: boolean; discount_limit: number }
@@ -2382,1379 +2388,154 @@ export default function AdminDashboard() {
         </main>
       </div>
 
-      {/* ===================== ADMIN SIFRE & GUVENLIK MODALI ===================== */}
       {showPasswordModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
-                  <ShieldCheck size={20} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-gray-900">Admin Hesap & Şifre Yönetimi</h3>
-                  <p className="text-xs text-gray-500">Yönetici kimlik bilgilerinizi güncelleyin</p>
-                </div>
-              </div>
-              <button onClick={() => setShowPasswordModal(false)} className="p-2 text-gray-400 hover:text-gray-600">
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={handleChangePassword} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Mevcut Şifreniz *</label>
-                <div className="relative">
-                  <input 
-                    type={showCurrentPass ? 'text' : 'password'}
-                    value={currentPassInput} 
-                    onChange={e => setCurrentPassInput(e.target.value)}
-                    placeholder="Mevcut yönetici şifreniz"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-3 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowCurrentPass(!showCurrentPass)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  >
-                    {showCurrentPass ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              </div>
-
-              <div className="pt-2 border-t border-gray-100">
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Kullanıcı Adı</label>
-                <input 
-                  type="text" 
-                  value={newUsernameInput} 
-                  onChange={e => setNewUsernameInput(e.target.value)}
-                  placeholder="admin"
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Yeni Şifre (Değiştirmek istemiyorsanız boş bırakın)</label>
-                <div className="relative">
-                  <input 
-                    type={showNewPass ? 'text' : 'password'}
-                    value={newPassInput} 
-                    onChange={e => setNewPassInput(e.target.value)}
-                    placeholder="En az 6 karakter"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-3 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPass(!showNewPass)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  >
-                    {showNewPass ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </button>
-                </div>
-              </div>
-
-              {newPassInput && (
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Yeni Şifre Tekrar</label>
-                  <input 
-                    type="password"
-                    value={newPassConfirm} 
-                    onChange={e => setNewPassConfirm(e.target.value)}
-                    placeholder="Yeni şifreyi tekrar girin"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    required
-                  />
-                </div>
-              )}
-
-              <div className="pt-3 flex gap-3">
-                <button 
-                  type="button" 
-                  onClick={() => setShowPasswordModal(false)} 
-                  className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-xl text-xs font-medium transition-colors"
-                >
-                  Vazgeç
-                </button>
-                <button 
-                  type="submit" 
-                  disabled={savingId === 'change_pass'}
-                  className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-xs font-medium transition-colors shadow-sm disabled:opacity-50"
-                >
-                  {savingId === 'change_pass' ? 'Kaydediliyor...' : 'Bilgileri Güncelle'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <PasswordModal
+          currentPassInput={currentPassInput}
+          setCurrentPassInput={setCurrentPassInput}
+          showCurrentPass={showCurrentPass}
+          setShowCurrentPass={setShowCurrentPass}
+          newUsernameInput={newUsernameInput}
+          setNewUsernameInput={setNewUsernameInput}
+          newPassInput={newPassInput}
+          setNewPassInput={setNewPassInput}
+          showNewPass={showNewPass}
+          setShowNewPass={setShowNewPass}
+          newPassConfirm={newPassConfirm}
+          setNewPassConfirm={setNewPassConfirm}
+          savingId={savingId}
+          onClose={() => setShowPasswordModal(false)}
+          onSubmit={handleChangePassword}
+        />
       )}
 
-      {/* ===================== YENİ KUPON MODALI ===================== */}
       {showCouponModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
-                  <Tag size={20} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-gray-900">Yeni Kupon Oluştur</h3>
-                  <p className="text-xs text-gray-500">Elle, özel bir kampanya kodu tanımlayın</p>
-                </div>
-              </div>
-              <button onClick={() => setShowCouponModal(false)} className="p-2 text-gray-400 hover:text-gray-600">
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateCoupon} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Kupon Kodu *</label>
-                <input
-                  type="text"
-                  value={newCoupon.code}
-                  onChange={e => setNewCoupon({ ...newCoupon, code: e.target.value.toUpperCase() })}
-                  placeholder="ÖRN: YILBASI2026"
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Tür</label>
-                  <select
-                    value={newCoupon.discount_type}
-                    onChange={e => setNewCoupon({ ...newCoupon, discount_type: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  >
-                    <option value="percentage">Yüzde (%)</option>
-                    <option value="fixed">Sabit Tutar (TL)</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Değer *</label>
-                  <input
-                    type="number"
-                    value={newCoupon.value}
-                    onChange={e => setNewCoupon({ ...newCoupon, value: Number(e.target.value) })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Min. Sepet Tutarı (TL)</label>
-                <input
-                  type="number"
-                  value={newCoupon.min_order_amount}
-                  onChange={e => setNewCoupon({ ...newCoupon, min_order_amount: e.target.value })}
-                  placeholder="Boş = limitsiz (Örn: 2300)"
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Kullanım Limiti</label>
-                  <input
-                    type="number"
-                    value={newCoupon.usage_limit}
-                    onChange={e => setNewCoupon({ ...newCoupon, usage_limit: e.target.value })}
-                    placeholder="Boş = sınırsız"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Geçerlilik (Gün)</label>
-                  <input
-                    type="number"
-                    value={newCoupon.expiresInDays}
-                    onChange={e => setNewCoupon({ ...newCoupon, expiresInDays: e.target.value })}
-                    placeholder="Boş = süresiz"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-              </div>
-
-              <div className="pt-3 flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => setShowCouponModal(false)}
-                  className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 rounded-xl text-xs font-medium transition-colors"
-                >
-                  Vazgeç
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingId === 'create_coupon'}
-                  className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl text-xs font-medium transition-colors shadow-sm disabled:opacity-50"
-                >
-                  {savingId === 'create_coupon' ? 'Oluşturuluyor...' : 'Kuponu Oluştur'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <CouponModal
+          newCoupon={newCoupon}
+          setNewCoupon={setNewCoupon}
+          savingId={savingId}
+          onClose={() => setShowCouponModal(false)}
+          onSubmit={handleCreateCoupon}
+        />
       )}
 
-      {/* ===================== VERSIYON & CHANGELOG MODALI ===================== */}
       {showVersionModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-hidden shadow-2xl flex flex-col animate-in fade-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
-                  <History size={20} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-gray-900">PN Parfüm Sürüm & Değişiklik Günlüğü</h3>
-                  <p className="text-xs text-gray-500">Güncel Canlı Versiyon: <span className="font-mono font-bold text-indigo-600">{SYSTEM_VERSION}</span> (Build {SYSTEM_BUILD_DATE})</p>
-                </div>
-              </div>
-              <button onClick={() => setShowVersionModal(false)} className="p-2 text-gray-400 hover:text-gray-700 rounded-full">
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className="p-6 overflow-y-auto space-y-5 flex-1">
-              {CHANGELOG.map((rel, idx) => (
-                <div key={idx} className="bg-gray-50/80 rounded-2xl p-5 border border-gray-100 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-gray-900 text-base">{rel.version}</span>
-                      <span className="font-mono text-[11px] bg-gray-200 text-gray-700 px-2 py-0.5 rounded font-semibold">{rel.code}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${rel.badgeColor}`}>{rel.type}</span>
-                      <span className="text-xs text-gray-400 font-mono">{rel.date}</span>
-                    </div>
-                  </div>
-
-                  <h4 className="text-sm font-semibold text-gray-800">{rel.title}</h4>
-
-                  <ul className="space-y-1.5 text-xs text-gray-600 list-disc list-inside">
-                    {rel.changes.map((c, cIdx) => (
-                      <li key={cIdx}>{c}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        <VersionModal
+          systemVersion={SYSTEM_VERSION}
+          buildDate={SYSTEM_BUILD_DATE}
+          changelog={CHANGELOG}
+          onClose={() => setShowVersionModal(false)}
+        />
       )}
 
-      {/* ===================== ETIKET TASARIM SECIM MODALI (10x10 CM) ===================== */}
       {labelPickerTarget && (
-        <div className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-bold text-gray-900">Etiket Tasarımı Seçin (10×10 cm)</h3>
-                <p className="text-xs text-gray-500 mt-0.5">Sipariş #{labelPickerTarget.title}</p>
-              </div>
-              <button onClick={() => setLabelPickerTarget(null)} className="p-1.5 text-gray-400 hover:text-gray-700 rounded-lg hover:bg-gray-100">
-                <X size={18} />
-              </button>
-            </div>
-            <div className="grid grid-cols-1 gap-2.5">
-              <button
-                onClick={() => {
-                  printTrendyolLabel(labelPickerTarget.order, true)
-                  setLabelPickerTarget(null)
-                }}
-                className="w-full text-left p-4 rounded-xl border-2 border-indigo-200 bg-indigo-50/60 hover:bg-indigo-100/70 transition-colors"
-              >
-                <div className="font-bold text-sm text-indigo-900 flex items-center gap-2"><Printer size={15} /> Sipariş Açıklaması Var</div>
-                <div className="text-xs text-indigo-700 mt-0.5">Ürün/paket içeriği kutusu etikette görünür (10×10 cm).</div>
-              </button>
-              <button
-                onClick={() => {
-                  printTrendyolLabel(labelPickerTarget.order, false)
-                  setLabelPickerTarget(null)
-                }}
-                className="w-full text-left p-4 rounded-xl border-2 border-gray-200 bg-gray-50 hover:bg-gray-100 transition-colors"
-              >
-                <div className="font-bold text-sm text-gray-900 flex items-center gap-2"><Printer size={15} /> Sipariş Açıklaması Yok</div>
-                <div className="text-xs text-gray-600 mt-0.5">Ürün içeriği gizlenir; yalnızca alıcı, adres ve barkod basılır (10×10 cm).</div>
-              </button>
-            </div>
-          </div>
-        </div>
+        <LabelPickerModal
+          target={labelPickerTarget}
+          onClose={() => setLabelPickerTarget(null)}
+        />
       )}
 
-      {/* ===================== TRENDYOL SIPARIS DETAY MODALI ===================== */}
       {selectedTrendyolOrder && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col">
-            <div className="px-7 py-5 border-b border-gray-100 flex items-center justify-between bg-orange-50/40">
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 text-orange-800 border border-orange-200">Trendyol</span>
-                  <h2 className="text-lg font-bold text-gray-900">#{selectedTrendyolOrder.orderNumber || selectedTrendyolOrder.trendyolOrderId}</h2>
-                  <span className="text-xs text-gray-500">{selectedTrendyolOrder.store?.name}</span>
-                </div>
-                <p className="text-xs text-gray-500 mt-1">
-                  Sipariş Tarihi: {selectedTrendyolOrder.orderDate ? new Date(selectedTrendyolOrder.orderDate).toLocaleString('tr-TR') : '-'} · Durum: {selectedTrendyolOrder.status}
-                </p>
-              </div>
-              <button onClick={() => setSelectedTrendyolOrder(null)} className="p-2 text-gray-400 hover:text-gray-700 rounded-xl hover:bg-white">
-                <X size={20} />
-              </button>
-            </div>
-            <div className="p-7 overflow-y-auto space-y-4 text-sm">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-gray-50 rounded-2xl p-4">
-                <div>
-                  <div className="text-xs font-semibold text-gray-500 uppercase">Müşteri</div>
-                  <div className="font-semibold text-gray-900 mt-1">{selectedTrendyolOrder.customerName || '-'}</div>
-                  <div className="text-xs text-gray-600">{selectedTrendyolOrder.customerPhone || '-'}</div>
-                  <div className="text-xs text-gray-600">{selectedTrendyolOrder.customerCity || '-'}{selectedTrendyolOrder.isCommercial ? ' · Kurumsal' : ''}</div>
-                </div>
-                <div>
-                  <div className="text-xs font-semibold text-gray-500 uppercase">Kargo & Tutar</div>
-                  <div className="font-semibold text-gray-900 mt-1">{selectedTrendyolOrder.cargoProviderName || '-'}</div>
-                  <div className="font-mono text-xs text-gray-600 select-all">{selectedTrendyolOrder.shipmentTrackingNo || 'Takip No Yok'}</div>
-                  <div className="font-bold text-gray-900 mt-1">{selectedTrendyolOrder.totalPrice.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TL</div>
-                </div>
-              </div>
-              <div className="bg-gray-50 rounded-2xl p-4">
-                <div className="text-xs font-semibold text-gray-500 uppercase mb-1.5">Teslimat Adresi</div>
-                <div className="text-xs text-gray-700">
-                  {(() => {
-                    const a = (selectedTrendyolOrder.shipmentAddress ?? {}) as { fullAddress?: string; district?: string; city?: string; postalCode?: string }
-                    return [a.fullAddress, [a.district, a.city].filter(Boolean).join(' / '), a.postalCode].filter(Boolean).join(' — ') || '-'
-                  })()}
-                </div>
-              </div>
-              <div>
-                <div className="text-xs font-semibold text-gray-500 uppercase mb-2">Paket İçeriği</div>
-                <div className="divide-y divide-gray-100 border border-gray-200 rounded-2xl overflow-hidden">
-                  {(Array.isArray(selectedTrendyolOrder.lines) ? (selectedTrendyolOrder.lines as { productName?: string; barcode?: string; quantity?: number; amount?: number }[]) : []).map((l, idx) => (
-                    <div key={idx} className="px-4 py-2.5 flex items-center justify-between text-xs">
-                      <div>
-                        <span className="font-semibold text-gray-900">{l.quantity ?? 1}× </span>
-                        <span>{l.productName || l.barcode || '-'}</span>
-                        {l.barcode && <span className="ml-2 font-mono text-[10px] text-gray-400">({l.barcode})</span>}
-                      </div>
-                      {typeof l.amount === 'number' && <span className="font-medium text-gray-700">{l.amount.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TL</span>}
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-gray-100">
-                <button
-                  onClick={() => {
-                    setLabelPickerTarget({ title: selectedTrendyolOrder.orderNumber || selectedTrendyolOrder.trendyolOrderId, order: toMarketplaceLabelOrder(selectedTrendyolOrder) })
-                  }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-800 hover:bg-gray-900 text-white rounded-xl text-xs font-semibold"
-                >
-                  <Printer size={14} /> Etiket Bas
-                </button>
-                {selectedTrendyolOrder.parasutIssuedAt ? (
-                  <button
-                    disabled={trendyolBusyId === selectedTrendyolOrder.id}
-                    onClick={() => handleTrendyolPdf(selectedTrendyolOrder)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold disabled:opacity-50"
-                  >
-                    <Download size={14} /> Fatura PDF İndir
-                  </button>
-                ) : selectedTrendyolOrder.parasutStatus !== 'draft' && (
-                  <button
-                    disabled={trendyolBusyId === selectedTrendyolOrder.id || selectedTrendyolOrder.parasutStatus === 'creating' || selectedTrendyolOrder.status === 'Cancelled'}
-                    onClick={() => handleTrendyolInvoice(selectedTrendyolOrder)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold disabled:opacity-50"
-                  >
-                    <FileText size={14} /> {selectedTrendyolOrder.parasutStatus === 'error' ? 'Faturayı Yeniden Dene' : "Paraşüt'e Taslak Fatura Gönder"}
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
+        <TrendyolOrderModal
+          order={selectedTrendyolOrder}
+          trendyolBusyId={trendyolBusyId}
+          onClose={() => setSelectedTrendyolOrder(null)}
+          onPrintLabel={setLabelPickerTarget}
+          onDownloadPdf={handleTrendyolPdf}
+          onCreateInvoice={handleTrendyolInvoice}
+        />
       )}
 
-      {/* ===================== SIPARIS DETAY MODALI ===================== */}
       {selectedOrder && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col animate-in fade-in zoom-in-95 duration-200">
-            <div className="px-8 py-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
-              <div>
-                <div className="flex items-center gap-3">
-                  <h2 className="text-xl font-bold text-gray-900">Sipariş #{selectedOrder.orderNumber}</h2>
-                  {getStatusBadge(selectedOrder.status)}
-                  {getPaytrBadge(selectedOrder)}
-                  {parasutBadge(selectedOrder)}
-                  {(!selectedOrder.paymentMethod || selectedOrder.paymentMethod === 'card') && (
-                    <a href={PAYTR_URL} target="_blank" rel="noopener noreferrer" title={`PayTR'da bu numarayla arayın: ${selectedOrder.orderNumber}`} className="text-[11px] font-semibold text-blue-600 hover:underline">PayTR'da aç ↗</a>
-                  )}
-                </div>
-                {(() => { const info = getPaymentInfo(selectedOrder); return info ? (
-                  <p className={`mt-1.5 text-xs ${info.tone === 'error' ? 'text-red-600' : 'text-amber-700'}`}>{info.text}</p>
-                ) : null })()}
-                <p className="text-xs text-gray-500 mt-1">
-                  Sipariş Tarihi: {new Date(selectedOrder.createdAt).toLocaleString('tr-TR')}
-                  {selectedOrder.paymentMethod && <> · Ödeme: {selectedOrder.paymentMethod === 'card' ? 'Kredi/Banka Kartı' : selectedOrder.paymentMethod === 'bank_transfer_intl' ? 'Havale/EFT (yurt dışı)' : 'Havale/EFT (Türkiye)'}</>}
-                </p>
-                <ParasutPdfButton order={selectedOrder} adminFetch={adminFetch} showMsg={showMsg} />
-                <ParasutInvoiceControl
-                  order={selectedOrder}
-                  adminFetch={adminFetch}
-                  showMsg={showMsg}
-                  onResult={(id, patch) => {
-                    setOrders(prev => prev.map(o => (o.id === id ? { ...o, ...patch } : o)))
-                    setSelectedOrder(prev => (prev && prev.id === id ? { ...prev, ...patch } : prev))
-                  }}
-                />
-                {selectedOrder.status === 'awaiting_transfer' && (
-                  <button
-                    onClick={async () => { if (await adminConfirm(`${selectedOrder.orderNumber} siparişi için havale/EFT ödemesini hesabınızda gördünüz mü? Onaylarsanız sipariş "Hazırlanıyor" olur ve müşteriye SMS gider.`, { title: 'Havale/EFT Ödemesini Onayla', tone: 'default', confirmLabel: 'Ödeme Alındı' })) handleUpdateOrderStatus(selectedOrder.id, 'paid') }}
-                    className="mt-2 px-3 py-1.5 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-xs font-semibold"
-                  >
-                    Ödeme Alındı
-                  </button>
-                )}
-              </div>
-              <button 
-                onClick={() => setSelectedOrder(null)} 
-                className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className="p-8 overflow-y-auto space-y-6 flex-1">
-              {selectedOrder.customerNote && (
-                <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl">
-                  <div className="text-xs font-semibold text-amber-800 mb-1">Müşteri Sipariş Açıklaması</div>
-                  <p className="text-sm text-amber-900 whitespace-pre-wrap break-words">{selectedOrder.customerNote}</p>
-                </div>
-              )}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Müşteri Bilgileri */}
-                <div className="bg-gray-50/80 rounded-2xl p-5 border border-gray-100 space-y-4">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 flex items-center gap-2">
-                    <User size={14} /> Müşteri & Teslimat Bilgileri
-                  </h3>
-                  
-                  <div>
-                    <div className="font-semibold text-gray-900 text-base">{selectedOrder.customerName || selectedOrder.customer?.name || 'Misafir Müşteri'}</div>
-                    <div className="text-xs text-gray-500 mt-0.5">{selectedOrder.customerEmail || selectedOrder.customer?.email || '-'}</div>
-                  </div>
-
-                  {(selectedOrder.customerPhone || selectedOrder.customer?.phone) && (
-                    <div className="flex items-center justify-between pt-2 border-t border-gray-200/60">
-                      <div className="text-sm font-mono text-gray-700 flex items-center gap-1.5">
-                        <Phone size={14} className="text-gray-400" />
-                        {selectedOrder.customerPhone || selectedOrder.customer?.phone}
-                      </div>
-                      <a 
-                        href={`https://wa.me/${(selectedOrder.customerPhone || selectedOrder.customer?.phone || '').replace(/[^0-9]/g, '')}?text=Merhaba%20${encodeURIComponent(selectedOrder.customerName || '')},%20PN%20Parfüm%20siparişiniz%20hakkında%20bilgilendirme:`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-colors shadow-sm"
-                      >
-                        <MessageCircle size={13} /> WhatsApp
-                      </a>
-                    </div>
-                  )}
-
-                  <div className="pt-2 border-t border-gray-200/60">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-xs text-gray-400 font-medium flex items-center gap-1"><MapPin size={12} /> Teslimat Adresi</span>
-                      <button 
-                        onClick={() => {
-                          if (selectedOrder.customerAddress) {
-                            navigator.clipboard.writeText(selectedOrder.customerAddress)
-                            setCopiedAddr(true)
-                            setTimeout(() => setCopiedAddr(false), 2000)
-                          }
-                        }}
-                        className="text-[11px] text-indigo-600 hover:underline flex items-center gap-1"
-                      >
-                        {copiedAddr ? <Check size={11} /> : <Copy size={11} />}
-                        {copiedAddr ? 'Kopyalandı' : 'Adresi Kopyala'}
-                      </button>
-                    </div>
-                    <p className="text-xs text-gray-800 bg-white p-3 rounded-xl border border-gray-200 leading-relaxed font-sans">
-                      {selectedOrder.customerAddress || 'Adres bilgisi girilmedi'}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Kargo & Lojistik */}
-                <div className="bg-gray-50/80 rounded-2xl p-5 border border-gray-100 flex flex-col justify-between">
-                  <div className="space-y-4">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 flex items-center gap-2">
-                      <Truck size={14} /> Kargo & Lojistik Takip
-                    </h3>
-
-                    {selectedOrder.cargoCompany ? (
-                      <div className="bg-white p-4 rounded-xl border border-gray-200 space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-gray-400 font-medium">Kargo Firması:</span>
-                          <span className="font-bold text-gray-900 text-sm">{selectedOrder.cargoCompany}</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-gray-400 font-medium">Takip Numarası:</span>
-                          <span className="font-mono font-bold text-indigo-600 text-sm">{selectedOrder.trackingCode || 'Belirtilmedi'}</span>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="bg-amber-50/70 border border-amber-200 p-4 rounded-xl text-xs text-amber-800">
-                        Henüz kargo takip bilgisi girilmedi. Aşağıdaki butondan kargo firması ve takip kodu ekleyebilirsiniz.
-                      </div>
-                    )}
-
-                    {selectedOrder.combinedWithOrderId && (
-                      <div className="bg-blue-50 border border-blue-200 p-3 rounded-xl text-xs text-blue-800">
-                        <span className="font-semibold">Paydaş Kargo Kodu:</span> {selectedOrder.combinedWithOrderId}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="pt-4 mt-4 border-t border-gray-200/60">
-                    <button
-                      onClick={() => {
-                        setShippingModalOrder(selectedOrder)
-                        setCargoCompanyInput(selectedOrder.cargoCompany || 'Yurtiçi Kargo')
-                        setTrackingCodeInput(selectedOrder.trackingCode || '')
-                      }}
-                      className="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition-colors shadow-sm"
-                    >
-                      <Truck size={15} /> {selectedOrder.cargoCompany ? 'Kargo Bilgilerini Güncelle' : 'Kargoya Teslim Et & Takip Kodu Gir'}
-                    </button>
-
-                    {/* HepsiJET entegrasyonu */}
-                    {selectedOrder.cargoCompany?.trim().toLowerCase() === 'hepsijet' && selectedOrder.trackingCode ? (
-                      <div className="mt-3 grid grid-cols-3 gap-2">
-                        <button onClick={() => openHepsijetLabel(selectedOrder)} className="bg-white border border-orange-300 text-orange-700 hover:bg-orange-50 font-medium py-2 rounded-xl text-[11px]">Etiket (PDF)</button>
-                        <button onClick={() => checkHepsijetStatus(selectedOrder)} className="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 font-medium py-2 rounded-xl text-[11px]">Durum Sorgula</button>
-                        <button onClick={() => cancelHepsijet(selectedOrder)} className="bg-white border border-red-300 text-red-600 hover:bg-red-50 font-medium py-2 rounded-xl text-[11px]">Gönderiyi İptal Et</button>
-                      </div>
-                    ) : (
-                      !['pending', 'awaiting_transfer', 'cancelled'].includes(selectedOrder.status) && (
-                        <button
-                          onClick={() => openHepsijet(selectedOrder)}
-                          className="mt-3 w-full bg-orange-500 hover:bg-orange-600 text-white font-medium py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition-colors"
-                        >
-                          <Truck size={15} /> HepsiJET'e Gönder
-                        </button>
-                      )
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Sipariş İçeriği Tablosu */}
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3 flex items-center gap-2">
-                  <Package size={14} /> Sipariş Edilen Parfümler & Ürünler
-                </h3>
-                <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-                  <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead>
-                      <tr className="bg-gray-50 border-b border-gray-200 text-gray-500 font-semibold">
-                        <th className="px-4 py-3">Ürün Adı</th>
-                        <th className="px-4 py-3">SKU</th>
-                        <th className="px-4 py-3 text-center">Adet</th>
-                        <th className="px-4 py-3 text-right">Birim Fiyat</th>
-                        <th className="px-4 py-3 text-right">Toplam</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                      {Array.isArray(selectedOrder.items) && selectedOrder.items.length > 0 ? (
-                        selectedOrder.items.map((it: any, idx: number) => (
-                          <tr key={idx} className="hover:bg-gray-50/50">
-                            <td className="px-4 py-3 font-medium text-gray-900">{it.name || 'Özel Harman Parfüm'}</td>
-                            <td className="px-4 py-3 font-mono text-gray-500">PN {it.sku}</td>
-                            <td className="px-4 py-3 text-center font-bold">{it.quantity || 1}</td>
-                            <td className="px-4 py-3 text-right text-gray-600">{it.price} TL</td>
-                            <td className="px-4 py-3 text-right font-semibold text-gray-900">{(it.price || 0) * (it.quantity || 1)} TL</td>
-                          </tr>
-                        ))
-                      ) : (
-                        <tr>
-                          <td colSpan={5} className="p-4 text-center text-gray-400">Ürün detayı bulunamadı</td>
-                        </tr>
-                      )}
-                    </tbody>
-                    <tfoot className="bg-gray-50/50 border-t border-gray-200">
-                      <tr>
-                        <td colSpan={4} className="px-4 py-2.5 text-right font-medium text-gray-600">Toplam Sipariş Tutarı:</td>
-                        <td className="px-4 py-2.5 text-right font-bold text-gray-900 text-sm">{selectedOrder.totalAmount} TL</td>
-                      </tr>
-                    </tfoot>
-                  </table>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Modal Footer */}
-            <div className="px-8 py-5 border-t border-gray-100 bg-gray-50/80 flex flex-wrap items-center justify-between gap-3">
-              <div className="text-xs text-gray-500 font-medium">Hızlı Durum Değiştir:</div>
-              <div className="flex flex-wrap items-center gap-2">
-                {selectedOrder.status !== 'paid' && (
-                  <button 
-                    onClick={() => handleUpdateOrderStatus(selectedOrder.id, 'paid')}
-                    disabled={savingId === `order_${selectedOrder.id}`}
-                    className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold transition-colors shadow-sm flex items-center gap-1.5"
-                  >
-                    <Settings size={14} /> İşleme Al (Hazırlanıyor)
-                  </button>
-                )}
-
-                {selectedOrder.status !== 'delivered' && (
-                  <button 
-                    onClick={() => handleUpdateOrderStatus(selectedOrder.id, 'delivered')}
-                    disabled={savingId === `order_${selectedOrder.id}`}
-                    className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold transition-colors shadow-sm flex items-center gap-1.5"
-                  >
-                    <CheckCircle size={14} /> Teslim Edildi
-                  </button>
-                )}
-
-                {selectedOrder.status !== 'cancelled' && (
-                  <button 
-                    onClick={async () => {
-                      if (await adminConfirm('Siparişi iptal etmek istediğinize emin misiniz?', { title: 'Siparişi İptal Et', confirmLabel: 'Evet, İptal Et' })) {
-                        handleUpdateOrderStatus(selectedOrder.id, 'cancelled')
-                      }
-                    }}
-                    disabled={savingId === `order_${selectedOrder.id}`}
-                    className="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-semibold transition-colors"
-                  >
-                    <XCircle size={14} /> Siparişi İptal Et
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
+        <OrderDetailModal
+          order={selectedOrder}
+          paytrUrl={PAYTR_URL}
+          copiedAddr={copiedAddr}
+          savingId={savingId}
+          getStatusBadge={getStatusBadge}
+          getPaytrBadge={getPaytrBadge}
+          getPaymentInfo={getPaymentInfo}
+          adminFetch={adminFetch}
+          showMsg={showMsg}
+          onClose={() => setSelectedOrder(null)}
+          onCopyAddress={(addr) => {
+            navigator.clipboard.writeText(addr)
+            setCopiedAddr(true)
+            setTimeout(() => setCopiedAddr(false), 2000)
+          }}
+          onParasutResult={(id, patch) => {
+            setOrders(prev => prev.map(o => (o.id === id ? { ...o, ...patch } : o)))
+            setSelectedOrder(prev => (prev && prev.id === id ? { ...prev, ...patch } : prev))
+          }}
+          onUpdateStatus={handleUpdateOrderStatus}
+          onOpenShippingModal={(o) => {
+            setShippingModalOrder(o)
+            setCargoCompanyInput(o.cargoCompany || 'Yurtiçi Kargo')
+            setTrackingCodeInput(o.trackingCode || '')
+          }}
+          onOpenHepsijet={openHepsijet}
+          onOpenHepsijetLabel={openHepsijetLabel}
+          onCheckHepsijetStatus={checkHepsijetStatus}
+          onCancelHepsijet={cancelHepsijet}
+        />
       )}
 
-      {/* ===================== MUSTERI & ELCI DETAY MODALI ===================== */}
       {selectedCustomer && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-hidden shadow-2xl flex flex-col animate-in fade-in zoom-in-95 duration-200">
-            {/* Modal Header */}
-            <div className="px-8 py-6 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white font-bold text-lg flex items-center justify-center shadow-md">
-                  {(selectedCustomer.name || selectedCustomer.email).charAt(0).toUpperCase()}
-                </div>
-                <div>
-                  <div className="flex items-center gap-3">
-                    <h2 className="text-xl font-bold text-gray-900">{selectedCustomer.name || 'İsimsiz Üye'}</h2>
-                    {getPartnerBadge(selectedCustomer.partner_type)}
-                  </div>
-                  <p className="text-xs text-gray-500 mt-0.5 font-mono">{selectedCustomer.email}</p>
-                </div>
-              </div>
-              <button 
-                onClick={() => setSelectedCustomer(null)} 
-                className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            {/* Modal Sub-tabs */}
-            <div className="flex border-b border-gray-100 px-8 bg-gray-50/30">
-              <button 
-                onClick={() => setCustomerModalTab('profile')}
-                className={`py-3 px-4 text-xs font-semibold border-b-2 transition-colors flex items-center gap-2 ${customerModalTab === 'profile' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
-              >
-                <User size={14} /> Profil & Demografi
-              </button>
-              <button 
-                onClick={() => setCustomerModalTab('partner')}
-                className={`py-3 px-4 text-xs font-semibold border-b-2 transition-colors flex items-center gap-2 ${customerModalTab === 'partner' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
-              >
-                <Award size={14} /> Elçilik, Rol & Cüzdan
-              </button>
-              <button 
-                onClick={() => setCustomerModalTab('cart')}
-                className={`py-3 px-4 text-xs font-semibold border-b-2 transition-colors flex items-center gap-2 ${customerModalTab === 'cart' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
-              >
-                <ShoppingCart size={14} /> Canlı Sepet
-                {Array.isArray(selectedCustomer.cart) && selectedCustomer.cart.length > 0 && (
-                  <span className="bg-amber-500 text-white text-[10px] px-1.5 py-0.2 rounded-full font-bold">{selectedCustomer.cart.length}</span>
-                )}
-              </button>
-              <button 
-                onClick={() => setCustomerModalTab('history')}
-                className={`py-3 px-4 text-xs font-semibold border-b-2 transition-colors flex items-center gap-2 ${customerModalTab === 'history' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
-              >
-                <Package size={14} /> Siparişler & Kuponlar
-              </button>
-            </div>
-
-            {/* Modal Body */}
-            <div className="p-8 overflow-y-auto space-y-6 flex-1">
-              {/* TAB 1: Profil & Demografi */}
-              {customerModalTab === 'profile' && (
-                <div className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100">
-                      <span className="text-xs text-gray-400 font-medium block mb-1">Hesap Adı Soyadı</span>
-                      <span className="font-semibold text-gray-900 text-sm">{selectedCustomer.name || 'Belirtilmedi'}</span>
-                    </div>
-
-                    <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100">
-                      <span className="text-xs text-gray-400 font-medium block mb-1">E-posta Adresi</span>
-                      <span className="font-mono text-gray-900 text-sm">{selectedCustomer.email}</span>
-                    </div>
-
-                    <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100 flex items-center justify-between">
-                      <div>
-                        <span className="text-xs text-gray-400 font-medium block mb-1">Telefon Numarası</span>
-                        <span className="font-mono text-gray-900 text-sm">{selectedCustomer.phone || 'Belirtilmedi'}</span>
-                      </div>
-                      {selectedCustomer.phone && (
-                        <a 
-                          href={`https://wa.me/${selectedCustomer.phone.replace(/[^0-9]/g, '')}?text=Merhaba%20${encodeURIComponent(selectedCustomer.name || '')},%20PN%20Parfüm'den%20ulaşıyoruz.`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg flex items-center gap-1 shadow-sm"
-                        >
-                          <MessageCircle size={13} /> WhatsApp
-                        </a>
-                      )}
-                    </div>
-
-                    <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100">
-                      <span className="text-xs text-gray-400 font-medium block mb-1">Meslek / Sektör</span>
-                      <span className="font-medium text-gray-900 text-sm">{selectedCustomer.profession || 'Belirtilmedi'}</span>
-                    </div>
-
-                    <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100">
-                      <span className="text-xs text-gray-400 font-medium block mb-1">Doğum Tarihi / Yılı</span>
-                      <span className="font-medium text-gray-900 text-sm">{selectedCustomer.birth_date || selectedCustomer.birth_year || 'Belirtilmedi'}</span>
-                    </div>
-
-                    <div className="bg-gray-50 p-4 rounded-2xl border border-gray-100">
-                      <span className="text-xs text-gray-400 font-medium block mb-1">Sisteme Son Giriş</span>
-                      <span className="font-semibold text-indigo-700 text-sm">
-                        {selectedCustomer.lastLogin ? new Date(selectedCustomer.lastLogin).toLocaleString('tr-TR') : 'Giriş Kaydı Yok'}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Teslimat Adresi */}
-                  <div className="bg-gray-50 p-5 rounded-2xl border border-gray-100">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
-                        <MapPin size={13} /> Kayıtlı Teslimat Adresi
-                      </span>
-                      {selectedCustomer.address && (
-                        <button 
-                          onClick={() => {
-                            navigator.clipboard.writeText(selectedCustomer.address || '')
-                            setCopiedAddr(true)
-                            setTimeout(() => setCopiedAddr(false), 2000)
-                          }}
-                          className="text-[11px] text-indigo-600 hover:underline flex items-center gap-1"
-                        >
-                          {copiedAddr ? <Check size={11} /> : <Copy size={11} />}
-                          {copiedAddr ? 'Kopyalandı' : 'Kopyala'}
-                        </button>
-                      )}
-                    </div>
-                    <p className="text-sm text-gray-800 bg-white p-4 rounded-xl border border-gray-200 leading-relaxed font-sans">
-                      {selectedCustomer.address || 'Kullanıcının kayıtlı adresi bulunmuyor.'}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {/* TAB 2: Elçilik & Cüzdan Yönetimi (Form) */}
-              {customerModalTab === 'partner' && (
-                <form onSubmit={handleUpdateCustomer} className="space-y-6">
-                  <div className="bg-amber-50/60 border border-amber-200 p-4 rounded-2xl text-xs text-amber-900 flex items-start gap-3">
-                    <Award className="text-amber-600 flex-shrink-0 mt-0.5" size={18} />
-                    <div>
-                      <span className="font-bold">Elçilik & İş Ortaklığı Paneli</span>
-                      <p className="mt-0.5 text-amber-800">
-                        Buradan kullanıcıya influencer veya B2B ortağı rolü atayabilir, cüzdanına satış komisyonu yükleyebilir veya tester kotasını güncelleyebilirsiniz.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1.5">Üyelik Rolü</label>
-                      <select 
-                        value={editCustomerData.partner_type} 
-                        onChange={e => setEditCustomerData({...editCustomerData, partner_type: e.target.value})}
-                        className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium"
-                      >
-                        <option value="retail">Bireysel Müşteri (Retail)</option>
-                        <option value="influencer">🌟 Influencer / Marka Elçisi</option>
-                        <option value="b2b_sampler">📦 B2B Sampler / İş Ortağı</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1.5">Özel Davet / Elçi Kodu</label>
-                      <div className="w-full bg-gray-100 border border-gray-200 rounded-xl p-3 text-sm font-mono text-gray-700">
-                        {selectedCustomer.referral_code || 'Sistem tarafından henüz kod üretilmedi'}
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1.5">Kimin Referansıyla Üye Oldu</label>
-                      <div className="w-full bg-gray-100 border border-gray-200 rounded-xl p-3 text-sm font-mono text-gray-700">
-                        {selectedCustomer.referredByCode || '— Doğrudan üye oldu —'}
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1.5">Cüzdan Bakiyesi (TL)</label>
-                      <input 
-                        type="number" 
-                        step="0.01"
-                        value={editCustomerData.wallet_balance}
-                        onChange={e => setEditCustomerData({...editCustomerData, wallet_balance: parseFloat(e.target.value) || 0})}
-                        className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm font-semibold text-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 mb-1.5">Hak Edilen Tester Kotası (Adet)</label>
-                      <input 
-                        type="number" 
-                        value={editCustomerData.earned_samples}
-                        onChange={e => setEditCustomerData({...editCustomerData, earned_samples: parseInt(e.target.value) || 0})}
-                        className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm font-semibold text-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="pt-4 border-t border-gray-100 flex justify-end">
-                    <button 
-                      type="submit" 
-                      disabled={savingId === 'save_customer'}
-                      className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-6 py-2.5 rounded-xl text-sm transition-colors shadow-sm disabled:opacity-50 flex items-center gap-2"
-                    >
-                      <Save size={16} /> {savingId === 'save_customer' ? 'Kaydediliyor...' : 'Değişiklikleri Kaydet'}
-                    </button>
-                  </div>
-                </form>
-              )}
-
-              {/* TAB 3: Canlı Sepet Analizi (Terk Edilmiş Sepet) */}
-              {customerModalTab === 'cart' && (
-                <div className="space-y-6">
-                  {Array.isArray(selectedCustomer.cart) && selectedCustomer.cart.length > 0 ? (
-                    <>
-                      <div className="bg-emerald-50/70 border border-emerald-200 p-4 rounded-2xl flex items-center justify-between">
-                        <div>
-                          <div className="font-bold text-emerald-900 text-sm flex items-center gap-2">
-                            <ShoppingCart size={16} /> Sepet Dolu ({selectedCustomer.cart.length} Farklı Ürün)
-                          </div>
-                          <p className="text-xs text-emerald-700 mt-0.5">
-                            Müşteri bu ürünleri sepetine ekledi ancak henüz satın almayı tamamlamadı.
-                          </p>
-                        </div>
-
-                        {selectedCustomer.phone && (
-                          <a 
-                            href={`https://wa.me/${selectedCustomer.phone.replace(/[^0-9]/g, '')}?text=Merhaba%20${encodeURIComponent(selectedCustomer.name || '')},%20PN%20Parfüm%20sepetinizdeki%20ürünleriniz%20için%20özel%20ayrıcalıklar%20sizi%20bekliyor!`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-sm"
-                          >
-                            <MessageCircle size={14} /> Sepet Hatırlatması Gönder
-                          </a>
-                        )}
-                      </div>
-
-                      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-                        <div className="overflow-x-auto">
-                        <table className="w-full text-left text-xs">
-                          <thead>
-                            <tr className="bg-gray-50 border-b border-gray-200 text-gray-500 font-semibold">
-                              <th className="px-4 py-3">Ürün Adı</th>
-                              <th className="px-4 py-3">SKU</th>
-                              <th className="px-4 py-3 text-center">Adet</th>
-                              <th className="px-4 py-3 text-right">Birim Fiyat</th>
-                              <th className="px-4 py-3 text-right">Toplam</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-gray-100">
-                            {selectedCustomer.cart.map((it: any, idx: number) => (
-                              <tr key={idx} className="hover:bg-gray-50/50">
-                                <td className="px-4 py-3 font-medium text-gray-900">{it.name || 'Özel Harman Parfüm'}</td>
-                                <td className="px-4 py-3 font-mono text-gray-500">PN {it.sku}</td>
-                                <td className="px-4 py-3 text-center font-bold">{it.quantity || 1}</td>
-                                <td className="px-4 py-3 text-right text-gray-600">{it.price} TL</td>
-                                <td className="px-4 py-3 text-right font-semibold text-gray-900">{(it.price || 0) * (it.quantity || 1)} TL</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                          <tfoot className="bg-gray-50/50 border-t border-gray-200">
-                            <tr>
-                              <td colSpan={4} className="px-4 py-3 text-right font-medium text-gray-600">Sepet Toplam Tutarı:</td>
-                              <td className="px-4 py-3 text-right font-bold text-gray-900 text-sm">
-                                {selectedCustomer.cart.reduce((sum: number, it: any) => sum + ((it.price || 0) * (it.quantity || 1)), 0)} TL
-                              </td>
-                            </tr>
-                          </tfoot>
-                        </table>
-                        </div>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="bg-gray-50 rounded-2xl p-12 text-center text-gray-400 border border-dashed border-gray-200">
-                      <ShoppingCart size={40} className="mx-auto mb-2 opacity-30" />
-                      <p className="text-sm font-medium text-gray-600">Müşterinin sepeti şu anda boş</p>
-                      <p className="text-xs text-gray-400 mt-1">Kullanıcı sepete ürün eklediğinde burada canlı olarak listelenecektir.</p>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* TAB 4: Siparişler & Kuponlar */}
-              {customerModalTab === 'history' && (
-                <div className="space-y-6">
-                  {/* Sipariş Geçmişi */}
-                  <div>
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3 flex items-center gap-1.5">
-                      <Package size={14} /> Geçmiş Siparişleri ({selectedCustomer.orders?.length || 0})
-                    </h4>
-                    {Array.isArray(selectedCustomer.orders) && selectedCustomer.orders.length > 0 ? (
-                      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-                        <div className="overflow-x-auto">
-                        <table className="w-full text-left text-xs">
-                          <thead>
-                            <tr className="bg-gray-50 border-b border-gray-200 text-gray-500 font-semibold">
-                              <th className="px-4 py-3">Sipariş No</th>
-                              <th className="px-4 py-3">Tutar</th>
-                              <th className="px-4 py-3">Durum</th>
-                              <th className="px-4 py-3">Tarih</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-gray-100">
-                            {selectedCustomer.orders.map((o: any) => (
-                              <tr key={o.id} className="hover:bg-gray-50/50">
-                                <td className="px-4 py-3 font-mono font-semibold text-gray-900">{o.orderNumber}</td>
-                                <td className="px-4 py-3 font-bold text-gray-900">{o.totalAmount} TL</td>
-                                <td className="px-4 py-3">{getStatusBadge(o.status)}</td>
-                                <td className="px-4 py-3 text-gray-500">{new Date(o.createdAt).toLocaleDateString('tr-TR')}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="p-6 bg-gray-50 rounded-2xl text-center text-gray-400 text-xs border">
-                        Henüz siparişi bulunmuyor.
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Kupon Kasası */}
-                  <div>
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3 flex items-center gap-1.5">
-                      <Tag size={14} /> Tanımlı Kuponları ({selectedCustomer.coupons?.length || 0})
-                    </h4>
-                    {Array.isArray(selectedCustomer.coupons) && selectedCustomer.coupons.length > 0 ? (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {selectedCustomer.coupons.map((cp: any) => (
-                          <div key={cp.id} className="p-3 bg-gray-50 rounded-xl border border-gray-200 flex items-center justify-between">
-                            <div>
-                              <div className="font-mono font-bold text-indigo-700 text-xs">{cp.code}</div>
-                              <div className="text-[10px] text-gray-500">
-                                {cp.discount_type === 'percentage' ? `%${cp.value} İndirim` : `${cp.value} TL İndirim`}
-                              </div>
-                            </div>
-                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${cp.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-200 text-gray-600'}`}>
-                              {cp.is_active ? 'Aktif' : 'Kullanıldı'}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="p-6 bg-gray-50 rounded-2xl text-center text-gray-400 text-xs border">
-                        Tanımlı kupon bulunmuyor.
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+        <CustomerDetailModal
+          customer={selectedCustomer}
+          activeTab={customerModalTab}
+          setActiveTab={setCustomerModalTab}
+          editCustomerData={editCustomerData}
+          setEditCustomerData={setEditCustomerData}
+          copiedAddr={copiedAddr}
+          savingId={savingId}
+          getPartnerBadge={getPartnerBadge}
+          getStatusBadge={getStatusBadge}
+          onClose={() => setSelectedCustomer(null)}
+          onCopyAddress={(addr) => {
+            navigator.clipboard.writeText(addr)
+            setCopiedAddr(true)
+            setTimeout(() => setCopiedAddr(false), 2000)
+          }}
+          onUpdateCustomer={handleUpdateCustomer}
+        />
       )}
 
-      {/* ===================== KARGOYA TESLIM ET MODALI ===================== */}
       {hepsijetOrder && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4" onClick={() => !hjBusy && setHepsijetOrder(null)}>
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4" onClick={e => e.stopPropagation()}>
-            <div>
-              <h3 className="font-bold text-gray-900">HepsiJET'e Gönder</h3>
-              <p className="text-xs text-gray-500">#{hepsijetOrder.orderNumber} — {hepsijetOrder.customerName || hepsijetOrder.customer?.name || 'Müşteri'}</p>
-            </div>
-            <div className="text-xs text-gray-600 bg-gray-50 border border-gray-200 rounded-xl p-3 whitespace-pre-wrap">{hepsijetOrder.customerAddress || 'Adres yok'}</div>
-            <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">İl ve ilçe adresten tahmin edildi. HepsiJET adres kaydıyla uyuşması için lütfen kontrol edin.</p>
-            <div className="grid grid-cols-2 gap-3">
-              <label className="text-xs text-gray-600">İl
-                <input value={hjCity} onChange={e => setHjCity(e.target.value)} className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900" placeholder="İstanbul" />
-              </label>
-              <label className="text-xs text-gray-600">İlçe
-                <input value={hjDistrict} onChange={e => setHjDistrict(e.target.value)} className="mt-1 w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900" placeholder="Kadıköy" />
-              </label>
-            </div>
-            <div className="flex gap-2 pt-2">
-              <button onClick={() => setHepsijetOrder(null)} disabled={hjBusy} className="flex-1 border border-gray-300 text-gray-700 rounded-xl py-2.5 text-sm">Vazgeç</button>
-              <button onClick={sendToHepsijet} disabled={hjBusy || !hjCity.trim() || !hjDistrict.trim()} className="flex-1 bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white rounded-xl py-2.5 text-sm font-medium">{hjBusy ? 'Gönderiliyor...' : 'Gönderiyi Aç'}</button>
-            </div>
-          </div>
-        </div>
+        <HepsijetModal
+          order={hepsijetOrder}
+          hjCity={hjCity}
+          setHjCity={setHjCity}
+          hjDistrict={hjDistrict}
+          setHjDistrict={setHjDistrict}
+          hjBusy={hjBusy}
+          onClose={() => setHepsijetOrder(null)}
+          onSend={sendToHepsijet}
+        />
       )}
 
       {shippingModalOrder && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center">
-                  <Truck size={20} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-gray-900">Kargoya Teslim Et</h3>
-                  <p className="text-xs text-gray-500">#{shippingModalOrder.orderNumber}</p>
-                </div>
-              </div>
-              <button onClick={() => setShippingModalOrder(null)} className="p-2 text-gray-400 hover:text-gray-600">
-                <X size={18} />
-              </button>
-            </div>
-
-            <form onSubmit={(e) => {
-              e.preventDefault()
-              handleUpdateOrderStatus(shippingModalOrder.id, 'shipped', cargoCompanyInput, trackingCodeInput)
-            }} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Kargo Firması</label>
-                <select 
-                  value={cargoCompanyInput} 
-                  onChange={e => setCargoCompanyInput(e.target.value)}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
-                >
-                  {CARGO_COMPANIES.map(c => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Kargo Takip Kodu</label>
-                <input 
-                  type="text" 
-                  value={trackingCodeInput} 
-                  onChange={e => setTrackingCodeInput(e.target.value)}
-                  placeholder="Örn: 123456789012"
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl p-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-purple-500"
-                  required
-                />
-              </div>
-
-              <div className="pt-2 flex gap-3">
-                <button 
-                  type="button" 
-                  onClick={() => setShippingModalOrder(null)} 
-                  className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-3 rounded-xl text-sm font-medium transition-colors"
-                >
-                  Vazgeç
-                </button>
-                <button 
-                  type="submit" 
-                  disabled={savingId === `order_${shippingModalOrder.id}`}
-                  className="flex-1 bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-xl text-sm font-medium transition-colors shadow-sm disabled:opacity-50"
-                >
-                  {savingId === `order_${shippingModalOrder.id}` ? 'Kaydediliyor...' : 'Kargoya Ver'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <ShippingModal
+          order={shippingModalOrder}
+          cargoCompanies={CARGO_COMPANIES}
+          cargoCompanyInput={cargoCompanyInput}
+          setCargoCompanyInput={setCargoCompanyInput}
+          trackingCodeInput={trackingCodeInput}
+          setTrackingCodeInput={setTrackingCodeInput}
+          savingId={savingId}
+          onClose={() => setShippingModalOrder(null)}
+          onSubmit={(orderId, company, code) => handleUpdateOrderStatus(orderId, 'shipped', company, code)}
+        />
       )}
 
-      {/* ===================== YENI PARFUM EKLE / DUZENLE MODALI ===================== */}
       {showProductModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-hidden shadow-2xl flex flex-col animate-in fade-in zoom-in-95 duration-200">
-            {/* Header */}
-            <div className="px-6 py-5 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
-                  <PackagePlus size={20} />
-                </div>
-                <div>
-                  <h3 className="font-bold text-gray-900">
-                    {productModalMode === 'create' ? 'Yeni Parfüm Ekle' : `Parfüm Düzenle: ${productLabel(productForm.sku)}`}
-                  </h3>
-                  <p className="text-xs text-gray-500">Koku piramidi, notalar, fiyat ve stok bilgilerini yapılandırın</p>
-                </div>
-              </div>
-              <button 
-                onClick={() => setShowProductModal(false)} 
-                className="p-2 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            {/* Form */}
-            <form onSubmit={handleSaveProduct} className="p-6 overflow-y-auto space-y-4 flex-1">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">SKU / Parfüm Kodu *</label>
-                  <input
-                    type="text"
-                    placeholder="Örn: 201 veya PN-201"
-                    value={productForm.sku}
-                    onChange={e => setProductForm({ ...productForm, sku: e.target.value })}
-                    disabled={productModalMode === 'edit'}
-                    required
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-gray-100"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Parfüm İsmi / İlham *</label>
-                  <input
-                    type="text"
-                    placeholder="Örn: Noir Extrême"
-                    value={productForm.original_name}
-                    onChange={e => setProductForm({ ...productForm, original_name: e.target.value })}
-                    required
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-
-                {productModalMode === 'edit' && (
-                  <div>
-                    <label className="block text-xs font-semibold text-gray-700 mb-1">Barkod (8-14 rakam, boş = barkodu kaldır)</label>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="Örn: 8680000000012"
-                      value={productForm.barcode}
-                      onChange={e => setProductForm({ ...productForm, barcode: e.target.value })}
-                      className="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
-                  </div>
-                )}
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Cinsiyet</label>
-                  <select
-                    value={productForm.gender}
-                    onChange={e => setProductForm({ ...productForm, gender: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  >
-                    <option value="Unisex">Unisex</option>
-                    <option value="Erkek">Erkek</option>
-                    <option value="Kadın">Kadın</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Koku Ailesi</label>
-                  <select
-                    value={productForm.fragrance_family}
-                    onChange={e => setProductForm({ ...productForm, fragrance_family: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  >
-                    <option value="Odunsu">Odunsu</option>
-                    <option value="Çiçeksi">Çiçeksi</option>
-                    <option value="Ferah">Ferah / Su</option>
-                    <option value="Baharatlı">Baharatlı</option>
-                    <option value="Oryantal">Oryantal</option>
-                    <option value="Meyvemsi">Meyvemsi</option>
-                    <option value="Gurme">Gurme / Tatlı</option>
-                    <option value="Deri">Deri / Dumansı</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Koku Piramidi */}
-              <div className="bg-indigo-50/50 p-4 rounded-2xl border border-indigo-100 space-y-3">
-                <h4 className="text-xs font-bold text-indigo-900 uppercase tracking-wider">Koku Piramidi (Notalar)</h4>
-                <div>
-                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">Üst Notalar (İlk Hissedilen)</label>
-                  <input
-                    type="text"
-                    placeholder="Örn: Bergamot, Kakule, Pembe Biber"
-                    value={productForm.top_notes}
-                    onChange={e => setProductForm({ ...productForm, top_notes: e.target.value })}
-                    className="w-full bg-white border border-indigo-200 rounded-xl p-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">Kalp Notalar (Karakter & Gövde)</label>
-                  <input
-                    type="text"
-                    placeholder="Örn: Gül, Yasemin, Paçuli, Kahve"
-                    value={productForm.heart_notes}
-                    onChange={e => setProductForm({ ...productForm, heart_notes: e.target.value })}
-                    className="w-full bg-white border border-indigo-200 rounded-xl p-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-gray-600 mb-1">Dip Notalar (Kalıcılık & İz)</label>
-                  <input
-                    type="text"
-                    placeholder="Örn: Sandal Ağacı, Amber, Vanilya, Beyaz Misk"
-                    value={productForm.base_notes}
-                    onChange={e => setProductForm({ ...productForm, base_notes: e.target.value })}
-                    className="w-full bg-white border border-indigo-200 rounded-xl p-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-              </div>
-
-              {/* Kalıcılık & Yayılım & Nöropazarlama */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    Kalıcılık Puanı: <span className="text-indigo-600 font-bold">{productForm.longevity_score}/10</span>
-                  </label>
-                  <input
-                    type="range"
-                    min="1"
-                    max="10"
-                    value={productForm.longevity_score}
-                    onChange={e => setProductForm({ ...productForm, longevity_score: parseInt(e.target.value) || 9 })}
-                    className="w-full accent-indigo-600 cursor-pointer"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">
-                    Yayılım (Sillage) Puanı: <span className="text-indigo-600 font-bold">{productForm.sillage_score}/10</span>
-                  </label>
-                  <input
-                    type="range"
-                    min="1"
-                    max="10"
-                    value={productForm.sillage_score}
-                    onChange={e => setProductForm({ ...productForm, sillage_score: parseInt(e.target.value) || 8 })}
-                    className="w-full accent-indigo-600 cursor-pointer"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Ruh Hali / Tarz (Mood Tag)</label>
-                  <input
-                    type="text"
-                    placeholder="Örn: Karizmatik & Çekici"
-                    value={productForm.mood_tag}
-                    onChange={e => setProductForm({ ...productForm, mood_tag: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Mevsim / Kullanım</label>
-                  <select
-                    value={productForm.season_tag}
-                    onChange={e => setProductForm({ ...productForm, season_tag: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs"
-                  >
-                    <option value="Dört Mevsim">Dört Mevsim</option>
-                    <option value="Sonbahar / Kış">Sonbahar / Kış</option>
-                    <option value="İlkbahar / Yaz">İlkbahar / Yaz</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Fiyat, Stok ve Durum */}
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-gray-50 p-4 rounded-2xl border border-gray-200">
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Satış Fiyatı (TL) *</label>
-                  <input
-                    type="number"
-                    value={productForm.price}
-                    onChange={e => setProductForm({ ...productForm, price: parseFloat(e.target.value) || 0 })}
-                    required
-                    className="w-full bg-white border border-gray-200 rounded-xl p-2 text-xs font-bold text-gray-900"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Maliyet (TL)</label>
-                  <input
-                    type="number"
-                    value={productForm.base_cost}
-                    onChange={e => setProductForm({ ...productForm, base_cost: parseFloat(e.target.value) || 0 })}
-                    className="w-full bg-white border border-gray-200 rounded-xl p-2 text-xs text-gray-600"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Stok Adedi *</label>
-                  <input
-                    type="number"
-                    value={productForm.stock}
-                    onChange={e => setProductForm({ ...productForm, stock: parseInt(e.target.value) || 0 })}
-                    required
-                    className="w-full bg-white border border-gray-200 rounded-xl p-2 text-xs font-bold text-gray-900"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-gray-700 mb-1">Yayın Durumu</label>
-                  <select
-                    value={productForm.publish_status}
-                    onChange={e => setProductForm({ ...productForm, publish_status: e.target.value })}
-                    className="w-full bg-white border border-gray-200 rounded-xl p-2 text-xs font-semibold text-gray-800"
-                  >
-                    <option value="ACTIVE">Aktif (Satışta)</option>
-                    <option value="PASSIVE">Pasif (Gizli)</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Görsel */}
-              <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Görsel URL veya Kasap Image Dosyası</label>
-                <input
-                  type="text"
-                  placeholder="Örn: 201.jpg veya https://.../image.jpg (Boş bırakılırsa varsayılan şişe kullanılır)"
-                  value={productForm.image}
-                  onChange={e => setProductForm({ ...productForm, image: e.target.value })}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl p-2.5 text-xs font-mono"
-                />
-              </div>
-
-              {/* Buttons */}
-              <div className="pt-3 border-t border-gray-100 flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => setShowProductModal(false)}
-                  className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 py-3 rounded-xl text-xs font-semibold transition-colors"
-                >
-                  Vazgeç
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingId === 'save_product'}
-                  className="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl text-xs font-semibold transition-colors shadow-sm disabled:opacity-50"
-                >
-                  {savingId === 'save_product' ? 'Kaydediliyor...' : 'Parfümü Kaydet'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <ProductModal
+          mode={productModalMode}
+          productForm={productForm}
+          setProductForm={setProductForm}
+          savingId={savingId}
+          onClose={() => setShowProductModal(false)}
+          onSubmit={handleSaveProduct}
+        />
       )}
       <AdminConfirmHost />
     </div>
