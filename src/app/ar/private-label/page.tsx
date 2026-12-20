@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import B2BLeadForm from '@/components/b2b/B2BLeadForm'
+import B2BBottleGallery from '@/components/b2b/B2BBottleGallery'
 import BrandPartnership from '@/components/b2b/BrandPartnership'
 import BrandHero from '@/components/b2b/BrandHero'
 import { Lightbulb, TestTube, Factory, PackageCheck, Truck, ChevronDown } from 'lucide-react'
@@ -170,9 +170,7 @@ export default function ArPrivateLabelPage() {
         </div>
       </div>
 
-      <div id="apply" className="scroll-mt-24">
-        <B2BLeadForm defaultInterest="Private Label" lang="ar" />
-      </div>
+      <B2BBottleGallery lang="ar" formId="apply" />
 
       {/* middleware.ts kök sayfayı ("/") Körfez ülkelerinden gelen ziyaretçiler için
           buraya yönlendiriyor — geri dönmek isteyenler için bir çıkış yolu. */}
